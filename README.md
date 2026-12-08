@@ -26,6 +26,7 @@
 ## Índice
 
 - [Resumen de estado](#resumen-de-estado)
+- [Presentaciones realizadas](#presentaciones-realizadas)
 - [Checklist de tareas — Compañero A](#checklist-de-tareas--compañero-a)
 - [Checklist de tareas — Compañero B](#checklist-de-tareas--compañero-b)
 - [Tareas comunes y entrega final](#tareas-comunes-y-entrega-final)
@@ -39,9 +40,13 @@
 
 - **Compañero A (`@b0rxx`)** — **13/13 actividades + 2 papers extra = 15 PDFs** (`DONE` al 100% en programación, opcionales de programación y resumen INFORMS; solo quedan 3 tareas `PENDING` no-programación).
 - **Compañero B** — **0/16 actividades** (`PENDING`; 16 actividades al desdoblar `09`, `10` y `11` en Drive 2026–27).
-- **Trabajo previo** — [`learnh-vrp-dyn/`](learnh-vrp-dyn/) (`DONE`, replicación Arnau, Juan & Serra 2018 sobre 30 CVRPLIB + Numba).
+- **Presentaciones realizadas** — [`presentations/learnh-vrp-dyn/`](presentations/learnh-vrp-dyn/) (`DONE`, replicación Arnau, Juan & Serra 2018 sobre 30 CVRPLIB + Numba).
 
 > El desglose sub-tarea a sub-tarea de las 29 actividades vive en [`exercises.md`](exercises.md).
+
+## Presentaciones realizadas
+
+- [x] **`DONE` · Learnheuristics en VRP con entradas dinámicas** · [`presentations/learnh-vrp-dyn/`](presentations/learnh-vrp-dyn/) · [`paper.pdf`](presentations/learnh-vrp-dyn/paper.pdf) — Replicación de Arnau, Juan & Serra (2018) (CWS voraz, BR-CWS, D-BR-CWS caja negra + regresión lineal + versión Numba sobre 30 instancias CVRPLIB).
 
 ## Checklist de tareas — Compañero A
 
@@ -150,7 +155,8 @@ work-papers/
 ├── 01b/ 02b/ 03a/ 03c/ 04/ 05/ 06/ 11/
 │   └── <ejercicio>/              # src/, main.py, todo.md, results/, figures/, report/paper.{tex,pdf}
 ├── tests/                        # Suite pytest (núcleo compartido + bloques A1–A3 + opcionales)
-└── learnh-vrp-dyn/               # Replicación Arnau, Juan & Serra (2018) + 30 instancias CVRPLIB
+└── presentations/
+    └── learnh-vrp-dyn/           # Presentaciones realizadas: Arnau, Juan & Serra (2018) + 30 CVRPLIB
 ```
 
 ## Primeros pasos

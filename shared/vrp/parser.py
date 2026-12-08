@@ -95,7 +95,7 @@ def load_standard_cvrp_suite(
     names: list[str] | None = None,
     rounded_dist: bool = False,
 ) -> list[CVRPInstance]:
-    """Load standard Augerat/Christofides CVRP instances from learnh-vrp-dyn/data/."""
+    """Load standard Augerat/Christofides CVRP instances from presentations/learnh-vrp-dyn/data/."""
     if names is None:
         vrp_files = sorted(VRP_DATA_DIR.glob("*.vrp"))
         return [load_cvrp_instance(p, rounded_dist=rounded_dist) for p in vrp_files]

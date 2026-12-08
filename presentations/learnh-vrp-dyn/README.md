@@ -69,7 +69,7 @@ Distancias: euclídeas **sin redondear**, como en el paper (los costes de su Tab
 Todos los proyectos de `work-papers/` comparten el entorno `work-papers/.venv`. Desde esta carpeta:
 
 ```bash
-source ../.venv/bin/activate
+source ../../.venv/bin/activate
 uv pip install -r requirements.txt   # solo la primera vez o si cambian las dependencias
 python main.py                       # las 30
 python main.py A-n32-k5 E-n51-k5     # solo algunas
