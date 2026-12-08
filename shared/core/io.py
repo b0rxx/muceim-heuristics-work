@@ -12,7 +12,11 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATA_ROOT = PROJECT_ROOT / "data"
 TSP_DATA_DIR = DATA_ROOT / "tsp"
 TOP_DATA_DIR = DATA_ROOT / "top"
-VRP_DATA_DIR = PROJECT_ROOT / "presentations" / "learnh-vrp-dyn" / "data"
+VRP_DATA_DIR = DATA_ROOT / "vrp"
+LEGACY_VRP_DATA_DIR = PROJECT_ROOT / "presentations" / "learnh-vrp-dyn" / "data"
+PORTFOLIO_DATA_DIR = DATA_ROOT / "portfolio"
+KNAPSACK_DATA_DIR = DATA_ROOT / "knapsack"
+PFSP_DATA_DIR = DATA_ROOT / "pfsp"
 
 
 def ensure_dir(path: Path) -> Path:

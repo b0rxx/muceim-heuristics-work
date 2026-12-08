@@ -5,6 +5,9 @@ slides-md/
 *.ppt
 *.key
 
+# Datasets externos descargables (recrear con: .venv/bin/python -m shared.data.fetch --all)
+/data/
+
 # Python
 __pycache__/
 *.py[cod]

@@ -11,7 +11,7 @@
     <img src="https://img.shields.io/badge/DEAP-1.4-2496ED?style=flat-square&logo=python&logoColor=white" alt="DEAP 1.4" />
     <img src="https://img.shields.io/badge/NumPy-2.4-013243?style=flat-square&logo=numpy&logoColor=white" alt="NumPy" />
     <img src="https://img.shields.io/badge/LaTeX-Tectonic-008080?style=flat-square&logo=latex&logoColor=white" alt="LaTeX Tectonic" />
-    <img src="https://img.shields.io/badge/pytest-8%2F8_passing-0A9EDC?style=flat-square&logo=pytest&logoColor=white" alt="pytest" />
+    <img src="https://img.shields.io/badge/pytest-9%2F9_passing-0A9EDC?style=flat-square&logo=pytest&logoColor=white" alt="pytest" />
     <img src="https://img.shields.io/badge/Ruff-0_errors-242424?style=flat-square&logo=ruff&logoColor=white" alt="Ruff" />
   </p>
 
@@ -125,11 +125,12 @@
 
 ```mermaid
 flowchart LR
+  Data["shared/data/<br/>fetchers CLI -> data/ (git-ignored)"] -.-> Core
   Core["shared/core + domains<br/>tsp · vrp · top · paper"] --> Alg["shared/algorithms/<br/>tsp · vrp · top · ga"]
   Alg --> A1["A1 — TSP<br/>01b · 03a · 04 · 05"]
   Alg --> A2["A2 — VRP / TOP / BRA<br/>02b · 03a · 03c · 04 · 06"]
   Alg --> A3["A3 — GA Rutas<br/>11/ga-*"]
-  Alg -.-> Tests["tests/ (pytest 8/8 + ruff)"]
+  Alg -.-> Tests["tests/ (pytest 9/9 offline + ruff)"]
 ```
 
 - **Sin duplicación**: contratos SOLID, parsers TSPLIB95/CVRPLIB/Chao TOP, `BiasedSampler` ($O(1)$ analítico y explícito) y `icso_paper.sty` viven en `shared/`; **todos los algoritmos y operadores reutilizables** viven centralizados en `shared/algorithms/`.
@@ -147,17 +148,16 @@ work-papers/
 ├── pyproject.toml                # Configuración de pytest y ruff
 ├── shared/
 │   ├── core/                     # Protocolos SOLID, BiasedSampler, SolveResult, CSV y plotting
+│   ├── data/                     # Fetchers SOLID (TSP, CVRPLIB, TOP, Portfolio, Knapsack, PFSP) + CLI fetch.py
 │   ├── algorithms/               # TODOS los algoritmos y operadores reutilizables (tsp/, vrp/, top/, ga/)
-│   ├── tsp/                      # Dominio TSP (models, parser, plotting)
-│   ├── vrp/                      # Dominio CVRP (models, parser, plotting)
-│   ├── top/                      # Dominio TOP (models, parser, plotting)
+│   ├── tsp/                      # Dominio TSP (models, parser con auto-fetch, plotting)
+│   ├── vrp/                      # Dominio CVRP (models, parser con auto-fetch, plotting)
+│   ├── top/                      # Dominio TOP (models, parser con auto-fetch, plotting)
 │   └── paper/icso_paper.sty      # Plantilla LaTeX compartida estilo MDPI Algorithms (3 págs.)
-├── data/
-│   ├── tsp/                      # Instancias estándar TSPLIB95 (burma14 .. ch150)
-│   └── top/                      # 15 instancias oficiales Chao et al. (p1, p2, p3)
+├── data/                         # [git-ignored] Benchmarks descargados vía: python -m shared.data.fetch --all
 ├── 01b/ 02b/ 03a/ 03c/ 04/ 05/ 06/ 11/
 │   └── <ejercicio>/              # src/, main.py, todo.md, results/, figures/, report/paper.{tex,pdf}
-├── tests/                        # Suite pytest (núcleo compartido + bloques A1–A3 + opcionales)
+├── tests/                        # Suite pytest (9/9 offline usando tests/fixtures/)
 └── presentations/
     └── learnh-vrp-dyn/           # Presentaciones realizadas: Arnau, Juan & Serra (2018) + 30 CVRPLIB
 ```
@@ -169,16 +169,17 @@ work-papers/
 - Python 3.11+ (`uv` o `pip`).
 - Opcional: [Tectonic](https://tectonic-typesetting.github.io) para recompilar los `.tex` (todos los PDFs ya están compilados).
 
-### Instalación
+### Instalación y descarga de datasets
 
 ```bash
 git clone https://github.com/b0rxx/muceim-heuristics-work.git && cd muceim-heuristics-work
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+python -m shared.data.fetch --all   # descarga TSP, CVRP, TOP, Portfolio, Knapsack y PFSP en data/
 ```
 
-### Verificación en local
+### Verificación en local (funciona 100% offline gracias a `tests/fixtures/`)
 
 ```bash
 .venv/bin/pytest -v
@@ -187,10 +188,11 @@ pip install -r requirements.txt
 
 ## Tareas habituales
 
+- **Descargar solo un bloque de datasets**: `.venv/bin/python -m shared.data.fetch --domain portfolio knapsack pfsp` (o `--domain tsp vrp top`). Los parsers además descargan al vuelo si falta alguna instancia.
 - **Re-ejecutar un ejercicio**: `.venv/bin/python 04/pjs-top/main.py` (regenera `results/*.csv` y `figures/*.png`).
 - **Recompilar un paper**: `tectonic 04/pjs-top/report/paper.tex` (o `05/ts-tsp/report/informs_ts_summary.tex`).
-- **Añadir una actividad del Compañero B**: crear `<codigo>/<nombre>/` con `src/`, `main.py`, `todo.md`, `results/`, `figures/` y `report/paper.tex` importando `../../../shared/paper/icso_paper`, y marcarla aquí y en [`exercises.md`](exercises.md).
-- **Mantener fuera del repo**: `slides/`, `slides-md/`, `*.pptx`, `.venv/`, cachés y temporales LaTeX ya están excluidos en [`.gitignore`](.gitignore).
+- **Añadir una actividad del Compañero B**: seguir [`AGENTS.md`](AGENTS.md), crear `<codigo>/<nombre>/` con `src/`, `main.py`, `todo.md`, `results/`, `figures/` y `report/paper.tex` importando `../../../shared/paper/icso_paper`, y marcarla aquí y en [`exercises.md`](exercises.md).
+- **Mantener fuera del repo**: `data/`, `slides/`, `slides-md/`, `*.pptx`, `.venv/`, cachés y temporales LaTeX ya están excluidos en [`.gitignore`](.gitignore).
 
 ## Autor
 

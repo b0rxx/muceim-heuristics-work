@@ -124,7 +124,18 @@ def load_tsplib_instance(path: Path, rounded_euc2d: bool = True) -> TSPInstance:
     )
 
 
-def load_standard_tsp_suite(names: list[str] | None = None) -> list[TSPInstance]:
-    """Load the standard TSPLIB95 benchmark suite from data/tsp/."""
+def load_standard_tsp_suite(
+    names: list[str] | None = None,
+    *,
+    data_dir: Path | None = None,
+    auto_fetch: bool = True,
+) -> list[TSPInstance]:
+    """Load the standard TSPLIB95 benchmark suite, auto-fetching missing files if needed."""
+    target = data_dir or TSP_DATA_DIR
     selected = names or ["burma14", "bayg29", "eil51", "berlin52", "st70", "kroA100", "ch150"]
-    return [load_tsplib_instance(TSP_DATA_DIR / f"{name}.tsp") for name in selected]
+    missing = [n for n in selected if not (target / f"{n}.tsp").exists()]
+    if missing and auto_fetch:
+        from shared.data.fetchers import TSPLIBFetcher
+
+        TSPLIBFetcher(_target_dir=target).fetch(missing)
+    return [load_tsplib_instance(target / f"{name}.tsp") for name in selected]

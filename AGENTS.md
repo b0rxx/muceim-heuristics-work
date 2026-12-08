@@ -29,6 +29,7 @@ work-papers/
 ├── pyproject.toml                # Configuración de pytest y ruff
 ├── shared/
 │   ├── core/                     # Contratos SOLID, BiasedSampler, SolveResult, IO/CSV, plotting base
+│   ├── data/                     # Fetchers SOLID (TSPLIB, CVRPLIB, Chao TOP, OR-Library, Pisinger, Taillard) + CLI fetch.py
 │   ├── algorithms/               # TODOS los algoritmos y operadores reutilizables compartidos
 │   │   ├── tsp/                  #   local_search.py (2-opt O(1)-delta, stochastic 2-opt, double-bridge)
 │   │   ├── vrp/                  #   savings.py (Clarke & Wright Savings)
@@ -45,9 +46,9 @@ work-papers/
 │   │   └── <nuevo_dominio>/      #   [Compañero B] p. ej. knapsack/, portfolio/, pfsp/
 │   └── paper/
 │       └── icso_paper.sty        # Plantilla LaTeX única estilo MDPI Algorithms (3 páginas)
-├── data/                         # Datasets ligeros compartidos (tsp/, top/, y futuros knapsack/, portfolio/, pfsp/)
+├── data/                         # [GIT-IGNORED] Datasets descargados con: .venv/bin/python -m shared.data.fetch --all
 ├── presentations/                # Presentaciones completas realizadas para clase (p. ej. learnh-vrp-dyn/)
-├── tests/                        # Tests unitarios pytest (añadir tests nuevos por cada módulo/solver)
+├── tests/                        # Tests unitarios pytest + mini-fixtures offline en tests/fixtures/ (~36 KB)
 └── <codigo>/<nombre-ejercicio>/  # Una carpeta autocontenida por actividad
     ├── todo.md                   # Spec y checklist de la actividad
     ├── main.py                   # Runner reproducible (fija semilla, guarda CSV y figuras 300 DPI)
@@ -65,6 +66,7 @@ work-papers/
 3. **¿Es un modelo de datos, validador de factibilidad, parser de instancias o función de plotting de un problema?** → **`shared/<dominio>/`**.
 4. **¿Es código específico de una sola actividad** (variante experimental, script de *fine-tuning* o runner)? → **`<codigo>/<ejercicio>/src/`** y **`<codigo>/<ejercicio>/main.py`**.
 5. **¿Es una presentación de clase con su replicación asociada?** → **`presentations/<nombre>/`**.
+6. **¿Es un dataset externo de benchmarks?** → **Nunca subirlo a Git (`data/` está en `.gitignore`)**; añadir o reutilizar un `DatasetFetcher` en **`shared/data/fetchers.py`** y descargarlo con `.venv/bin/python -m shared.data.fetch --domain <dominio>` (los parsers de `shared/` además hacen *auto-fetch* si falta el fichero). Para tests unitarios offline, usar solo ficheros mínimos en `tests/fixtures/`.
 
 ---
 
@@ -141,4 +143,4 @@ Para mantener la misma nomenclatura limpia del repositorio:
    - `<codigo>/<ejercicio>/todo.md`
    - [`exercises.md`](exercises.md)
    - [`README.md`](README.md)
-5. **Higiene Git:** nunca commitear `slides/`, `slides-md/`, `*.pptx`, `.venv/`, cachés ni temporales LaTeX (ya excluidos en [`.gitignore`](.gitignore)). Trabajar preferiblemente en una rama por bloque o actividad (p. ej. `feat/b-01a-portfolio-qp`) para integrarlo en `main` sin conflictos.
+5. **Higiene Git:** nunca commitear `data/`, `slides/`, `slides-md/`, `*.pptx`, `.venv/`, cachés ni temporales LaTeX (ya excluidos en [`.gitignore`](.gitignore)). Trabajar preferiblemente en una rama por bloque o actividad (p. ej. `feat/b-01a-portfolio-qp`) para integrarlo en `main` sin conflictos.

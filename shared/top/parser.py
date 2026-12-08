@@ -60,6 +60,28 @@ def load_top_instance(path: Path) -> TOPInstance:
     )
 
 
-def load_standard_top_suite() -> list[TOPInstance]:
-    """Load all downloaded TOP benchmark instances from data/top/."""
-    return [load_top_instance(p) for p in sorted(TOP_DATA_DIR.glob("*.txt"))]
+def load_standard_top_suite(
+    names: list[str] | None = None,
+    *,
+    data_dir: Path | None = None,
+    auto_fetch: bool = True,
+) -> list[TOPInstance]:
+    """Load Chao et al. TOP benchmark instances, auto-fetching missing files if needed."""
+    target = data_dir or TOP_DATA_DIR
+    if names is None:
+        if target.exists() and any(target.glob("*.txt")):
+            return [load_top_instance(p) for p in sorted(target.glob("*.txt"))]
+        if auto_fetch:
+            from shared.data.fetchers import ChaoTOPFetcher
+
+            fetcher = ChaoTOPFetcher(_target_dir=target)
+            fetcher.fetch()
+            return [load_top_instance(target / f"{n}.txt") for n in fetcher.default_instances]
+        return []
+
+    missing = [n for n in names if not (target / f"{n.removesuffix('.txt')}.txt").exists()]
+    if missing and auto_fetch:
+        from shared.data.fetchers import ChaoTOPFetcher
+
+        ChaoTOPFetcher(_target_dir=target).fetch(missing)
+    return [load_top_instance(target / f"{n.removesuffix('.txt')}.txt") for n in names]

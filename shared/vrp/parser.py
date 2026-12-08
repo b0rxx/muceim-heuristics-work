@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-from shared.core.io import VRP_DATA_DIR
+from shared.core.io import LEGACY_VRP_DATA_DIR, VRP_DATA_DIR
 from shared.vrp.models import CVRPInstance
 
 
@@ -94,12 +94,44 @@ def load_cvrp_instance(path: Path, rounded_dist: bool = False) -> CVRPInstance:
 def load_standard_cvrp_suite(
     names: list[str] | None = None,
     rounded_dist: bool = False,
+    *,
+    data_dir: Path | None = None,
+    auto_fetch: bool = True,
 ) -> list[CVRPInstance]:
-    """Load standard Augerat/Christofides CVRP instances from presentations/learnh-vrp-dyn/data/."""
+    """Load Augerat/Christofides CVRP instances, auto-fetching from CVRPLIB if missing."""
+    target = data_dir or VRP_DATA_DIR
     if names is None:
-        vrp_files = sorted(VRP_DATA_DIR.glob("*.vrp"))
-        return [load_cvrp_instance(p, rounded_dist=rounded_dist) for p in vrp_files]
-    return [
-        load_cvrp_instance(VRP_DATA_DIR / f"{name}.vrp", rounded_dist=rounded_dist)
-        for name in names
-    ]
+        if target.exists() and any(target.glob("*.vrp")):
+            vrp_files = sorted(target.glob("*.vrp"))
+            return [load_cvrp_instance(p, rounded_dist=rounded_dist) for p in vrp_files]
+        if data_dir is None and LEGACY_VRP_DATA_DIR.exists() and any(LEGACY_VRP_DATA_DIR.glob("*.vrp")):
+            vrp_files = sorted(LEGACY_VRP_DATA_DIR.glob("*.vrp"))
+            return [load_cvrp_instance(p, rounded_dist=rounded_dist) for p in vrp_files]
+        if auto_fetch:
+            from shared.data.fetchers import CVRPLIBFetcher
+
+            fetcher = CVRPLIBFetcher(_target_dir=target)
+            fetcher.fetch()
+            names = list(fetcher.default_instances)
+        else:
+            return []
+
+    resolved: list[Path] = []
+    missing: list[str] = []
+    for name in names:
+        primary = target / f"{name}.vrp"
+        fallback = LEGACY_VRP_DATA_DIR / f"{name}.vrp"
+        if primary.exists():
+            resolved.append(primary)
+        elif data_dir is None and fallback.exists():
+            resolved.append(fallback)
+        else:
+            missing.append(name)
+            resolved.append(primary)
+
+    if missing and auto_fetch:
+        from shared.data.fetchers import CVRPLIBFetcher
+
+        CVRPLIBFetcher(_target_dir=target).fetch(missing)
+
+    return [load_cvrp_instance(p, rounded_dist=rounded_dist) for p in resolved]

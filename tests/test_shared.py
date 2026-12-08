@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -19,10 +21,13 @@ from shared.core.randomization import (
     GeometricSampler,
     UniformSampler,
 )
+from shared.data import FETCHERS, DatasetFetcher, TSPLIBFetcher
 from shared.top.parser import load_standard_top_suite
 from shared.tsp.models import TSPSolution
 from shared.tsp.parser import load_standard_tsp_suite
 from shared.vrp.parser import load_standard_cvrp_suite
+
+FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
 
 def test_samplers_respect_bounds_and_contracts() -> None:
@@ -42,7 +47,11 @@ def test_samplers_respect_bounds_and_contracts() -> None:
 
 
 def test_tsp_parsers_and_local_search() -> None:
-    suite = load_standard_tsp_suite(["burma14", "bayg29", "berlin52"])
+    suite = load_standard_tsp_suite(
+        ["burma14", "bayg29", "berlin52"],
+        data_dir=FIXTURES / "tsp",
+        auto_fetch=False,
+    )
     assert [inst.dimension for inst in suite] == [14, 29, 52]
     berlin = suite[2]
     assert berlin.bks == 7542.0
@@ -74,7 +83,11 @@ def test_tsp_parsers_and_local_search() -> None:
 
 
 def test_cvrp_parser_and_cws_feasibility() -> None:
-    inst = load_standard_cvrp_suite(["A-n32-k5"])[0]
+    inst = load_standard_cvrp_suite(
+        ["A-n32-k5"],
+        data_dir=FIXTURES / "vrp",
+        auto_fetch=False,
+    )[0]
     assert inst.dimension == 32
     assert inst.capacity == 100.0
     assert inst.bks == 784.0
@@ -90,8 +103,8 @@ def test_cvrp_parser_and_cws_feasibility() -> None:
 
 
 def test_top_parser_and_pjs_feasibility() -> None:
-    suite = load_standard_top_suite()
-    assert len(suite) >= 10
+    suite = load_standard_top_suite(data_dir=FIXTURES / "top", auto_fetch=False)
+    assert len(suite) >= 2
     inst = suite[0]
     res = ParallelJuanSavingsSolver(alpha=0.7).solve(inst)
     res.solution.validate(inst)
@@ -102,3 +115,16 @@ def test_top_parser_and_pjs_feasibility() -> None:
     ).solve(inst, rng=np.random.default_rng(2))
     br_res.solution.validate(inst)
     assert br_res.objective >= res.objective - 1e-6
+
+
+def test_dataset_fetchers_contract_and_idempotent_cache() -> None:
+    expected_domains = {"tsp", "vrp", "top", "portfolio", "knapsack", "pfsp"}
+    assert set(FETCHERS) == expected_domains
+    for fetcher in FETCHERS.values():
+        assert isinstance(fetcher, DatasetFetcher)
+        assert len(fetcher.default_instances) >= 5
+
+    # Offline cache hit: fetching already-present fixture files makes zero network calls
+    cached_report = TSPLIBFetcher(_target_dir=FIXTURES / "tsp").fetch(["bayg29", "berlin52"])
+    assert cached_report.downloaded == ()
+    assert set(cached_report.skipped) == {"bayg29.tsp", "berlin52.tsp"}

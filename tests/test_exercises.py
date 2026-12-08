@@ -15,6 +15,8 @@ from shared.top.parser import load_standard_top_suite
 from shared.tsp.parser import load_standard_tsp_suite
 from shared.vrp.parser import load_standard_cvrp_suite
 
+FIXTURES = Path(__file__).resolve().parent / "fixtures"
+
 
 def _load_module(rel_path: str, module_name: str, exercise_root: Path):
     if str(exercise_root) not in sys.path:
@@ -28,7 +30,7 @@ def _load_module(rel_path: str, module_name: str, exercise_root: Path):
 
 
 def test_block_a1_tsp_solvers() -> None:
-    bayg29 = load_standard_tsp_suite(["bayg29"])[0]
+    bayg29 = load_standard_tsp_suite(["bayg29"], data_dir=FIXTURES / "tsp", auto_fetch=False)[0]
     rng = np.random.default_rng(7)
 
     # 01b/greedy-tsp
@@ -59,7 +61,9 @@ def test_block_a1_tsp_solvers() -> None:
 
 
 def test_block_a2_vrp_bra_solvers() -> None:
-    inst = load_standard_cvrp_suite(["A-n32-k5"], rounded_dist=False)[0]
+    inst = load_standard_cvrp_suite(
+        ["A-n32-k5"], rounded_dist=False, data_dir=FIXTURES / "vrp", auto_fetch=False
+    )[0]
     rng = np.random.default_rng(9)
 
     # 03c/bra-selected-app
@@ -80,8 +84,10 @@ def test_block_a2_vrp_bra_solvers() -> None:
 
 
 def test_block_a3_ga_solvers() -> None:
-    bayg29 = load_standard_tsp_suite(["bayg29"])[0]
-    cvrp = load_standard_cvrp_suite(["A-n32-k5"], rounded_dist=False)[0]
+    bayg29 = load_standard_tsp_suite(["bayg29"], data_dir=FIXTURES / "tsp", auto_fetch=False)[0]
+    cvrp = load_standard_cvrp_suite(
+        ["A-n32-k5"], rounded_dist=False, data_dir=FIXTURES / "vrp", auto_fetch=False
+    )[0]
     rng = np.random.default_rng(11)
 
     # 11/ga-tsp
@@ -126,7 +132,7 @@ def test_optional_programming_extensions() -> None:
     assert kp_br.objective >= kp_det.objective
 
     # Optional Act. 11: GRASP-PJS and BR-GRASP-PJS with TOP Local Search
-    top_inst = load_standard_top_suite()[1]  # p1.2.h
+    top_inst = load_standard_top_suite(data_dir=FIXTURES / "top", auto_fetch=False)[1]  # p1.2.h
     m_grasp_pjs = _load_module("04/pjs-top/src/grasp_pjs.py", "grasp_pjs_mod", PROJECT_ROOT / "04/pjs-top")
     res_g = m_grasp_pjs.GRASPPJSSolver(
         selector=m_grasp_pjs.ValueRCLSelector(0.2), alpha=0.7, iterations=8
@@ -138,7 +144,9 @@ def test_optional_programming_extensions() -> None:
     res_brg.solution.validate(top_inst)
 
     # Optional Act. 27: DEAP CVRP with Prins Split
-    cvrp = load_standard_cvrp_suite(["E-n22-k4"], rounded_dist=False)[0]
+    cvrp = load_standard_cvrp_suite(
+        ["E-n22-k4"], rounded_dist=False, data_dir=FIXTURES / "vrp", auto_fetch=False
+    )[0]
     m_cvrp_deap = _load_module("11/ga-vrp-deap/src/cvrp_deap.py", "cvrp_deap_mod", PROJECT_ROOT / "11/ga-vrp-deap")
     cfg_cvrp = m_cvrp_deap.DEAPCVRPConfig(population_size=30, max_generations=10, hall_of_fame_size=3)
     res_cvrp = m_cvrp_deap.DEAPCVRPSolver(cfg_cvrp).solve(cvrp, rng=rng)
