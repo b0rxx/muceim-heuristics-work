@@ -13,11 +13,11 @@ if str(PROJECT_ROOT) not in sys.path:
 import matplotlib.pyplot as plt
 import numpy as np
 
-from shared.algorithms.vrp_savings import ClarkeWrightSolver, build_savings_list
+from shared.algorithms.vrp.parser import load_standard_cvrp_suite
+from shared.algorithms.vrp.savings import ClarkeWrightSolver, build_savings_list
 from shared.core.io import save_rows_csv
 from shared.core.plotting import PALETTE, configure_plot_style, save_figure
 from shared.core.randomization import DeterministicSampler, GeometricSampler, UniformSampler
-from shared.problems.vrp.parser import load_standard_cvrp_suite
 
 
 def sample_cost_distribution(inst, sampler, n_runs: int, seed: int) -> list[float]:

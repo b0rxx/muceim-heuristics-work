@@ -6,8 +6,8 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 
+from shared.algorithms.tsp.models import TSPInstance, TSPSolution
 from shared.core.plotting import PALETTE, configure_plot_style, save_figure
-from shared.problems.tsp.models import TSPInstance, TSPSolution
 
 
 def plot_tsp_tour(

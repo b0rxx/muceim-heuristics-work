@@ -6,8 +6,8 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 
+from shared.algorithms.top.models import TOPInstance, TOPSolution
 from shared.core.plotting import PALETTE, configure_plot_style, save_figure
-from shared.problems.top.models import TOPInstance, TOPSolution
 
 
 def plot_top_solution(

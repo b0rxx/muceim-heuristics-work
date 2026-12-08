@@ -7,10 +7,10 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from shared.algorithms.top.models import TOPInstance, TOPRoute, TOPSolution
 from shared.core.interfaces import BiasedSampler
 from shared.core.randomization import DeterministicSampler
 from shared.core.results import SolveResult
-from shared.problems.top.models import TOPInstance, TOPRoute, TOPSolution
 
 
 @dataclass(frozen=True)

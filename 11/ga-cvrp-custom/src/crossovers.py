@@ -7,7 +7,7 @@ from typing import Protocol
 
 import numpy as np
 
-from shared.problems.vrp.models import CVRPInstance
+from shared.algorithms.vrp.models import CVRPInstance
 
 
 class CVRPCrossoverOperator(Protocol):

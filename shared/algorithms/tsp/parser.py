@@ -7,8 +7,8 @@ from pathlib import Path
 
 import numpy as np
 
+from shared.algorithms.tsp.models import TSPInstance
 from shared.core.io import TSP_DATA_DIR
-from shared.problems.tsp.models import TSPInstance
 
 # Official TSPLIB95 optimal tour lengths (integer metric as specified by TSPLIB95)
 TSPLIB_BKS: dict[str, float] = {

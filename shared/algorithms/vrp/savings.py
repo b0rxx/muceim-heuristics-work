@@ -7,10 +7,10 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from shared.algorithms.vrp.models import CVRPInstance, CVRPSolution, Route
 from shared.core.interfaces import BiasedSampler
 from shared.core.randomization import DeterministicSampler
 from shared.core.results import SolveResult
-from shared.problems.vrp.models import CVRPInstance, CVRPSolution, Route
 
 
 @dataclass(frozen=True)

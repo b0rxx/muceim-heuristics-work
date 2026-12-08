@@ -13,11 +13,11 @@ from typing import Protocol
 
 import numpy as np
 
-from shared.algorithms.top_local_search import TOPLocalSearch
-from shared.algorithms.top_pjs import DirectedSaving, build_pjs_savings
+from shared.algorithms.top.local_search import TOPLocalSearch
+from shared.algorithms.top.models import TOPInstance, TOPRoute, TOPSolution
+from shared.algorithms.top.pjs import DirectedSaving, build_pjs_savings
 from shared.core.interfaces import BiasedSampler
 from shared.core.results import SolveResult
-from shared.problems.top.models import TOPInstance, TOPRoute, TOPSolution
 
 
 class SavingsEdgeSelector(Protocol):

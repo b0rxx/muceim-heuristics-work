@@ -116,7 +116,7 @@
 ## Tareas comunes y entrega final
 
 - [x] **`DONE`** — Plantilla LaTeX compartida estilo MDPI *Algorithms* ([`shared/paper/icso_paper.sty`](shared/paper/icso_paper.sty)).
-- [x] **`DONE`** — Núcleo común SOLID en [`shared/`](shared/) con `pytest` (8/8) y `ruff` (0 errores).
+- [x] **`DONE`** — Núcleo común SOLID en [`shared/`](shared/) con `pytest` (9/9 offline) y `ruff` (0 errores).
 - [ ] **`PENDING`** — Feedback y autoevaluación obligatoria (Act. 25) de ambos integrantes.
 - [ ] **`PENDING`** — Revisión cruzada A ↔ B para el examen oral.
 - [ ] **`PENDING`** — Montaje del PDF unificado y entrega en PoliformaT antes del **31/12/2026**.
@@ -125,15 +125,15 @@
 
 ```mermaid
 flowchart LR
-  Data["shared/data/<br/>fetchers CLI -> data/ (git-ignored)"] -.-> Prob
-  Prob["shared/core + problems/<br/>tsp · vrp · top · paper"] --> Alg["shared/algorithms/<br/>tsp · vrp · top · ga"]
+  Data["shared/data/<br/>fetchers CLI -> data/ (git-ignored)"] -.-> Core
+  Core["shared/core + paper/<br/>SOLID · BiasedSampler · icso_paper"] --> Alg["shared/algorithms/<br/>tsp/ · vrp/ · top/ · ga/"]
   Alg --> A1["A1 — TSP<br/>01b · 03a · 04 · 05"]
   Alg --> A2["A2 — VRP / TOP / BRA<br/>02b · 03a · 03c · 04 · 06"]
   Alg --> A3["A3 — GA Rutas<br/>11/ga-*"]
   Alg -.-> Tests["tests/ (pytest 9/9 offline + ruff)"]
 ```
 
-- **Sin duplicación**: contratos SOLID, parsers TSPLIB95/CVRPLIB/Chao TOP, `BiasedSampler` ($O(1)$ analítico y explícito) y `icso_paper.sty` viven en `shared/`; **todos los algoritmos y operadores reutilizables** viven centralizados en `shared/algorithms/`.
+- **Sin duplicación**: contratos SOLID, `BiasedSampler` ($O(1)$ analítico y explícito), fetchers y `icso_paper.sty` viven en `shared/`; **cada problema/técnica agrupa sus modelos, parser, plotting y algoritmos reutilizables en su propia carpeta** dentro de `shared/algorithms/` (`tsp/`, `vrp/`, `top/`, `ga/`).
 - **Guía para colaboradores y agentes**: consultar [`AGENTS.md`](AGENTS.md) antes de añadir nuevas actividades del Compañero B.
 - **Inyección de dependencias**: cada solver recibe sus estrategias (`BiasedSampler`, `LocalSearchOperator`, `CrossoverOperator`, `SavingsEdgeSelector`) por constructor.
 - **Reproducibilidad**: semillas fijas, salidas en `results/*.csv`, figuras a 300 DPI en `figures/*.png` y papers compilados en `report/*.pdf`.
@@ -149,8 +149,11 @@ work-papers/
 ├── shared/
 │   ├── core/                     # Protocolos SOLID, BiasedSampler, SolveResult, CSV y plotting
 │   ├── data/                     # Fetchers SOLID (TSP, CVRPLIB, TOP, Portfolio, Knapsack, PFSP) + CLI fetch.py
-│   ├── problems/                 # Modelos, parsers (con auto-fetch) y plotting por problema (tsp/, vrp/, top/)
-│   ├── algorithms/               # Algoritmos reutilizables planos (tsp_local_search, vrp_savings, top_pjs, top_local_search, ga_elitism)
+│   ├── algorithms/               # Una carpeta por problema/técnica (modelos, parsers, plotting y algoritmos)
+│   │   ├── tsp/                  #   models.py, parser.py, plotting.py, local_search.py
+│   │   ├── vrp/                  #   models.py, parser.py, plotting.py, savings.py
+│   │   ├── top/                  #   models.py, parser.py, plotting.py, pjs.py, local_search.py
+│   │   └── ga/                   #   elitism.py
 │   └── paper/icso_paper.sty      # Plantilla LaTeX compartida estilo MDPI Algorithms (3 págs.)
 ├── data/                         # [git-ignored] Benchmarks descargados vía: python -m shared.data.fetch --all
 ├── 01b/ 02b/ 03a/ 03c/ 04/ 05/ 06/ 11/

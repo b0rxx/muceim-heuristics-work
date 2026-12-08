@@ -16,14 +16,14 @@ import matplotlib.pyplot as plt
 import numpy as np
 from src.br_ils import BRILSCVRPSolver
 
-from shared.algorithms.vrp_savings import ClarkeWrightSolver
+from shared.algorithms.tsp.plotting import plot_convergence
+from shared.algorithms.vrp.parser import load_standard_cvrp_suite
+from shared.algorithms.vrp.plotting import plot_cvrp_solution
+from shared.algorithms.vrp.savings import ClarkeWrightSolver
 from shared.core.io import save_rows_csv
 from shared.core.plotting import PALETTE, configure_plot_style, save_figure
 from shared.core.randomization import DeterministicSampler, GeometricSampler
 from shared.core.results import BenchmarkRow
-from shared.problems.tsp.plotting import plot_convergence
-from shared.problems.vrp.parser import load_standard_cvrp_suite
-from shared.problems.vrp.plotting import plot_cvrp_solution
 
 
 def plot_ablation_bars(rows: list[BenchmarkRow], output_path: Path) -> Path:

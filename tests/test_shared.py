@@ -7,14 +7,18 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from shared.algorithms.top_pjs import ParallelJuanSavingsSolver
-from shared.algorithms.tsp_local_search import (
+from shared.algorithms.top.parser import load_standard_top_suite
+from shared.algorithms.top.pjs import ParallelJuanSavingsSolver
+from shared.algorithms.tsp.local_search import (
     DoubleBridgePerturbation,
     StochasticTwoOptSearch,
     TwoOptLocalSearch,
     two_opt_delta,
 )
-from shared.algorithms.vrp_savings import ClarkeWrightSolver
+from shared.algorithms.tsp.models import TSPSolution
+from shared.algorithms.tsp.parser import load_standard_tsp_suite
+from shared.algorithms.vrp.parser import load_standard_cvrp_suite
+from shared.algorithms.vrp.savings import ClarkeWrightSolver
 from shared.core.randomization import (
     DeterministicSampler,
     ExplicitGeometricSampler,
@@ -22,10 +26,6 @@ from shared.core.randomization import (
     UniformSampler,
 )
 from shared.data import FETCHERS, DatasetFetcher, TSPLIBFetcher
-from shared.problems.top.parser import load_standard_top_suite
-from shared.problems.tsp.models import TSPSolution
-from shared.problems.tsp.parser import load_standard_tsp_suite
-from shared.problems.vrp.parser import load_standard_cvrp_suite
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 

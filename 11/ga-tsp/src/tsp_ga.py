@@ -9,9 +9,9 @@ from dataclasses import dataclass
 import numpy as np
 from deap import algorithms, base, creator, tools
 
-from shared.algorithms.ga_elitism import ea_simple_with_elitism
+from shared.algorithms.ga.elitism import ea_simple_with_elitism
+from shared.algorithms.tsp.models import TSPInstance, TSPSolution
 from shared.core.results import SolveResult
-from shared.problems.tsp.models import TSPInstance, TSPSolution
 
 
 def _ensure_deap_types() -> None:

@@ -25,6 +25,9 @@ import numpy as np
 from src.bra_knapsack import BRAKnapsackSolver, build_knapsack_benchmark_suite
 from src.bra_tsp import BiasedRandomizedTSPSolver
 
+from shared.algorithms.tsp.models import TSPInstance
+from shared.algorithms.tsp.parser import load_standard_tsp_suite
+from shared.algorithms.tsp.plotting import plot_convergence, plot_tsp_tour
 from shared.core.io import save_rows_csv
 from shared.core.plotting import PALETTE, configure_plot_style, save_figure
 from shared.core.randomization import (
@@ -33,9 +36,6 @@ from shared.core.randomization import (
     GeometricSampler,
 )
 from shared.core.results import BenchmarkRow
-from shared.problems.tsp.models import TSPInstance
-from shared.problems.tsp.parser import load_standard_tsp_suite
-from shared.problems.tsp.plotting import plot_convergence, plot_tsp_tour
 
 
 def benchmark_geometric_samplers(n_candidates: int = 52, draws: int = 10_000) -> list[dict[str, float | str]]:

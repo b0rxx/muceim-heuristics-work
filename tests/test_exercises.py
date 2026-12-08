@@ -8,12 +8,12 @@ from pathlib import Path
 
 import numpy as np
 
-from shared.algorithms.tsp_local_search import TwoOptLocalSearch
+from shared.algorithms.top.parser import load_standard_top_suite
+from shared.algorithms.tsp.local_search import TwoOptLocalSearch
+from shared.algorithms.tsp.parser import load_standard_tsp_suite
+from shared.algorithms.vrp.parser import load_standard_cvrp_suite
 from shared.core.io import PROJECT_ROOT
 from shared.core.randomization import DeterministicSampler, GeometricSampler
-from shared.problems.top.parser import load_standard_top_suite
-from shared.problems.tsp.parser import load_standard_tsp_suite
-from shared.problems.vrp.parser import load_standard_cvrp_suite
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 

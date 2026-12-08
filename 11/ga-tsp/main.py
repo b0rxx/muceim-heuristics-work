@@ -16,10 +16,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 from src.tsp_ga import DEAPTSPSolver, GATSPConfig
 
+from shared.algorithms.tsp.parser import load_standard_tsp_suite
+from shared.algorithms.tsp.plotting import plot_tsp_tour
 from shared.core.io import save_rows_csv
 from shared.core.plotting import PALETTE, configure_plot_style, save_figure
-from shared.problems.tsp.parser import load_standard_tsp_suite
-from shared.problems.tsp.plotting import plot_tsp_tour
 
 
 def plot_ga_statistics(

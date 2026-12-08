@@ -7,8 +7,8 @@ from pathlib import Path
 
 import numpy as np
 
+from shared.algorithms.vrp.models import CVRPInstance
 from shared.core.io import LEGACY_VRP_DATA_DIR, VRP_DATA_DIR
-from shared.problems.vrp.models import CVRPInstance
 
 
 def _read_sol_bks(vrp_path: Path) -> float | None:

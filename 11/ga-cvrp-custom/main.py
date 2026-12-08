@@ -17,11 +17,11 @@ import numpy as np
 from src.crossovers import OrderSplitCrossover, RouteExchangeCrossover, TwoPointRepairCrossover
 from src.cvrp_ga import CustomCVRPGAConfig, CustomCVRPGASolver
 
+from shared.algorithms.tsp.plotting import plot_convergence
+from shared.algorithms.vrp.parser import load_standard_cvrp_suite
+from shared.algorithms.vrp.plotting import plot_cvrp_solution
 from shared.core.io import save_rows_csv
 from shared.core.plotting import PALETTE, configure_plot_style, save_figure
-from shared.problems.tsp.plotting import plot_convergence
-from shared.problems.vrp.parser import load_standard_cvrp_suite
-from shared.problems.vrp.plotting import plot_cvrp_solution
 
 
 def plot_crossover_rate_study(rows: list[dict[str, float]], bks: float | None, output_path: Path) -> Path:

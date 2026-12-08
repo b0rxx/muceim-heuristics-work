@@ -7,10 +7,10 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from shared.algorithms.tsp.models import TSPInstance, TSPSolution
 from shared.core.interfaces import BiasedSampler
 from shared.core.randomization import GeometricSampler
 from shared.core.results import SolveResult
-from shared.problems.tsp.models import TSPInstance, TSPSolution
 
 
 def build_biased_nn_tour(

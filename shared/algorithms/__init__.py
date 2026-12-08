@@ -1,1 +1,1 @@
-"""Reusable SOLID optimization algorithms and metaheuristic operators."""
+"""Reusable optimization domains (models, parsers, plotting, algorithms) and metaheuristic utilities."""

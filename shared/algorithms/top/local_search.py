@@ -6,7 +6,7 @@ optional/extra DEAP TOP solver.
 
 from __future__ import annotations
 
-from shared.problems.top.models import TOPInstance, TOPRoute, TOPSolution
+from shared.algorithms.top.models import TOPInstance, TOPRoute, TOPSolution
 
 
 def two_opt_top_route(instance: TOPInstance, customers: list[int]) -> list[int]:
