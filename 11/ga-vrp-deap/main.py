@@ -17,13 +17,13 @@ import numpy as np
 from src.cvrp_deap import DEAPCVRPConfig, DEAPCVRPSolver
 from src.vrp_deap import DEAPVRPConfig, DEAPVRPSolver, MultiVehicleVRPSolution, UncapacitatedVRPProblem
 
+from shared.algorithms.vrp.savings import ClarkeWrightSolver
 from shared.core.io import save_rows_csv
 from shared.core.plotting import PALETTE, configure_plot_style, save_figure
 from shared.core.randomization import DeterministicSampler
 from shared.tsp.parser import load_standard_tsp_suite
 from shared.vrp.parser import load_standard_cvrp_suite
 from shared.vrp.plotting import plot_cvrp_solution
-from shared.vrp.savings import ClarkeWrightSolver
 
 
 def plot_mvrp_routes(

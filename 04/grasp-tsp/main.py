@@ -15,9 +15,9 @@ if str(EXERCISE_DIR) not in sys.path:
 import numpy as np
 from src.grasp_tsp import GRASPTSPSolver, make_br_grasp
 
+from shared.algorithms.tsp.local_search import StochasticTwoOptSearch, TwoOptLocalSearch
 from shared.core.io import save_rows_csv
 from shared.core.results import BenchmarkRow
-from shared.tsp.local_search import StochasticTwoOptSearch, TwoOptLocalSearch
 from shared.tsp.parser import load_standard_tsp_suite
 from shared.tsp.plotting import plot_convergence, plot_tsp_tour
 

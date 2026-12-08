@@ -7,11 +7,11 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from shared.algorithms.vrp.savings import ClarkeWrightSolver, build_savings_list
 from shared.core.interfaces import BiasedSampler
 from shared.core.randomization import GeometricSampler
 from shared.core.results import SolveResult
 from shared.vrp.models import CVRPInstance, CVRPSolution, Route
-from shared.vrp.savings import ClarkeWrightSolver, build_savings_list
 
 
 def improve_route_two_opt(instance: CVRPInstance, customers: tuple[int, ...]) -> Route:

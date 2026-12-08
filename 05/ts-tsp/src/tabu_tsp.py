@@ -7,8 +7,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from shared.algorithms.tsp.local_search import two_opt_delta
 from shared.core.results import SolveResult
-from shared.tsp.local_search import two_opt_delta
 from shared.tsp.models import TSPInstance, TSPSolution
 
 

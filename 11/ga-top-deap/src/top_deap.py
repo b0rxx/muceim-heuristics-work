@@ -4,7 +4,7 @@ Addresses the Drive Slide 51 extension of Activity 28 (13 Genetic Algorithms II)
 "Using DEAP, write a 3-page paper on any TOP, CDP, PFSP, POP, or ARP variant."
 
 Follows Clean Code and SOLID principles: reuses ``shared.top.models``,
-``shared.top.local_search.TOPLocalSearch``, and ``shared.ga.elitism``.
+``shared.algorithms.top.local_search.TOPLocalSearch``, and ``shared.algorithms.ga.elitism``.
 """
 
 from __future__ import annotations
@@ -16,9 +16,9 @@ from dataclasses import dataclass, field
 import numpy as np
 from deap import base, creator, tools
 
+from shared.algorithms.ga.elitism import ea_simple_with_elitism
+from shared.algorithms.top.local_search import TOPLocalSearch
 from shared.core.results import SolveResult
-from shared.ga.elitism import ea_simple_with_elitism
-from shared.top.local_search import TOPLocalSearch
 from shared.top.models import TOPInstance, TOPRoute, TOPSolution
 
 

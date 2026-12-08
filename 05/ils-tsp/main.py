@@ -15,13 +15,13 @@ if str(EXERCISE_DIR) not in sys.path:
 import numpy as np
 from src.ils_tsp import ILSTSPSolver
 
-from shared.core.io import save_rows_csv
-from shared.core.results import BenchmarkRow
-from shared.tsp.local_search import (
+from shared.algorithms.tsp.local_search import (
     DoubleBridgePerturbation,
     StochasticTwoOptSearch,
     TwoOptLocalSearch,
 )
+from shared.core.io import save_rows_csv
+from shared.core.results import BenchmarkRow
 from shared.tsp.parser import load_standard_tsp_suite
 from shared.tsp.plotting import plot_convergence, plot_tsp_tour
 

@@ -5,6 +5,14 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
+from shared.algorithms.top.pjs import ParallelJuanSavingsSolver
+from shared.algorithms.tsp.local_search import (
+    DoubleBridgePerturbation,
+    StochasticTwoOptSearch,
+    TwoOptLocalSearch,
+    two_opt_delta,
+)
+from shared.algorithms.vrp.savings import ClarkeWrightSolver
 from shared.core.randomization import (
     DeterministicSampler,
     ExplicitGeometricSampler,
@@ -12,17 +20,9 @@ from shared.core.randomization import (
     UniformSampler,
 )
 from shared.top.parser import load_standard_top_suite
-from shared.top.pjs import ParallelJuanSavingsSolver
-from shared.tsp.local_search import (
-    DoubleBridgePerturbation,
-    StochasticTwoOptSearch,
-    TwoOptLocalSearch,
-    two_opt_delta,
-)
 from shared.tsp.models import TSPSolution
 from shared.tsp.parser import load_standard_tsp_suite
 from shared.vrp.parser import load_standard_cvrp_suite
-from shared.vrp.savings import ClarkeWrightSolver
 
 
 def test_samplers_respect_bounds_and_contracts() -> None:

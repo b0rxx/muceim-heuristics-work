@@ -125,13 +125,15 @@
 
 ```mermaid
 flowchart LR
-  Shared["shared/ (SOLID)<br/>core · tsp · vrp · top · ga · paper"] --> A1["A1 — TSP<br/>01b · 03a · 04 · 05"]
-  Shared --> A2["A2 — VRP / TOP / BRA<br/>02b · 03a · 03c · 04 · 06"]
-  Shared --> A3["A3 — GA Rutas<br/>11/ga-*"]
-  Shared -.-> Tests["tests/ (pytest 8/8 + ruff)"]
+  Core["shared/core + domains<br/>tsp · vrp · top · paper"] --> Alg["shared/algorithms/<br/>tsp · vrp · top · ga"]
+  Alg --> A1["A1 — TSP<br/>01b · 03a · 04 · 05"]
+  Alg --> A2["A2 — VRP / TOP / BRA<br/>02b · 03a · 03c · 04 · 06"]
+  Alg --> A3["A3 — GA Rutas<br/>11/ga-*"]
+  Alg -.-> Tests["tests/ (pytest 8/8 + ruff)"]
 ```
 
-- **Sin duplicación**: parsers TSPLIB95/CVRPLIB/Chao TOP, validación de factibilidad, `BiasedSampler` ($O(1)$ analítico y explícito), 2-opt, `TOPLocalSearch`, `ea_simple_with_elitism` y `icso_paper.sty` viven una sola vez en `shared/`.
+- **Sin duplicación**: contratos SOLID, parsers TSPLIB95/CVRPLIB/Chao TOP, `BiasedSampler` ($O(1)$ analítico y explícito) y `icso_paper.sty` viven en `shared/`; **todos los algoritmos y operadores reutilizables** viven centralizados en `shared/algorithms/`.
+- **Guía para colaboradores y agentes**: consultar [`AGENTS.md`](AGENTS.md) antes de añadir nuevas actividades del Compañero B.
 - **Inyección de dependencias**: cada solver recibe sus estrategias (`BiasedSampler`, `LocalSearchOperator`, `CrossoverOperator`, `SavingsEdgeSelector`) por constructor.
 - **Reproducibilidad**: semillas fijas, salidas en `results/*.csv`, figuras a 300 DPI en `figures/*.png` y papers compilados en `report/*.pdf`.
 
@@ -139,15 +141,16 @@ flowchart LR
 
 ```text
 work-papers/
+├── AGENTS.md                     # Guía de arquitectura, convenciones SOLID y reglas para A / B y agentes IA
 ├── exercises.md                  # Checklist detallado de las 29 actividades (reparto A / B)
 ├── requirements.txt              # Dependencias únicas del .venv compartido
 ├── pyproject.toml                # Configuración de pytest y ruff
 ├── shared/
 │   ├── core/                     # Protocolos SOLID, BiasedSampler, SolveResult, CSV y plotting
-│   ├── tsp/                      # Modelos TSPLIB95, parser, 2-opt O(1)-delta y plotting
-│   ├── vrp/                      # Modelos CVRP, parser CVRPLIB, Clarke & Wright y plotting
-│   ├── top/                      # Modelos Chao TOP, parser, PJS, TOPLocalSearch (VND) y plotting
-│   ├── ga/                       # ea_simple_with_elitism compartido por los solvers DEAP
+│   ├── algorithms/               # TODOS los algoritmos y operadores reutilizables (tsp/, vrp/, top/, ga/)
+│   ├── tsp/                      # Dominio TSP (models, parser, plotting)
+│   ├── vrp/                      # Dominio CVRP (models, parser, plotting)
+│   ├── top/                      # Dominio TOP (models, parser, plotting)
 │   └── paper/icso_paper.sty      # Plantilla LaTeX compartida estilo MDPI Algorithms (3 págs.)
 ├── data/
 │   ├── tsp/                      # Instancias estándar TSPLIB95 (burma14 .. ch150)

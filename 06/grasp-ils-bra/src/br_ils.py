@@ -9,11 +9,11 @@ from dataclasses import dataclass, field
 import numpy as np
 from src.local_search import CVRPLocalSearch
 
+from shared.algorithms.vrp.savings import ClarkeWrightSolver, _try_merge_routes, build_savings_list
 from shared.core.interfaces import BiasedSampler, LocalSearchOperator
 from shared.core.randomization import GeometricSampler
 from shared.core.results import SolveResult
 from shared.vrp.models import CVRPInstance, CVRPSolution, Route
-from shared.vrp.savings import ClarkeWrightSolver, _try_merge_routes, build_savings_list
 
 
 @dataclass(frozen=True)

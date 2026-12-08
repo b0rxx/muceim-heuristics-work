@@ -9,8 +9,8 @@ from dataclasses import dataclass
 import numpy as np
 from deap import algorithms, base, creator, tools
 
+from shared.algorithms.ga.elitism import ea_simple_with_elitism
 from shared.core.results import SolveResult
-from shared.ga.elitism import ea_simple_with_elitism
 from shared.tsp.models import TSPInstance, TSPSolution
 
 

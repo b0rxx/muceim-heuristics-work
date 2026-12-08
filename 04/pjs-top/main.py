@@ -16,11 +16,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 from src.grasp_pjs import BiasedSavingsSelector, GRASPPJSSolver, ValueRCLSelector
 
+from shared.algorithms.top.pjs import ParallelJuanSavingsSolver
 from shared.core.io import save_rows_csv
 from shared.core.plotting import PALETTE, configure_plot_style, save_figure
 from shared.core.randomization import DeterministicSampler, GeometricSampler
 from shared.top.parser import load_standard_top_suite
-from shared.top.pjs import ParallelJuanSavingsSolver
 from shared.top.plotting import plot_top_solution
 
 

@@ -8,9 +8,9 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from shared.algorithms.tsp.local_search import DoubleBridgePerturbation, StochasticTwoOptSearch
 from shared.core.interfaces import LocalSearchOperator, PerturbationOperator
 from shared.core.results import SolveResult
-from shared.tsp.local_search import DoubleBridgePerturbation, StochasticTwoOptSearch
 from shared.tsp.models import TSPInstance, TSPSolution
 
 

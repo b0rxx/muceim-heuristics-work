@@ -7,10 +7,10 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from shared.algorithms.tsp.local_search import StochasticTwoOptSearch
 from shared.core.interfaces import BiasedSampler, LocalSearchOperator
 from shared.core.randomization import GeometricSampler
 from shared.core.results import SolveResult
-from shared.tsp.local_search import StochasticTwoOptSearch
 from shared.tsp.models import TSPInstance, TSPSolution
 
 
