@@ -8,7 +8,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from shared.core.results import SolveResult
-from shared.tsp.models import TSPInstance, TSPSolution
+from shared.problems.tsp.models import TSPInstance, TSPSolution
 
 
 def build_nearest_neighbor_tour(instance: TSPInstance, start_city: int = 0) -> TSPSolution:

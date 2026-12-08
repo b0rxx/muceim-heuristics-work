@@ -13,13 +13,13 @@ if str(PROJECT_ROOT) not in sys.path:
 import matplotlib.pyplot as plt
 import numpy as np
 
-from shared.algorithms.vrp.savings import ClarkeWrightSolver
+from shared.algorithms.vrp_savings import ClarkeWrightSolver
 from shared.core.io import save_rows_csv
 from shared.core.plotting import PALETTE, configure_plot_style, save_figure
 from shared.core.randomization import DeterministicSampler
 from shared.core.results import BenchmarkRow
-from shared.vrp.parser import load_standard_cvrp_suite
-from shared.vrp.plotting import plot_cvrp_solution
+from shared.problems.vrp.parser import load_standard_cvrp_suite
+from shared.problems.vrp.plotting import plot_cvrp_solution
 
 # Published JORS / Juan et al. reference CWS values (continuous Euclidean distances)
 JORS_CWS_REF: dict[str, float] = {

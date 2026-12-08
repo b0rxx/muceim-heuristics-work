@@ -10,7 +10,7 @@ import numpy as np
 from shared.core.interfaces import BiasedSampler
 from shared.core.randomization import DeterministicSampler
 from shared.core.results import SolveResult
-from shared.top.models import TOPInstance, TOPRoute, TOPSolution
+from shared.problems.top.models import TOPInstance, TOPRoute, TOPSolution
 
 
 @dataclass(frozen=True)

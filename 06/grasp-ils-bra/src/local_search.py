@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from shared.vrp.models import CVRPInstance, CVRPSolution, Route
+from shared.problems.vrp.models import CVRPInstance, CVRPSolution, Route
 
 
 def intra_route_two_opt(instance: CVRPInstance, customers: tuple[int, ...]) -> Route:

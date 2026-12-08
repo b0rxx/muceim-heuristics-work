@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 
 from shared.core.io import TOP_DATA_DIR
-from shared.top.models import TOPInstance
+from shared.problems.top.models import TOPInstance
 
 # Published BKS values for standard Chao et al. (1996) / Dang et al. (2013) TOP benchmarks
 TOP_BKS: dict[str, float] = {

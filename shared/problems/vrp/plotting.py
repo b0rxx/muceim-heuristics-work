@@ -7,7 +7,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 
 from shared.core.plotting import PALETTE, configure_plot_style, save_figure
-from shared.vrp.models import CVRPInstance, CVRPSolution
+from shared.problems.vrp.models import CVRPInstance, CVRPSolution
 
 
 def plot_cvrp_solution(

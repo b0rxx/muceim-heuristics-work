@@ -94,7 +94,7 @@
 > Archivo: [02b VRP and CWS Heuristic.md](slides-md/02b%20VRP%20and%20CWS%20Heuristic.md) · Carpeta: [`02b/cws-vrp/`](02b/cws-vrp/)
 
 - [x] **Actividad 5 (Diap. 25) — Heurística de ahorros (CWS) para el VRP** · 👤 **Compañero A** (`A2`) · ⚖️ `3 pts`
-  - [x] Implementar la heurística paralela de ahorros de Clarke & Wright (`shared/algorithms/vrp/savings.py`).
+  - [x] Implementar la heurística paralela de ahorros de Clarke & Wright (`shared/algorithms/vrp_savings.py`).
   - [x] Probarla en 13 instancias CVRPLIB y comparar los resultados con la tabla del artículo JORS.
   - [x] Redactar artículo de 3 páginas ([`02b/cws-vrp/report/paper.pdf`](02b/cws-vrp/report/paper.pdf)).
 
@@ -142,7 +142,7 @@
   - [x] *(Opcional 3)* Ejecutar experimentos computacionales en otras instancias de TSPLIB95 (5 instancias: `bayg29` a `kroA100`).
 
 - [x] **Actividad 11 (Diap. 34) — Heurística PJS para el TOP** · 👤 **Compañero A** (`A2`) · ⚖️ `3 pts` · [`04/pjs-top/`](04/pjs-top/)
-  - [x] Programar en Python la heurística PJS (*Parallel Juan Savings*) para el TOP (`shared/algorithms/top/pjs.py`).
+  - [x] Programar en Python la heurística PJS (*Parallel Juan Savings*) para el TOP (`shared/algorithms/top_pjs.py`).
   - [x] Probarla en 15 instancias Chao et al. y realizar análisis de datos de sensibilidad a $\alpha$.
   - [x] *(Opcional 1)* Combinar conceptos GRASP con la heurística PJS (`GRASP-PJS`: Value RCL + `TOPLocalSearch` VND en `04/pjs-top/src/grasp_pjs.py`, gap medio **2,47%**).
   - [x] *(Opcional 2)* Mejorar GRASP-PJS usando *biased randomization* (`BR-GRASP-PJS`, gap medio **2,30%**, 9/15 BKS exactos, marcado como *Optional Activities* en [`04/pjs-top/report/paper.pdf`](04/pjs-top/report/paper.pdf)).
@@ -261,7 +261,7 @@
 > Archivo: [13 Genetic Algorithms II.md](slides-md/13%20Genetic%20Algorithms%20II.md)
 
 - [x] **Actividad 26 (Diap. 27) — GA con DEAP para el TSP** · 👤 **Compañero A** (`A3`) · ⚖️ `2,5 pts` · [`11/ga-tsp/`](11/ga-tsp/)
-  - [x] Reproducir el código DEAP del TSP (`shared/algorithms/ga/elitism.py` + `11/ga-tsp/src/tsp_ga.py`) comparando sin/con elitismo.
+  - [x] Reproducir el código DEAP del TSP (`shared/algorithms/ga_elitism.py` + `11/ga-tsp/src/tsp_ga.py`) comparando sin/con elitismo.
   - [x] Realizar análisis de *fine tuning* de parámetros (`bayg29`: 9,75% $\rightarrow$ 0,75% gap).
   - [x] Ejecutar múltiples semillas (1 a 12) simulando paralelo (óptimo exacto 1,610 con 2 semillas en 0,92 s) y redactar paper de 3 páginas ([`11/ga-tsp/report/paper.pdf`](11/ga-tsp/report/paper.pdf)).
 

@@ -8,10 +8,10 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from shared.algorithms.tsp.local_search import DoubleBridgePerturbation, StochasticTwoOptSearch
+from shared.algorithms.tsp_local_search import DoubleBridgePerturbation, StochasticTwoOptSearch
 from shared.core.interfaces import LocalSearchOperator, PerturbationOperator
 from shared.core.results import SolveResult
-from shared.tsp.models import TSPInstance, TSPSolution
+from shared.problems.tsp.models import TSPInstance, TSPSolution
 
 
 @dataclass(frozen=True)

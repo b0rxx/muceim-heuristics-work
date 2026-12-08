@@ -15,13 +15,13 @@ if str(EXERCISE_DIR) not in sys.path:
 import numpy as np
 from src.br_cws_cache import CachedBRCWSSolver
 
-from shared.algorithms.vrp.savings import ClarkeWrightSolver
+from shared.algorithms.vrp_savings import ClarkeWrightSolver
 from shared.core.io import save_rows_csv
 from shared.core.randomization import DeterministicSampler, GeometricSampler
 from shared.core.results import BenchmarkRow
-from shared.tsp.plotting import plot_convergence
-from shared.vrp.parser import load_standard_cvrp_suite
-from shared.vrp.plotting import plot_cvrp_solution
+from shared.problems.tsp.plotting import plot_convergence
+from shared.problems.vrp.parser import load_standard_cvrp_suite
+from shared.problems.vrp.plotting import plot_cvrp_solution
 
 
 def main() -> None:

@@ -125,8 +125,8 @@
 
 ```mermaid
 flowchart LR
-  Data["shared/data/<br/>fetchers CLI -> data/ (git-ignored)"] -.-> Core
-  Core["shared/core + domains<br/>tsp · vrp · top · paper"] --> Alg["shared/algorithms/<br/>tsp · vrp · top · ga"]
+  Data["shared/data/<br/>fetchers CLI -> data/ (git-ignored)"] -.-> Prob
+  Prob["shared/core + problems/<br/>tsp · vrp · top · paper"] --> Alg["shared/algorithms/<br/>tsp · vrp · top · ga"]
   Alg --> A1["A1 — TSP<br/>01b · 03a · 04 · 05"]
   Alg --> A2["A2 — VRP / TOP / BRA<br/>02b · 03a · 03c · 04 · 06"]
   Alg --> A3["A3 — GA Rutas<br/>11/ga-*"]
@@ -149,10 +149,8 @@ work-papers/
 ├── shared/
 │   ├── core/                     # Protocolos SOLID, BiasedSampler, SolveResult, CSV y plotting
 │   ├── data/                     # Fetchers SOLID (TSP, CVRPLIB, TOP, Portfolio, Knapsack, PFSP) + CLI fetch.py
-│   ├── algorithms/               # TODOS los algoritmos y operadores reutilizables (tsp/, vrp/, top/, ga/)
-│   ├── tsp/                      # Dominio TSP (models, parser con auto-fetch, plotting)
-│   ├── vrp/                      # Dominio CVRP (models, parser con auto-fetch, plotting)
-│   ├── top/                      # Dominio TOP (models, parser con auto-fetch, plotting)
+│   ├── problems/                 # Modelos, parsers (con auto-fetch) y plotting por problema (tsp/, vrp/, top/)
+│   ├── algorithms/               # Algoritmos reutilizables planos (tsp_local_search, vrp_savings, top_pjs, top_local_search, ga_elitism)
 │   └── paper/icso_paper.sty      # Plantilla LaTeX compartida estilo MDPI Algorithms (3 págs.)
 ├── data/                         # [git-ignored] Benchmarks descargados vía: python -m shared.data.fetch --all
 ├── 01b/ 02b/ 03a/ 03c/ 04/ 05/ 06/ 11/

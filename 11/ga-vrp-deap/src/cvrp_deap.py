@@ -16,9 +16,9 @@ from dataclasses import dataclass
 import numpy as np
 from deap import base, creator, tools
 
-from shared.algorithms.ga.elitism import ea_simple_with_elitism
+from shared.algorithms.ga_elitism import ea_simple_with_elitism
 from shared.core.results import SolveResult
-from shared.vrp.models import CVRPInstance, CVRPSolution, Route
+from shared.problems.vrp.models import CVRPInstance, CVRPSolution, Route
 
 
 def _ensure_deap_cvrp_types() -> None:

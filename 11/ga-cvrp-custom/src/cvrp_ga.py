@@ -14,7 +14,7 @@ from src.crossovers import (
 )
 
 from shared.core.results import SolveResult
-from shared.vrp.models import CVRPInstance, CVRPSolution, Route
+from shared.problems.vrp.models import CVRPInstance, CVRPSolution, Route
 
 
 def decode_chromosome(chrom: list[int], instance: CVRPInstance) -> CVRPSolution:

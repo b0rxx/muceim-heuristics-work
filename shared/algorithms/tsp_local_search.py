@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from shared.tsp.models import TSPInstance, TSPSolution
+from shared.problems.tsp.models import TSPInstance, TSPSolution
 
 
 def two_opt_delta(dist_matrix: np.ndarray, tour: list[int], i: int, j: int) -> float:

@@ -33,9 +33,9 @@ from shared.core.randomization import (
     GeometricSampler,
 )
 from shared.core.results import BenchmarkRow
-from shared.tsp.models import TSPInstance
-from shared.tsp.parser import load_standard_tsp_suite
-from shared.tsp.plotting import plot_convergence, plot_tsp_tour
+from shared.problems.tsp.models import TSPInstance
+from shared.problems.tsp.parser import load_standard_tsp_suite
+from shared.problems.tsp.plotting import plot_convergence, plot_tsp_tour
 
 
 def benchmark_geometric_samplers(n_candidates: int = 52, draws: int = 10_000) -> list[dict[str, float | str]]:

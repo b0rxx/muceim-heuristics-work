@@ -30,20 +30,18 @@ work-papers/
 ├── shared/
 │   ├── core/                     # Contratos SOLID, BiasedSampler, SolveResult, IO/CSV, plotting base
 │   ├── data/                     # Fetchers SOLID (TSPLIB, CVRPLIB, Chao TOP, OR-Library, Pisinger, Taillard) + CLI fetch.py
-│   ├── algorithms/               # TODOS los algoritmos y operadores reutilizables compartidos
-│   │   ├── tsp/                  #   local_search.py (2-opt O(1)-delta, stochastic 2-opt, double-bridge)
-│   │   ├── vrp/                  #   savings.py (Clarke & Wright Savings)
-│   │   ├── top/                  #   pjs.py (PJS / BR-PJS), local_search.py (TOPLocalSearch VND)
-│   │   ├── ga/                   #   elitism.py (ea_simple_with_elitism para DEAP)
-│   │   ├── knapsack/             #   [Compañero B] Random Search, Greedy, DP, GA reutilizables
-│   │   ├── portfolio/            #   [Compañero B] Solver QP (OSQP/HiGHS/SCIP), frontera eficiente
-│   │   ├── pfsp/                 #   [Compañero B] NEH + aceleración Taillard, BR-NEH, ILS-PFSP
-│   │   └── simulation/           #   [Compañero B] MCS, ajuste de distribuciones, DES, Simheuristics
-│   ├── <dominio>/                # SOLO modelos inmutables, parsers y plotting del dominio
+│   ├── problems/                 # SOLO modelos inmutables, parsers (con auto-fetch) y plotting por problema
 │   │   ├── tsp/                  #   models.py, parser.py, plotting.py
 │   │   ├── vrp/                  #   models.py, parser.py, plotting.py
 │   │   ├── top/                  #   models.py, parser.py, plotting.py
-│   │   └── <nuevo_dominio>/      #   [Compañero B] p. ej. knapsack/, portfolio/, pfsp/
+│   │   └── <nuevo_problema>/     #   [Compañero B] p. ej. knapsack/, portfolio/, pfsp/
+│   ├── algorithms/               # TODOS los algoritmos y operadores reutilizables (módulos planos, sin duplicar carpetas)
+│   │   ├── tsp_local_search.py   #   2-opt O(1)-delta, stochastic 2-opt, double-bridge
+│   │   ├── vrp_savings.py        #   Clarke & Wright Savings
+│   │   ├── top_pjs.py            #   Parallel Juan Savings (PJS / BR-PJS)
+│   │   ├── top_local_search.py   #   TOPLocalSearch (VND)
+│   │   ├── ga_elitism.py         #   ea_simple_with_elitism (DEAP)
+│   │   └── <dominio>_<alg>.py    #   [Compañero B] p. ej. pfsp_neh.py, portfolio_qp.py, knapsack_greedy.py, sim_mcs.py
 │   └── paper/
 │       └── icso_paper.sty        # Plantilla LaTeX única estilo MDPI Algorithms (3 páginas)
 ├── data/                         # [GIT-IGNORED] Datasets descargados con: .venv/bin/python -m shared.data.fetch --all
@@ -62,8 +60,8 @@ work-papers/
 
 ### Regla de oro para ubicar código
 1. **¿Es una utilidad transversal** (interfaces, `BiasedSampler`, `SolveResult`, CSV, estilo de gráficas)? → **`shared/core/`** (reutilizar lo existente antes de crear nada).
-2. **¿Es un algoritmo u operador reutilizado en ≥ 2 actividades** (p. ej., NEH, Random Search/Greedy Knapsack, QP Portfolio, MCS, DES, elitismo DEAP)? → **`shared/algorithms/<familia>/`**.
-3. **¿Es un modelo de datos, validador de factibilidad, parser de instancias o función de plotting de un problema?** → **`shared/<dominio>/`**.
+2. **¿Es un algoritmo u operador reutilizado en ≥ 2 actividades** (p. ej., NEH, Random Search/Greedy Knapsack, QP Portfolio, MCS, DES, elitismo DEAP)? → **`shared/algorithms/<dominio>_<nombre>.py`** (plano, sin repetir subcarpetas).
+3. **¿Es un modelo de datos, validador de factibilidad, parser de instancias o función de plotting de un problema?** → **`shared/problems/<dominio>/`**.
 4. **¿Es código específico de una sola actividad** (variante experimental, script de *fine-tuning* o runner)? → **`<codigo>/<ejercicio>/src/`** y **`<codigo>/<ejercicio>/main.py`**.
 5. **¿Es una presentación de clase con su replicación asociada?** → **`presentations/<nombre>/`**.
 6. **¿Es un dataset externo de benchmarks?** → **Nunca subirlo a Git (`data/` está en `.gitignore`)**; añadir o reutilizar un `DatasetFetcher` en **`shared/data/fetchers.py`** y descargarlo con `.venv/bin/python -m shared.data.fetch --domain <dominio>` (los parsers de `shared/` además hacen *auto-fetch* si falta el fichero). Para tests unitarios offline, usar solo ficheros mínimos en `tests/fixtures/`.

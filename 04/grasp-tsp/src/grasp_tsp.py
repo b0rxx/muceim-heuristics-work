@@ -7,11 +7,11 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from shared.algorithms.tsp.local_search import StochasticTwoOptSearch
+from shared.algorithms.tsp_local_search import StochasticTwoOptSearch
 from shared.core.interfaces import BiasedSampler, LocalSearchOperator
 from shared.core.randomization import GeometricSampler
 from shared.core.results import SolveResult
-from shared.tsp.models import TSPInstance, TSPSolution
+from shared.problems.tsp.models import TSPInstance, TSPSolution
 
 
 def build_rcl_tour(
