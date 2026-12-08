@@ -1,0 +1,104 @@
+\documentclass[9.5pt]{article}
+\usepackage{../../../shared/paper/icso_paper}
+
+\begin{document}
+
+\icsoheader
+  {Activity 13 (05) --- Optional Activity (Slide 37) --- Block A1}
+  {Critical Summary of the INFORMS Tutorial on Tabu Search: Principles, Adaptive Memory Pillars, and Practical Design Insights}
+  {05/ts-tsp/report/informs\_ts\_summary.pdf}
+  {This paper fulfills the \textbf{Optional Activity} of Slide~37 (\emph{05 ILS, TS and NEH Heuristic PFSP}): watching the official INFORMS TutORial video \emph{``Tabu and Scatter Search: Principles and Practice''} delivered by Prof.\ Manuel Laguna (University of Colorado Boulder; \texttt{https://youtu.be/-k859txmZgI}) and preparing a structured technical summary of its Tabu Search component (minutes 00:00--65:16; explicitly excluding the Scatter Search segment as instructed). Rather than treating Tabu Search (TS) merely as a short-term prohibition list, Laguna frames TS as a complete \emph{adaptive memory programming} paradigm built on four progressively richer pillars: (1)~Short-Term Memory (dynamic reduced neighborhoods, attributive recency, tabu tenure, and aspiration criteria), (2)~Long-Term Memory (frequency-based penalties and diversified restarts), (3)~Strategic Oscillation across feasibility boundaries, and (4)~Path Relinking across flat objective landscapes. We synthesize his worked examples (the $k$-MST motivation, the 8-variable Knapsack cycling demonstration, $O(|i-j|)$ incremental move evaluation in the Linear Ordering Problem, and Profile Minimization Path Relinking), analyze the recurring complexity-vs.-parameterization trade-off, and connect his practical guidelines directly to our edge-based 2-opt TS implementation for the TSP (\texttt{05/\allowbreak{}ts-tsp/\allowbreak{}src/\allowbreak{}tabu\_\allowbreak{}tsp.py}).}
+  {tabu search; INFORMS tutorial; Manuel Laguna; adaptive memory; strategic oscillation; path relinking; optional activity}
+
+\section{Optional Activity Context and Tutorial Motivation}
+
+In Activity~13 (Slide~37), students are invited to review the INFORMS TutORial lecture \emph{``Tabu and Scatter Search: Principles and Practice''} by \textbf{Prof.\ Manuel Laguna} (co-author of the canonical monograph \emph{Tabu Search} with Fred Glover~\cite{glover1997}, Editor-in-Chief of the \emph{Journal of Heuristics}, and co-founder of OptTek Systems)~\cite{laguna2018}. The first 65~minutes of the 90-minute lecture focus exclusively on Tabu Search and Path Relinking, whereas the final 25~minutes introduce Scatter Search (omitted here per Slide~37 instructions).
+
+Laguna opens with a striking motivational example illustrating why metaheuristics exist in combinatorial optimization: finding a \textbf{Minimum Spanning Tree (MST)} connecting all nodes in a telecommunications network is solvable to guaranteed optimality by a trivial greedy algorithm. Yet a seemingly minor twist---connecting only $k = 5$ nodes at minimum total cable weight (the $k$-MST problem)---transforms the problem into an NP-hard challenge where the exact same greedy heuristic fails badly. Metaheuristics superimpose guiding strategies onto simple heuristics to escape local optima, introducing a central theme revisited throughout the entire tutorial: \textbf{the trade-off between algorithmic sophistication, implementation complexity, and parameter calibration}.
+
+\section{From Local Search to Dynamic Reduced Neighborhoods}
+
+Laguna frames TS over a general minimization problem $\min_{x \in X} f(x)$ navigated via elementary \emph{moves} transforming a solution $x$ into neighbors $x' \in N(x)$ with move value $v = f(x') - f(x)$ (negative values indicate improvement). Classical steepest descent examines the entire neighborhood $N(x)$ and terminates permanently at the first local minimum. When $N(x)$ is very large, practitioners introduce \textbf{candidate lists}---for example, accepting the \emph{first improving move} encountered. Laguna highlights a subtle engineering detail often overlooked in pseudocode: unlike best-improvement search, first-improvement depends heavily on scanning order, so implementations should traverse neighborhoods using a \textbf{circular candidate list} that resumes from the previous stopping position rather than restarting lexicographically from index~0.
+
+Tabu Search transforms local search through two decisive modifications: \emph{(i)} tracking both the best admissible neighbor $x^*$ and the global incumbent $x_{\text{best}}$, and \emph{(ii)} \textbf{always executing the best move} in a \textbf{dynamically reduced neighborhood $N^*(x) \subseteq N(x)$}---even when $v \ge 0$ (a non-improving uphill move)---then updating memory structures to reshape $N^*(x)$ at the next iteration.
+
+\section{The Four Adaptive Memory Pillars of Tabu Search}
+
+A core message of Laguna's tutorial is that most introductory implementations stop at Pillar~1 (short-term memory), leaving substantial solution quality on the table. He systematically develops all four pillars of full Tabu Search (summarized in Table~\ref{tab:ts_pillars}).
+
+\begin{table}[H]
+\centering
+\caption{Synthesis of the four Tabu Search pillars presented in Manuel Laguna's INFORMS Tutorial (00:00--65:16).}
+\label{tab:ts_pillars}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{2.5cm}p{4.3cm}p{3.9cm}p{3.4cm}}
+\toprule
+\textbf{TS Pillar} & \textbf{Core Mechanism} & \textbf{Key Design Parameters} & \textbf{Worked Example in Talk} \\
+\midrule
+\textbf{1. Short-Term Memory} (14:00--43:30) &
+Dynamic reduced neighborhood $N^*(x)$ via recency-based \emph{attributive memory} + global \emph{aspiration criterion}. &
+Choice of attribute, tabu tenure $\theta$ (fixed, dynamic/reactive, asymmetric, or random range $[\theta_{\min}, \theta_{\max}]$). &
+8-var.\ 0-1 Knapsack (cycling at $\theta{=}2$, broken at $\theta{=}3$); LOP incremental $\Delta$-evaluation. \\
+\midrule
+\textbf{2. Long-Term Memory} (43:30--48:30) &
+\emph{Frequency-based} tracking of move transitions or attribute residence to drive diversification. &
+Penalty weight $\lambda$ applied \emph{only} to non-improving moves ($v' = v + \lambda \cdot \text{freq}$); restart trigger. &
+8-var.\ Knapsack trajectory widening under LTM penalties and diversified restarts. \\
+\midrule
+\textbf{3. Strategic Oscillation} (48:30--55:50) &
+Controlled crossing of a critical boundary (typically feasibility) to approach optima from both sides. &
+Oscillation depth (max steps into infeasibility) and return rule back to feasibility. &
+Knapsack weight capacity $W{=}38$ boundary; cardinality-constrained graph edges. \\
+\midrule
+\textbf{4. Path Relinking} (55:50--65:16) &
+Restricted trajectory from an \emph{initiating} solution toward a high-quality \emph{guiding} solution. &
+Elite pool selection, initiating/guiding roles, move restriction reducing Hamming/position distance. &
+Knapsack swaps ($3{\leftrightarrow}4, 7{\leftrightarrow}8, 2{\leftrightarrow}5$); Matrix Profile Minimization ($9 \to 9 \to 8$). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Pillar 1: Short-Term Memory, Cycling Diagnostics, and Fast Move Evaluation}
+
+\textbf{Explicit vs.\ attributive memory:} Storing every visited solution explicitly is usually prohibitive in memory and lookup time. However, drawing from his commercial experience at OptTek Systems, Laguna notes one important exception: \textbf{simulation optimization}, where each objective evaluation invokes an expensive simulator (under $\sim$10,000 total calls) and explicit memory prevents wasting minutes re-evaluating identical configurations. For combinatorial problems, TS instead relies on \textbf{recency-based attributive memory}, marking core attributes (variable indices, graph edges, jobs) as \emph{tabu-active} for $\theta$ iterations (the \emph{tabu tenure}), overridden by an \textbf{aspiration criterion} whenever a tabu move strictly beats $x_{\text{best}}$.
+
+\textbf{Worked 0-1 Knapsack example and exact definition of cycling:} Using an 8-item Knapsack problem ordered by descending profit-to-weight ratio (\emph{``bang for buck''}), Laguna defines a directional neighborhood: sweep top-down for the first non-tabu $x_j = 0$ that can feasibly become $1$; if none fits, sweep bottom-up to drop the lowest-ratio non-tabu $x_j = 1$. He then demonstrates a subtle diagnostic distinction: revisiting the identical feasible solution $\{1,3,4,5\}$ at iterations~4 and~10 is \emph{not} yet a cycle because the tabu-active lists differ ($\{6,3\}$ vs.\ $\{6,5\}$). \textbf{True deterministic cycling} occurs only when \emph{both the solution and the tabu-active state repeat identically} (solution $\{1,3,4,8\}$ at iterations~6 and~12 with $\theta = 2$). Raising $\theta$ from 2 to 3 breaks the cycle immediately and lifts profit from 39 to 41, though excessive tenure ($\theta \ge 4$) induces wide, chaotic objective swings. In practice, drawing $\theta$ uniformly from an experimentally calibrated interval $[\theta_{\min}, \theta_{\max}]$ breaks cycles cleanly (at the cost of converting deterministic TS into a stochastic algorithm requiring statistical evaluation).
+
+\textbf{Engineering speed and indirect attribute motion (Linear Ordering Problem):} Using the \textbf{Linear Ordering Problem (LOP)}---ordering matrix rows and columns to maximize the upper-triangular weight sum---Laguna emphasizes two vital practical lessons: \emph{(i)} \textbf{fast incremental $\Delta$-evaluation} (computing insertion move values in linear $O(|i-j|)$ subtractions rather than full $O(n^2)$ objective recomputation) frequently matters more than exotic metaheuristic bells and whistles; and \emph{(ii)} \textbf{indirect movement}: declaring element~6 tabu-active prevents explicitly re-inserting element~6, yet inserting element~4 ahead of it still shifts element~6 indirectly---an effect designers must anticipate.
+
+\subsection{Pillar 2: Long-Term Memory (Frequency-Based Diversification)}
+
+While short-term recency memory escapes immediate local basins, sustained search requires \textbf{frequency-based long-term memory (LTM)} recording either \emph{transition frequencies} (how often a move is selected) or \emph{residence frequencies} (how long an attribute persists in solutions). Laguna outlines two canonical LTM mechanisms:
+\begin{enumerate}
+  \item \textbf{Penalized move evaluation during search:} augment move values as $v' = v + \lambda \cdot \text{freq}$, with one golden empirical rule---\textbf{never penalize improving moves ($v < 0$)}. Only non-improving moves ($v \ge 0$) are penalized so that whenever intensification is possible, the algorithm climbs aggressively; when forced uphill, it steers toward rarely visited regions.
+  \item \textbf{Diversified restarts:} upon reaching a stagnation criterion, use historical frequency counts to construct a genuinely diverse new starting solution rather than a blind random restart.
+\end{enumerate}
+
+\subsection{Pillar 3: Strategic Oscillation Around Critical Boundaries}
+
+Originating in Fred Glover's 1977 work yet still underused in mainstream implementations, \textbf{Strategic Oscillation} allows the trajectory to cross back and forth across a critical boundary---most commonly the \textbf{feasibility boundary} in constrained optimization. In the 8-item Knapsack example ($W_{\max} = 38$), strictly feasible TS bounces back downward whenever weight approaches 38, spending iterations far inside the interior where high-profit solutions rarely live. Strategic Oscillation permits selecting the highest-profit non-tabu addition even when it exceeds $W_{\max}$, then immediately returns toward feasibility by dropping lowest-ratio items. The resulting weight trajectory hugs the critical $W = 38$ line from both sides, discovering superior feasible optima. Laguna notes the same principle in cardinality-constrained graph problems: temporarily adding an extra edge before deleting another unlocks neighborhoods impossible under rigid swap-only moves.
+
+\subsection{Pillar 4: Path Relinking Across Flat Landscapes}
+
+Finally, Laguna presents \textbf{Path Relinking} (55:50--65:16), conceived inside TS and widely hybridized with GRASP and Scatter Search. Standard neighborhood search is guided exclusively by objective-value deltas, which fail on \textbf{flat plateaus} (e.g., minimax objectives where most single moves produce $\Delta = 0$). Given two elite solutions---an \emph{initiating} solution and a \emph{guiding} solution---Path Relinking generates a directed trajectory from the initiator to the guide by restricting each step to moves that strictly reduce structural differences (e.g., swapping mismatched Knapsack items $3{\leftrightarrow}4$, $7{\leftrightarrow}8$, $2{\leftrightarrow}5$, or inserting misaligned columns in the \textbf{Matrix Profile Minimization Problem}) and picking the best objective value among those restricted moves. In his Profile Minimization example, Path Relinking traverses a neutral plateau ($9 \to 9$) that greedy search would ignore and uncovers an intermediate solution of cost \textbf{8} strictly superior to both endpoints.
+
+\section{Direct Connection to Our Activity 13 TSP Implementation}
+
+Laguna's tutorial directly illuminates the empirical findings of our own edge-based 2-opt Tabu Search solver for the symmetric TSP (\texttt{05/\allowbreak{}ts-tsp/\allowbreak{}src/\allowbreak{}tabu\_\allowbreak{}tsp.py}, companion report \texttt{05/\allowbreak{}ts-tsp/\allowbreak{}report/\allowbreak{}paper.pdf}):
+\begin{itemize}
+  \item \textbf{Pillar 1 faithfully realized:} Our solver implements recency-based attributive memory via an $n \times n$ edge-expiration matrix $\tau[u, v]$, exact global aspiration ($Z(\pi) + \Delta < Z(\pi^*)$), and $O(1)$ incremental 2-opt delta evaluation (matching Laguna's LOP speed principle, completing 400 full $O(n^2)$ iterations on \texttt{berlin52} in 201.5~ms).
+  \item \textbf{Diagnosing our 3.65\% plateau via Pillars 2--4:} In our companion TSP experiments, all four fixed tenures ($\theta \in \{7, 15, 25, 35\}$) plateaued at the same 7,842 basin (3.98\% gap) on \texttt{berlin52}. Laguna's framework explains \emph{exactly why}: pure short-term memory lacks frequency-based LTM diversification (Pillar~2), randomized tenure intervals $[\theta_{\min}, \theta_{\max}]$, and elite Path Relinking (Pillar~4) needed to escape deep 2-opt valleys and match ILS's 0.00\% global optima.
+\end{itemize}
+
+\section{Conclusions}
+
+Prof.\ Manuel Laguna's INFORMS Tutorial offers a uniquely lucid, practice-grounded blueprint for Tabu Search. Beyond short-term tabu lists and aspiration overrides, achieving state-of-the-art performance depends on fast incremental move evaluation, cycle-aware tenure calibration, frequency-based long-term diversification (penalizing only non-improving moves), strategic oscillation across feasibility boundaries, and path relinking between elite solutions. Mastering these four pillars bridges the gap between simple textbook TS and industrial-grade metaheuristics.
+
+\begin{icsorefs}
+  \bibitem{laguna2018} Laguna, M. \textit{TutORial: Tabu and Scatter Search: Principles and Practice}. INFORMS Video Tutorial (recorded from \textit{INFORMS TutORials in Operations Research}); University of Colorado Boulder. Available online: \url{https://youtu.be/-k859txmZgI}.
+  \bibitem{glover1997} Glover, F.; Laguna, M. \textit{Tabu Search}; Kluwer Academic Publishers: Boston, MA, USA, 1997.
+  \bibitem{gendreau2010} Gendreau, M.; Potvin, J.Y. \textit{Handbook of Metaheuristics}, 2nd ed.; Springer: New York, NY, USA, 2010.
+\end{icsorefs}
+
+\end{document}

@@ -1,0 +1,100 @@
+\documentclass[9.5pt]{article}
+\usepackage{../../../shared/paper/icso_paper}
+
+\begin{document}
+
+\icsoheader
+  {Activity 6 (03a) --- Block A2}
+  {Commented Analysis of Biased Randomization in Heuristics and Empirical Demonstration on Constructive Vehicle Routing}
+  {03a/bra-analysis/}
+  {Biased Randomization (BR) is a general, problem-independent mechanism that upgrades fast deterministic constructive heuristics into multi-start probabilistic algorithms without destroying their underlying greedy logic. This paper presents a two-part study aligned with Activity~6. First, we provide a structured critical analysis of the landmark survey by Grasas et al.\ (2017), examining its skewed probability distribution framework, parallelization advantages, and practical limitations. Second, we present a clean, SOLID Python experiment (\texttt{03a/\allowbreak{}bra-analysis/\allowbreak{}main.py}) that injects four interchangeable sampling strategies---\texttt{DeterministicSampler}, \texttt{GeometricSampler} with $\beta \in \{0.15, 0.30, 0.50\}$, and \texttt{UniformSampler}---directly into our parallel Clarke \& Wright Savings (CWS) solver across four benchmark CVRP instances (250 runs each). Empirical results prove that skewed geometric randomization consistently improves upon deterministic CWS by +2.77\% to +5.02\% (up to 70.8\% of individual runs beating the deterministic baseline on \texttt{A-n60-k9}), whereas uniform randomization destroys heuristic structure and degrades costs by $-96.9\%$ to $-154.7\%$.}
+  {biased randomization; skewed probability distributions; Clarke and Wright savings; CVRP; multi-start algorithms}
+
+\section{Introduction}
+
+Classical constructive heuristics---such as Clarke \& Wright Savings (CWS) for the CVRP or NEH for the permutation flow-shop problem---rank candidate decisions according to domain-specific criteria and deterministically execute the top-ranked choice. While exceptionally fast, determinism restricts exploration to a single point in a vast combinatorial search space. Conversely, naive uniform randomization explores broadly but ignores heuristic intelligence, producing severely degraded solutions.
+
+Biased-Randomized Algorithms (BRAs) bridge these two extremes by sampling candidates from a \emph{skewed} (monotonically decreasing) probability distribution~\cite{grasas2017}. This paper combines a commented critical analysis of Grasas et al.~\cite{grasas2017} with a reproducible computational demonstration on four Augerat and Christofides CVRP benchmarks showing quantitatively why skewness is indispensable.
+
+\section{Commented Analysis of Grasas et al.\ (2017)}
+
+\textbf{Reference analyzed:} Grasas, A., Juan, A. A., Faulin, J., De Armas, J., \& Ramalhinho, H. (2017), \emph{``Biased randomization of heuristics using skewed probability distributions: A survey and some applications,''} Computers \& Industrial Engineering, 110, 216--228~\cite{grasas2017}.
+
+\begin{itemize}
+  \item \textbf{Core methodological contribution:} The paper formalizes how any list-based constructive heuristic can be converted into a probabilistic multi-start algorithm by replacing index~$0$ selection with an analytical draw from a skewed distribution---principally the \emph{geometric distribution} $Geo(\beta)$ ($\beta \in (0, 1)$) or a \emph{triangular distribution}. Unlike GRASP's uniform RCL truncation, every candidate retains non-zero selection probability while strictly preserving the heuristic's preference ordering.
+  \item \textbf{Engineering and computational strengths:} \emph{(i)} \emph{Minimal parameterization} (a single intuitive parameter $\beta$ controlling greediness vs.\ exploration); \emph{(ii)} \emph{zero-effort parallelization}, since $N$ independent runs with different seeds can execute concurrently across CPU cores in near-deterministic wall-clock time; and \emph{(iii)} \emph{broad domain generality}, surveyed across VRP, arc routing, facility location, scheduling, and financial portfolio optimization.
+  \item \textbf{Critical assessment and limitations:} As a standalone constructive procedure, a pure BRA reaches the intermediate quality tier $\text{BKS} < \text{MH} < \text{BRA} < \text{Heur}$: it reliably improves upon the deterministic heuristic in milliseconds, but without local search or memory structures it cannot routinely close the final 1--2\% gap on large instances. Its highest value therefore arises when embedded inside hybrid frameworks such as BR-GRASP~\cite{ferone2019}, SR-GCWS-CS~\cite{juan2010}, or BR-ILS (Activities~9 and~15).
+\end{itemize}
+
+\section{Experimental Design: Enhancing Constructive CWS with BR}
+
+To illustrate the core thesis of Grasas et al.~\cite{grasas2017} directly in code, we leverage the Open/Closed design of \texttt{ClarkeWrightSolver} (\texttt{shared/\allowbreak{}vrp/\allowbreak{}savings.py}). Without changing a single line of the CWS merging logic, we swap the injected \texttt{BiasedSampler} across five configurations on four CVRP instances (\texttt{A-n32-k5}, \texttt{A-n60-k9}, \texttt{A-n80-k10}, \texttt{E-n51-k5}):
+\begin{enumerate}
+  \item \textbf{Deterministic baseline ($\beta = 1.0$):} classical parallel CWS (1 run).
+  \item \textbf{Biased-Randomized CWS ($\beta \in \{0.15, 0.30, 0.50\}$):} 250 independent constructions using analytical $O(1)$ geometric sampling $idx = \lfloor \ln(U)/\ln(1-\beta)\rfloor \bmod k$.
+  \item \textbf{Unbiased Uniform CWS:} 250 independent constructions drawing uniformly over the savings list.
+\end{enumerate}
+
+\section{Computational Results and Discussion}
+
+Table~\ref{tab:br_analysis} reports the deterministic baseline cost, best and mean costs over 250 runs, percentage improvement over deterministic CWS, and the fraction of individual runs beating deterministic CWS. Figures~\ref{fig:br_boxplots}--\ref{fig:br_boxplots_80} display the resulting cost distributions as boxplots for \texttt{A-n32-k5} and \texttt{A-n80-k10}.
+
+\begin{table}[H]
+\centering
+\caption{Impact of Biased Randomization ($\beta \in \{0.15, 0.30, 0.50\}$) vs.\ Uniform selection on CWS across four CVRP instances (250 runs, seed 42).}
+\label{tab:br_analysis}
+\footnotesize
+\begin{tabular}{llrrrrrrr}
+\toprule
+\textbf{Instance} & \textbf{Method} & \textbf{Det.\ CWS} & \textbf{Best} & \textbf{Mean $\pm$ Std} & \textbf{BKS} & \textbf{Improv.\ (\%)} & \textbf{Runs $<$ Det.\ (\%)} \\
+\midrule
+\texttt{A-n32-k5}  & BR ($\beta=0.15$) &   843.69 &   814.17 &   882.48 $\pm$ 25.26 &   784 &  +3.50 &  6.0 \\
+                   & BR ($\beta=0.30$) &   843.69 &   817.70 &   857.03 $\pm$ 18.24 &   784 &  +3.08 & 26.4 \\
+                   & \textbf{BR ($\beta=0.50$)} & 843.69 & \textbf{801.37} & \textbf{846.16 $\pm$ 12.08} & 784 & \textbf{+5.02} & \textbf{42.0} \\
+                   & Uniform           &   843.69 & 1,661.59 & 2,134.23 $\pm$ 142.99 &  784 & $-$96.94 & 0.0 \\
+\midrule
+\texttt{A-n60-k9}  & BR ($\beta=0.15$) & 1,421.88 & 1,379.38 & 1,441.33 $\pm$ 29.17 & 1,354 &  +2.99 & 28.4 \\
+                   & \textbf{BR ($\beta=0.30$)} & 1,421.88 & \textbf{1,368.41} & 1,414.54 $\pm$ 23.35 & 1,354 & \textbf{+3.76} & 60.4 \\
+                   & BR ($\beta=0.50$) & 1,421.88 & 1,369.07 & \textbf{1,402.68 $\pm$ 21.61} & 1,354 &  +3.71 & \textbf{70.8} \\
+                   & Uniform           & 1,421.88 & 3,091.02 & 3,706.66 $\pm$ 181.81 & 1,354 & $-$117.39 & 0.0 \\
+\midrule
+\texttt{A-n80-k10} & BR ($\beta=0.15$) & 1,860.94 & 1,819.17 & 1,883.85 $\pm$ 26.38 & 1,763 &  +2.24 & 20.8 \\
+                   & \textbf{BR ($\beta=0.30$)} & 1,860.94 & \textbf{1,809.36} & 1,860.82 $\pm$ 20.31 & 1,763 & \textbf{+2.77} & \textbf{52.8} \\
+                   & BR ($\beta=0.50$) & 1,860.94 & 1,809.45 & \textbf{1,857.47 $\pm$ 17.34} & 1,763 &  +2.77 & 41.6 \\
+                   & Uniform           & 1,860.94 & 4,489.89 & 5,060.42 $\pm$ 220.72 & 1,763 & $-$141.27 & 0.0 \\
+\midrule
+\texttt{E-n51-k5}  & \textbf{BR ($\beta=0.15$)} & 584.64 & \textbf{557.91} & 596.18 $\pm$ 15.51 & 521 & \textbf{+4.57} & 24.8 \\
+                   & BR ($\beta=0.30$) &   584.64 &   560.07 &   589.74 $\pm$  9.97 &   521 &  +4.20 & \textbf{29.2} \\
+                   & BR ($\beta=0.50$) &   584.64 &   577.09 &   587.59 $\pm$  5.96 &   521 &  +1.29 & 16.0 \\
+                   & Uniform           &   584.64 & 1,489.10 & 1,723.33 $\pm$ 89.54 &   521 & $-$154.71 & 0.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.74\linewidth]{../figures/br_distribution_A-n32-k5.png}
+  \caption{Cost distribution over 250 runs comparing Biased-Randomized CWS ($\beta \in \{0.15, 0.30, 0.50\}$) vs.\ Uniform selection against deterministic CWS (red dashed line) and BKS (dotted line) on \texttt{A-n32-k5}.}
+  \label{fig:br_boxplots}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.74\linewidth]{../figures/br_distribution_A-n80-k10.png}
+  \caption{Cost distribution over 250 runs on larger benchmark \texttt{A-n80-k10} (79 customers): skewed randomization preserves tight dispersion around deterministic CWS while improving best cost by +2.77\%, whereas uniform selection inflates costs by +141\%.}
+  \label{fig:br_boxplots_80}
+\end{figure}
+
+Three findings directly confirm Grasas et al.~\cite{grasas2017}: \emph{(i)} \textbf{consistent improvement over determinism:} across all four benchmarks, BR-CWS cuts routing cost by \textbf{2.77\%--5.02\%} in milliseconds, bringing \texttt{A-n60-k9} to within 1.06\% of BKS without local search; \emph{(ii)} \textbf{sweet spot of $\beta$:} intermediate values ($\beta \in [0.15, 0.50]$) balance variance and quality cleanly---for instance, on \texttt{A-n60-k9} over 60\%--70\% of individual biased runs already beat deterministic CWS; and \emph{(iii)} \textbf{collapse of uniform randomness:} 0.0\% of uniform runs beat deterministic CWS, with costs more than doubling (+97\% to +155\% worse).
+
+\section{Conclusions}
+
+Both our critical review of Grasas et al.~\cite{grasas2017} and our controlled CVRP experiments establish that skewed randomization is a remarkably clean, low-effort lever for enhancing constructive heuristics. By injecting a single $O(1)$ geometric sampler into CWS, solution quality improves by up to 5.02\% while preserving simplicity and full parallelizability.
+
+\begin{icsorefs}
+  \bibitem{grasas2017} Grasas, A.; Juan, A.A.; Faulin, J.; De Armas, J.; Ramalhinho, H. Biased randomization of heuristics using skewed probability distributions: A survey and some applications. \textit{Comput.\ Ind.\ Eng.} \textbf{2017}, \textit{110}, 216--228.
+  \bibitem{juan2010} Juan, A.A.; Faulin, J.; Ruiz, R.; Barrios, B.; Caball\'e, S. The SR-GCWS hybrid algorithm for solving the capacitated vehicle routing problem. \textit{Appl.\ Soft Comput.} \textbf{2010}, \textit{10}(1), 215--224.
+  \bibitem{ferone2019} Ferone, D.; Gruler, A.; Festa, P.; Juan, A.A. Enhancing and extending the classical GRASP framework with biased randomisation and simulation. \textit{J.\ Oper.\ Res.\ Soc.} \textbf{2019}, \textit{70}(8), 1362--1375.
+\end{icsorefs}
+
+\end{document}

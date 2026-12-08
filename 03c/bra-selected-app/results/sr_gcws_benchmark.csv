@@ -1,0 +1,25 @@
+instance,algorithm,objective,bks,gap_pct,elapsed_ms,seed,notes
+A-n32-k5,CWS(deterministic),843.6882,784.0,7.613,0.499,42,routes=5
+A-n32-k5,"BR-CWS(geometric(beta=0.25), n=400)",803.463,784.0,2.483,111.55,42,routes=5
+A-n32-k5,"SR-GCWS-CS(geometric(beta=0.25), n=400)",797.4513,784.0,1.716,116.937,42,routes=5
+A-n38-k5,CWS(deterministic),768.1318,730.0,5.224,0.602,42,routes=6
+A-n38-k5,"BR-CWS(geometric(beta=0.25), n=400)",758.2443,730.0,3.869,168.944,42,routes=5
+A-n38-k5,"SR-GCWS-CS(geometric(beta=0.25), n=400)",745.8888,730.0,2.177,166.546,42,routes=5
+A-n55-k9,CWS(deterministic),1099.8395,1073.0,2.501,1.301,42,routes=9
+A-n55-k9,"BR-CWS(geometric(beta=0.25), n=400)",1092.6401,1073.0,1.83,360.855,42,routes=9
+A-n55-k9,"SR-GCWS-CS(geometric(beta=0.25), n=400)",1083.2228,1073.0,0.953,394.141,42,routes=9
+A-n60-k9,CWS(deterministic),1421.8826,1354.0,5.013,1.685,42,routes=9
+A-n60-k9,"BR-CWS(geometric(beta=0.25), n=400)",1372.3206,1354.0,1.353,443.498,42,routes=9
+A-n60-k9,"SR-GCWS-CS(geometric(beta=0.25), n=400)",1363.5825,1354.0,0.708,437.209,42,routes=9
+A-n80-k10,CWS(deterministic),1860.9425,1763.0,5.555,3.164,42,routes=10
+A-n80-k10,"BR-CWS(geometric(beta=0.25), n=400)",1806.8097,1763.0,2.485,868.045,42,routes=10
+A-n80-k10,"SR-GCWS-CS(geometric(beta=0.25), n=400)",1792.4927,1763.0,1.673,871.166,42,routes=10
+B-n50-k7,CWS(deterministic),748.8008,741.0,1.053,1.796,42,routes=7
+B-n50-k7,"BR-CWS(geometric(beta=0.25), n=400)",748.4517,741.0,1.006,288.186,42,routes=7
+B-n50-k7,"SR-GCWS-CS(geometric(beta=0.25), n=400)",744.228,741.0,0.436,291.987,42,routes=7
+E-n51-k5,CWS(deterministic),584.6372,521.0,12.214,1.088,42,routes=6
+E-n51-k5,"BR-CWS(geometric(beta=0.25), n=400)",548.4902,521.0,5.276,298.737,42,routes=5
+E-n51-k5,"SR-GCWS-CS(geometric(beta=0.25), n=400)",546.4288,521.0,4.881,317.922,42,routes=5
+E-n101-k14,CWS(deterministic),1139.0713,1067.0,6.755,5.43,42,routes=14
+E-n101-k14,"BR-CWS(geometric(beta=0.25), n=400)",1126.301,1067.0,5.558,1553.37,42,routes=14
+E-n101-k14,"SR-GCWS-CS(geometric(beta=0.25), n=400)",1125.0026,1067.0,5.436,1574.516,42,routes=14

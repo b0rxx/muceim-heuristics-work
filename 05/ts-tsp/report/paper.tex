@@ -1,0 +1,110 @@
+\documentclass[9.5pt]{article}
+\usepackage{../../../shared/paper/icso_paper}
+
+\begin{document}
+
+\icsoheader
+  {Activity 13 (05) --- Block A1 (incl.\ Optional INFORMS Summary)}
+  {Short-Term Memory Tabu Search with Edge-Based Aspiration for the Symmetric Traveling Salesman Problem}
+  {05/ts-tsp/}
+  {Tabu Search (TS) is a deterministic, memory-guided metaheuristic that escapes local optima by deliberately accepting the best non-tabu worsening neighbor while forbidding recent reversals through a short-term tabu list. This paper presents a clean, SOLID Python implementation of edge-based Tabu Search over the full 2-opt neighborhood for the symmetric Traveling Salesman Problem (TSP), accelerated via $O(1)$ delta evaluation and equipped with a global aspiration criterion. Computational experiments across five TSPLIB95 instances (\texttt{bayg29}, \texttt{eil51}, \texttt{berlin52}, \texttt{st70}, \texttt{kroA100}) evaluate solution quality, execution speed, trajectory dynamics, and tabu-tenure sensitivity. Our TS implementation achieves an average optimality gap of 3.65\% in 257~ms across all five benchmarks---reaching 0.94\% on \texttt{eil51}, 2.05\% on \texttt{bayg29}, and 2.53\% on \texttt{kroA100}---while clearly illustrating how memory-driven uphill moves navigate out of local minima.}
+  {tabu search; short-term memory; aspiration criterion; 2-opt neighborhood; traveling salesman problem; TSPLIB95}
+
+\section{Introduction}
+
+Standard local search terminates permanently at the first local minimum encountered, leaving substantial optimality gaps on combinatorial landscapes with rugged valleys. Tabu Search (TS), pioneered by Glover~\cite{glover1997}, overcomes entrapment without relying on random restarts by introducing \emph{adaptive memory}. At every iteration, the algorithm explores the full neighborhood of the current solution and moves to the best admissible neighbor---even if that move worsens the objective value---while recording attributes of the move in a short-term memory structure (the \emph{tabu list}) to prevent immediate cycling back to recently visited states.
+
+To avoid blocking genuinely improving moves that happen to share a tabu attribute, TS pairs memory restrictions with an \emph{aspiration criterion}: any tabu move that strictly improves the best-known incumbent solution is overridden and accepted. The main contributions of this work are: \emph{(i)} a modular Python TS solver over the exact 2-opt neighborhood with $O(1)$ delta evaluation and matrix-backed edge tabu expiration; \emph{(ii)} a sensitivity study across tabu tenures on \texttt{berlin52}; and \emph{(iii)} a multi-instance TSPLIB95 benchmark comparing TS against the other Block~A1 metaheuristics.
+
+\section{Problem Description and Tabu Search Formulation}
+
+Consider the symmetric TSP on complete graph $G = (V, E)$ with distance matrix $D$. Starting from a fast deterministic Nearest-Neighbor tour $\pi^{(0)}$, the 2-opt neighborhood $\mathcal{N}_{2\text{-opt}}(\pi)$ consists of all $O(n^2)$ index pairs $(i, j)$ ($0 \le i < j < n$, excluding $(0, n-1)$) that remove edges $(a, b) = (\pi_{i-1}, \pi_i)$ and $(c, d) = (\pi_j, \pi_{j+1})$ and replace them with $(a, c)$ and $(b, d)$.
+
+Rather than storing entire tours in a FIFO queue (which is expensive to compare), we store an $n \times n$ integer matrix $\tau[u, v]$ recording the iteration until which edge $(u, v)$ remains tabu. When move $(i, j)$ is executed at iteration $t$, both removed edges are marked tabu for $\theta$ iterations (the \emph{tabu tenure}):
+\begin{equation}
+  \tau[a, b] = \tau[b, a] = t + \theta, \qquad \tau[c, d] = \tau[d, c] = t + \theta.
+\end{equation}
+A candidate move $(i, j)$ at iteration $t$ is classified as \emph{tabu} if both edges it attempts to reintroduce are currently forbidden ($\tau[a, c] \ge t$ and $\tau[b, d] \ge t$), unless the \emph{aspiration criterion} holds:
+\begin{equation}
+  Z(\pi^{(t)}) + \Delta_{2\text{-opt}}(i, j) < Z(\pi^*).
+\end{equation}
+
+\section{Proposed Methodology}
+
+Implemented in \texttt{05/\allowbreak{}ts-tsp/\allowbreak{}src/\allowbreak{}tabu\_\allowbreak{}tsp.py} using \texttt{two\_\allowbreak{}opt\_\allowbreak{}delta} from \texttt{shared/\allowbreak{}tsp/\allowbreak{}local\_\allowbreak{}search.py}, Algorithm~1 summarizes our deterministic TS procedure. Evaluating each neighbor in $O(1)$ keeps each full neighborhood scan to $O(n^2)$ operations, enabling 400 iterations on \texttt{berlin52} in $\approx 200$~ms in pure Python.
+
+\begin{icsoalg}{Algorithm 1. Edge-Based 2-Opt Tabu Search for the Symmetric TSP.}
+  \item \algkw{procedure} \textsc{TabuSearch-TSP}($D, N_{\text{iter}}, \theta$)
+  \item \quad $\pi \leftarrow \textsc{NearestNeighbor}(D, 0)$; \; $\pi^* \leftarrow \pi$; \; $\tau \leftarrow \mathbf{0}_{n \times n}$
+  \item \quad \algkw{for} $t = 1$ \algkw{to} $N_{\text{iter}}$ \algkw{do}
+  \item \quad\quad $\Delta^* \leftarrow +\infty$; \; $(i^*, j^*) \leftarrow \text{None}$
+  \item \quad\quad \algkw{for all} valid 2-opt pairs $(i, j)$ \algkw{do}
+  \item \quad\quad\quad $\Delta \leftarrow \textsc{TwoOptDelta}(D, \pi, i, j)$ \algcmt{$O(1)$ exact move evaluation}
+  \item \quad\quad\quad $\text{isTabu} \leftarrow (\tau[\pi_{i-1}, \pi_j] \ge t) \land (\tau[\pi_i, \pi_{j+1}] \ge t)$
+  \item \quad\quad\quad $\text{aspire} \leftarrow (Z(\pi) + \Delta < Z(\pi^*))$ \algcmt{Global aspiration override}
+  \item \quad\quad\quad \algkw{if} $(\neg \text{isTabu} \lor \text{aspire})$ \algkw{and} $\Delta < \Delta^*$ \algkw{then} $\Delta^* \leftarrow \Delta$; \; $(i^*, j^*) \leftarrow (i, j)$ \algkw{end if}
+  \item \quad\quad \algkw{end for}
+  \item \quad\quad set $\tau[\pi_{i^*-1}, \pi_{i^*}] \leftarrow t + \theta$ and $\tau[\pi_{j^*}, \pi_{j^*+1}] \leftarrow t + \theta$ (symmetrically)
+  \item \quad\quad reverse $\pi[i^* : j^*+1]$; \; $Z(\pi) \leftarrow Z(\pi) + \Delta^*$
+  \item \quad\quad \algkw{if} $Z(\pi) < Z(\pi^*)$ \algkw{then} $\pi^* \leftarrow \pi$ \algkw{end if}
+  \item \quad \algkw{end for}
+  \item \quad \algkw{return} $(\pi^*, Z(\pi^*))$
+  \item \algkw{end procedure}
+\end{icsoalg}
+
+\section{Computational Experiments and Analysis of Results}
+
+We first tested tabu tenures $\theta \in \{7, 15, 25, 35\}$ over 500 iterations on \texttt{berlin52}, then benchmarked five TSPLIB95 instances using an adaptive tenure $\theta = \max(7, \lfloor 0.30 n \rfloor)$. Table~\ref{tab:ts_results} reports the multi-instance results, while Figures~\ref{fig:ts_figs}--\ref{fig:ts_tour} display the search trajectory and best tour on \texttt{berlin52}.
+
+\begin{table}[H]
+\centering
+\caption{Edge-based Tabu Search results across five TSPLIB95 benchmarks.}
+\label{tab:ts_results}
+\footnotesize
+\begin{tabular}{lrrrrrrr}
+\toprule
+\textbf{Instance} & \textbf{$n$} & \textbf{Tenure $\theta$} & \textbf{Iters} & \textbf{BKS} & \textbf{TS Cost} & \textbf{Gap (\%)} & \textbf{Time (ms)} \\
+\midrule
+\texttt{bayg29}   &  29 &  8 & 400 &  1,610 &  1,643 & 2.05 &  62.7 \\
+\texttt{eil51}    &  51 & 15 & 400 &    426 &    430 & 0.94 & 195.4 \\
+\texttt{berlin52} &  52 & 15 & 400 &  7,542 &  7,842 & 3.98 & 201.5 \\
+\texttt{st70}     &  70 & 21 & 400 &    675 &    734 & 8.74 & 359.8 \\
+\texttt{kroA100}  & 100 & 30 & 250 & 21,282 & 21,821 & 2.53 & 466.9 \\
+\midrule
+\textbf{Averages} & --- & --- & --- &    --- &    --- & \textbf{3.65} & \textbf{257.3} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Key experimental observations:
+\begin{enumerate}
+  \item \textbf{Fast deterministic improvement:} In only 257~ms on average (less than one-sixth of ILS's runtime), TS cuts the Nearest-Neighbor gap from 22.49\% down to \textbf{3.65\%}, reaching \textbf{0.94\%} on \texttt{eil51} and \textbf{2.53\%} on \texttt{kroA100}.
+  \item \textbf{Short-term memory dynamics:} Figure~\ref{fig:ts_figs} illustrates the hallmark behavior of TS: after rapidly descending from 8,980 to 7,842 in the first 35 iterations, the current cost oscillates upwards (up to $\sim$8,400) as tabu constraints force the trajectory out of the local minimum.
+  \item \textbf{Limitation of short-term memory alone:} On \texttt{berlin52}, all four tested tenures ($\theta \in \{7, 15, 25, 35\}$) converged to the same strong 2-opt basin (7,842, 3.98\% gap) within 500 iterations because deterministic best-admissible 2-opt lacks long-term diversification (frequency penalties or strategic oscillation), explaining why ILS with 4-opt double-bridge kicks reaches 0.00\% while pure short-term TS plateaus near 3--4\%.
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.72\linewidth]{../figures/tabu_trajectory_berlin52.png}
+  \caption{Current vs.\ best-so-far cost trajectory on \texttt{berlin52}, illustrating non-improving uphill moves induced by short-term tabu memory.}
+  \label{fig:ts_figs}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.58\linewidth]{../figures/tour_berlin52_tabu.png}
+  \caption{Best tour obtained by edge-based Tabu Search on \texttt{berlin52} (cost 7,842, gap 3.98\% vs.\ BKS = 7,542).}
+  \label{fig:ts_tour}
+\end{figure}
+
+\section{Conclusions}
+
+We implemented a clean, $O(1)$-delta edge-based Tabu Search solver for the symmetric TSP and benchmarked it on five TSPLIB95 instances. TS achieves a 3.65\% average gap in just 257~ms with full reproducibility and zero random restarts. Future extensions include long-term frequency-based diversification penalties, strategic oscillation, and path relinking---analyzed in detail in our companion Optional Activity paper summarizing Prof.\ Manuel Laguna's INFORMS Tutorial on Tabu Search (\texttt{05/\allowbreak{}ts-tsp/\allowbreak{}report/\allowbreak{}informs\_\allowbreak{}ts\_\allowbreak{}summary.pdf}).
+
+\begin{icsorefs}
+  \bibitem{glover1997} Glover, F.; Laguna, M. \textit{Tabu Search}; Kluwer Academic Publishers: Boston, MA, USA, 1997.
+  \bibitem{gendreau2010} Gendreau, M.; Potvin, J.Y. \textit{Handbook of Metaheuristics}, 2nd ed.; Springer: New York, NY, USA, 2010.
+  \bibitem{tsplib95} Reinelt, G. TSPLIB95 --- A Traveling Salesman Problem Library. Universit\"at Heidelberg, 1995.
+\end{icsorefs}
+
+\end{document}

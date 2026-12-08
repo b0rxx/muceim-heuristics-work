@@ -1,0 +1,117 @@
+\documentclass[9.5pt]{article}
+\usepackage{../../../shared/paper/icso_paper}
+
+\begin{document}
+
+\icsoheader
+  {Activity 2 (01b) --- Block A1}
+  {A Tutorial on Greedy Nearest-Neighbor Heuristics for the Symmetric Traveling Salesman Problem}
+  {01b/greedy-tsp/}
+  {The Traveling Salesman Problem (TSP) is one of the most foundational NP-hard combinatorial optimization problems, serving as the mathematical backbone of routing, logistics, PCB drilling, and scheduling applications. Because exact branch-and-cut solvers become computationally demanding as problem size grows or under strict real-time constraints, constructive greedy heuristics provide rapid baseline solutions and warm starts for advanced metaheuristics. This tutorial article introduces the symmetric TSP, reviews its classical and modern literature, and implements both single-start and exhaustive multi-start Nearest-Neighbor (NN) heuristics in modular Python following Clean Code and SOLID design principles. Computational experiments on seven standard TSPLIB95 benchmarks (\texttt{burma14} through \texttt{ch150}) quantify solution quality, optimality gaps against Best-Known Solutions (BKS), and execution times. Results confirm that single-start NN runs in under 1.2~ms with an average gap of 23.50\%, whereas multi-start NN cuts the mean gap to 14.33\% (reaching 8.47\% on \texttt{berlin52} and 8.96\% on \texttt{ch150}) within 175~ms.}
+  {traveling salesman problem; greedy heuristic; nearest neighbor; TSPLIB95; computational benchmark}
+
+\section{Introduction}
+
+Combinatorial routing problems play a decisive role in modern freight distribution, urban mobility, telecommunications, and manufacturing systems~\cite{junger1995}. Among them, the Traveling Salesman Problem (TSP) stands out both for the simplicity of its statement---finding the shortest Hamiltonian cycle visiting every city once---and for its computational intractability. As documented by J\"unger et al.~\cite{junger1995}, decades of polyhedral research have produced powerful exact solvers, yet real-world decision-making frequently requires near-instantaneous feasible tours or fast initial solutions inside hybrid metaheuristics and machine-learning-assisted pipelines~\cite{alanzi2025}.
+
+Constructive greedy heuristics address this need by iteratively building a tour through myopic, locally optimal decisions. The Nearest-Neighbor (NN) heuristic is the canonical example: starting from a chosen origin city, it repeatedly moves to the closest unvisited city until all nodes are covered and closes the cycle. Despite its simplicity, NN exhibits strong sensitivity to the starting node and suffers from ``long final jumps'' when isolated cities remain unvisited at the end of construction.
+
+The main contributions of this tutorial paper are: \emph{(i)} to present a self-contained formulation of the symmetric TSP across Euclidean, geographical, and explicit TSPLIB95 metrics~\cite{tsplib95}; \emph{(ii)} to implement single-start and multi-start NN in a reusable SOLID Python architecture; and \emph{(iii)} to benchmark computational times, optimality gaps, and visual tour structures across seven standard TSPLIB95 instances. The remainder of this paper is organized as follows: Section~2 formalizes the problem, Section~3 describes the methodology, Section~4 reports computational results, and Section~5 draws conclusions.
+
+\section{Problem Description}
+
+Let $G = (V, E)$ be a complete undirected graph where $V = \{0, 1, \dots, n-1\}$ is the set of $n$ cities and $E = \{(i, j) : i, j \in V,\, i \neq j\}$ is the set of edges. Each edge $(i, j) \in E$ has a symmetric travel cost $c_{ij} = c_{ji} \ge 0$ stored in a precomputed distance matrix $D \in \mathbb{R}^{n \times n}$. A feasible solution is a cyclic permutation $\pi = (\pi_0, \pi_1, \dots, \pi_{n-1})$ of $V$. The objective is to minimize the total closed-tour length:
+\begin{equation}
+  \min_{\pi \in S_n} \; Z(\pi) = \sum_{k=0}^{n-1} c_{\pi_k, \pi_{(k+1) \bmod n}}.
+\end{equation}
+
+In accordance with the TSPLIB95 specification~\cite{tsplib95}, three distance conventions appear in our benchmark suite: \texttt{EUC\_\allowbreak{}2D} (rounded Euclidean distance $\lfloor \sqrt{\Delta x^2 + \Delta y^2} + 0.5 \rfloor$), \texttt{GEO} (great-circle spherical distance in km), and \texttt{EXPLICIT} (\texttt{UPPER\_\allowbreak{}ROW} matrices such as \texttt{bayg29}). Solution quality is evaluated via the percentage optimality gap relative to the published Best-Known Solution (BKS):
+\begin{equation}
+  \text{Gap (\%)} = 100 \times \frac{Z(\pi) - \text{BKS}}{\text{BKS}}.
+\end{equation}
+
+\section{Proposed Methodology}
+
+We implement two deterministic constructive strategies adhering to the \texttt{Solver} protocol in our shared Python package (\texttt{shared/\allowbreak{}tsp/\allowbreak{}} and \texttt{01b/\allowbreak{}greedy-tsp/\allowbreak{}src/\allowbreak{}greedy\_\allowbreak{}tsp.py}):
+\begin{itemize}
+  \item \textbf{Single-Start Nearest Neighbor (\texttt{Greedy-NN(start=0)}):} initializes the tour at city~$0$ and iteratively appends the closest unvisited city. Time complexity is $O(n^2)$ using the precomputed distance matrix.
+  \item \textbf{Exhaustive Multi-Start Nearest Neighbor (\texttt{Greedy-NN-AllStarts}):} executes NN from every possible origin $s \in \{0, \dots, n-1\}$ and retains the minimum-cost tour. Time complexity is $O(n^3)$, which remains sub-second for $n \le 200$ while mitigating starting-node sensitivity.
+\end{itemize}
+
+\begin{icsoalg}{Algorithm 1. Multi-Start Nearest-Neighbor Heuristic for the Symmetric TSP.}
+  \item \algkw{procedure} \textsc{MultiStartNN}($D, n$) \algcmt{Precomputed symmetric distance matrix $D \in \mathbb{R}^{n\times n}$}
+  \item \quad $\pi^* \leftarrow \emptyset$; \; $Z^* \leftarrow +\infty$
+  \item \quad \algkw{for} $s = 0$ \algkw{to} $n - 1$ \algkw{do} \algcmt{Evaluate every city as origin}
+  \item \quad\quad $\pi \leftarrow [s]$; \; $U \leftarrow V \setminus \{s\}$; \; $u \leftarrow s$
+  \item \quad\quad \algkw{while} $U \neq \emptyset$ \algkw{do}
+  \item \quad\quad\quad $v \leftarrow \arg\min_{w \in U} D[u, w]$ \algcmt{Greedy selection of nearest unvisited city}
+  \item \quad\quad\quad append $v$ to $\pi$; \; $U \leftarrow U \setminus \{v\}$; \; $u \leftarrow v$
+  \item \quad\quad \algkw{end while}
+  \item \quad\quad \algkw{if} $Z(\pi) < Z^*$ \algkw{then} $\pi^* \leftarrow \pi$; \; $Z^* \leftarrow Z(\pi)$ \algkw{end if}
+  \item \quad \algkw{end for}
+  \item \quad \algkw{return} $(\pi^*, Z^*)$
+  \item \algkw{end procedure}
+\end{icsoalg}
+
+From a software-engineering perspective, the implementation enforces Single Responsibility and Dependency Inversion: TSPLIB95 parsing and tour validation reside in \texttt{shared/\allowbreak{}tsp/\allowbreak{}}, the pure greedy algorithms live in \texttt{src/\allowbreak{}greedy\_\allowbreak{}tsp.py}, and \texttt{main.py} orchestrates benchmarking, CSV persistence, and 300-DPI plotting.
+
+\section{Computational Experiments and Analysis of Results}
+
+Experiments were executed in Python~3.11.14 (NumPy~2.4.6) on seven standard TSPLIB95 instances ranging from $n = 14$ to $n = 150$. To obtain stable sub-millisecond timings, wall-clock runtimes were averaged over five warm runs per instance. Table~\ref{tab:greedy_results} summarizes the resulting tour lengths, BKS values, percentage gaps, and average execution times.
+
+\begin{table}[H]
+\centering
+\caption{Computational results of single-start and multi-start Nearest Neighbor on seven TSPLIB95 instances.}
+\label{tab:greedy_results}
+\footnotesize
+\begin{tabular}{lrrrrrrrr}
+\toprule
+\textbf{Instance} & \textbf{$n$} & \textbf{BKS} & \textbf{NN(0) Cost} & \textbf{NN(0) Gap\%} & \textbf{NN(0) ms} & \textbf{All-NN Cost} & \textbf{All-NN Gap\%} & \textbf{All-NN ms} \\
+\midrule
+\texttt{burma14}  &  14 &  3,323 &  4,048 & 21.82 & 0.017 &  3,841 & 15.59 &   0.194 \\
+\texttt{bayg29}   &  29 &  1,610 &  2,005 & 24.53 & 0.049 &  1,935 & 20.19 &   1.450 \\
+\texttt{eil51}    &  51 &    426 &    511 & 19.95 & 0.139 &    482 & 13.15 &   7.234 \\
+\texttt{berlin52} &  52 &  7,542 &  8,980 & 19.07 & 0.145 &  8,181 &  8.47 &   7.599 \\
+\texttt{st70}     &  70 &    675 &    830 & 22.96 & 0.266 &    796 & 17.93 &  18.416 \\
+\texttt{kroA100}  & 100 & 21,282 & 27,807 & 30.66 & 0.530 & 24,698 & 16.05 &  53.670 \\
+\texttt{ch150}    & 150 &  6,528 &  8,191 & 25.48 & 1.162 &  7,113 &  8.96 & 175.024 \\
+\midrule
+\textbf{Averages} & --- &    --- &    --- & \textbf{23.50} & \textbf{0.330} &    --- & \textbf{14.33} & \textbf{37.655} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three clear empirical patterns emerge from Table~\ref{tab:greedy_results} and Figures~\ref{fig:greedy_summary}--\ref{fig:greedy_tours}:
+\begin{enumerate}
+  \item \textbf{Extreme speed vs.\ moderate gap:} Single-start NN solves all seven benchmarks in less than 1.2~ms (mean 0.33~ms), confirming its $O(n^2)$ efficiency, but incurs gaps between 19.07\% and 30.66\% (mean 23.50\%).
+  \item \textbf{Substantial gain from multi-start diversification:} Trying all $n$ starting cities reduces the average optimality gap by \textbf{9.17 percentage points} (from 23.50\% down to 14.33\%), with particularly large improvements on \texttt{ch150} (25.48\% $\rightarrow$ 8.96\%), \texttt{kroA100} (30.66\% $\rightarrow$ 16.05\%), and \texttt{berlin52} (19.07\% $\rightarrow$ 8.47\%).
+  \item \textbf{Visual signature of greedy traps:} Figure~\ref{fig:greedy_tours} illustrates the best multi-start NN tours for \texttt{berlin52} and \texttt{kroA100}. While dense local clusters are connected cleanly early in the construction, long crossing edges appear near the end of the tour when isolated nodes must be linked back to the origin. These crossings are precisely the inefficiencies removed by biased randomization (Activity~7) and 2-opt local search in GRASP/ILS/TS (Activities~10, 12, and~13).
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{../figures/gap_and_runtime.png}
+  \caption{Optimality gap vs.\ TSPLIB95 BKS (left) and logarithmic execution time in milliseconds (right) for single-start and multi-start Nearest Neighbor.}
+  \label{fig:greedy_summary}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.47\linewidth]{../figures/tour_berlin52_multistart_nn.png}
+  \hfill
+  \includegraphics[width=0.47\linewidth]{../figures/tour_kroA100_multistart_nn.png}
+  \caption{Graphical representation of Multi-Start NN solutions for \texttt{berlin52} (left, cost 8,181, gap 8.47\%) and \texttt{kroA100} (right, cost 24,698, gap 16.05\%). Long closing arcs highlight classic greedy myopia.}
+  \label{fig:greedy_tours}
+\end{figure}
+
+\section{Conclusions}
+
+This tutorial presented a clean, reproducible Python implementation of single-start and multi-start Nearest-Neighbor heuristics for the symmetric TSP and benchmarked them on seven TSPLIB95 instances. Single-start NN delivers sub-millisecond baseline tours (mean 0.33~ms, mean gap 23.50\%), while exhaustive multi-start NN lowers the mean gap to 14.33\% in 37.66~ms on average without adding any tuning parameters. Visual inspection of the resulting tours confirms that greedy construction leaves crossing edges and late-stage detours. Consequently, greedy heuristics are best used either under ultra-tight latency budgets or as fast constructive engines inside biased-randomized algorithms, local search metaheuristics, and modern ML-guided hybrid frameworks~\cite{alanzi2025}.
+
+\begin{icsorefs}
+  \bibitem{junger1995} J\"unger, M.; Reinelt, G.; Rinaldi, G. The traveling salesman problem. In \textit{Handbooks in Operations Research and Management Science}; Elsevier: Amsterdam, The Netherlands, 1995; Volume~7, pp.~225--330.
+  \bibitem{alanzi2025} Alanzi, E.; Menai, M.E.B. Solving the traveling salesman problem with machine learning: a review of recent advances and challenges. \textit{Artif.\ Intell.\ Rev.} \textbf{2025}, \textit{58}(9), 267.
+  \bibitem{tsplib95} Reinelt, G. TSPLIB95 --- A Traveling Salesman Problem Library. Universit\"at Heidelberg, 1995. Available online: \url{https://comopt.ifi.uni-heidelberg.de/software/TSPLIB95/}.
+\end{icsorefs}
+
+\end{document}

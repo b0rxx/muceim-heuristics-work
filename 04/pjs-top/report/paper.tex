@@ -1,0 +1,121 @@
+\documentclass[9.5pt]{article}
+\usepackage{../../../shared/paper/icso_paper}
+
+\begin{document}
+
+\icsoheader
+  {Activity 11 (04) --- Block A2 (incl.\ Optional Activities)}
+  {Parallel Juan Savings (PJS), GRASP-PJS, and Biased-Randomized GRASP-PJS for the Team Orienteering Problem}
+  {04/pjs-top/}
+  {The Team Orienteering Problem (TOP) models selective routing scenarios---such as surveillance drone missions, urban inspection teams, and tourist trip planning---in which a limited fleet of $m$ vehicles maximizes total collected reward within a strict per-vehicle travel-time budget $T_{\max}$. This paper implements the deterministic Parallel Juan Savings (PJS) heuristic and its Biased-Randomized extension (BR-PJS) in modular SOLID Python (\texttt{shared/\allowbreak{}top/\allowbreak{}pjs.py}) and conducts a systematic data analysis across 15 official Chao et al.\ TOP benchmarks (\texttt{p1}--\texttt{p3}). Furthermore, we implement and evaluate both \textbf{Optional Activities} from Slide~34 (\texttt{04/\allowbreak{}pjs-top/\allowbreak{}src/\allowbreak{}grasp\_\allowbreak{}pjs.py}, \texttt{shared/\allowbreak{}top/\allowbreak{}local\_\allowbreak{}search.py}): \textbf{GRASP-PJS} (value-based RCL over PJS savings plus composite TOP local search) and \textbf{BR-GRASP-PJS} (replacing uniform RCL truncation with geometric biased randomization). Across all 15 benchmarks, the average gap vs.\ Best-Known Solutions (BKS) drops steadily from 14.94\% ($\text{PJS}(0.7)$) to 9.87\% (tuned $\alpha^*$), 7.04\% (BR-PJS), \textbf{2.47\% (GRASP-PJS)}, and \textbf{2.30\% (BR-GRASP-PJS)} in 108~ms on average---matching exact BKS (0.00\% gap) on 9 of 15 instances, including the largest benchmark \texttt{p3.2.l} (590/590).}
+  {team orienteering problem; parallel Juan savings; GRASP-PJS; BR-GRASP-PJS; optional activity; Chao benchmarks}
+
+\section{Introduction}
+
+In numerous modern transport, drone-surveillance, and smart-city applications, service capacity or battery autonomy prevents visiting every potential customer~\cite{panadero2020,panadero2021,li2022}. The Team Orienteering Problem (TOP) captures this selective routing challenge by assigning a reward $r_i \ge 0$ to each node and seeking up to $m$ disjoint directed routes from an origin depot to a destination depot that maximize total collected reward without exceeding a maximum duration $T_{\max}$ per route.
+
+To solve the TOP in real-time agile environments, Panadero et al.~\cite{panadero2020,panadero2021} generalized the Clarke \& Wright savings concept into the \emph{Parallel Juan Savings (PJS)} heuristic, combining distance savings and collected rewards through a convex weight $\alpha \in [0, 1]$. This paper implements PJS, analyzes its sensitivity to $\alpha$ across 15 Chao et al.~\cite{chao1996} benchmarks, and completes both optional extensions from Slide~34 by embedding PJS inside GRASP and Biased-Randomized GRASP frameworks with composite TOP local search.
+
+\section{Problem Description and the PJS Formulation}
+
+Let $G = (V, A)$ be a complete directed graph with $V = \{0, 1, \dots, n-1\}$, where node~$0$ is the origin depot, node~$n-1$ is the destination depot (possibly distinct from~$0$), and $V_c = \{1, \dots, n-2\}$ are interior customers with rewards $r_i \ge 0$. Each arc $(i, j)$ has Euclidean travel time $d_{ij}$. A feasible solution selects at most $m$ directed paths $R_k = (0, v_1, \dots, v_\ell, n-1)$ visiting mutually disjoint subsets of $V_c$ such that $\text{cost}(R_k) \le T_{\max}$ for every route $k \le m$, maximizing $\sum_{k=1}^m \sum_{i \in R_k} r_i$.
+
+Unlike symmetric CVRP, distinct origin/destination depots make TOP merges \emph{directed}. After filtering out unreachable customers ($d_{0i} + d_{i,n-1} > T_{\max}$), PJS assigns each ordered pair $(i, j)$ ($i \neq j$) a weighted efficiency score:
+\begin{equation}
+  s_{ij}(\alpha) = \alpha \cdot \bigl(d_{i, n-1} + d_{0, j} - d_{ij}\bigr) + (1 - \alpha) \cdot (r_i + r_j), \qquad \alpha \in [0, 1].
+\end{equation}
+Merging route $R_i$ (ending at $i$) with route $R_j$ (starting at $j$) is feasible whenever $\text{cost}(R_i) + \text{cost}(R_j) - (d_{i,n-1} + d_{0,j} - d_{ij}) \le T_{\max}$. After exhausting the savings list, routes are ranked by descending reward and the top $m$ routes are retained.
+
+\section{Optional Activities: GRASP-PJS and Biased-Randomized GRASP-PJS}
+
+Fulfilling both optional tasks on Slide~34, we designed a unified Open/Closed solver \texttt{GRASPPJSSolver} (\texttt{04/\allowbreak{}pjs-top/\allowbreak{}src/\allowbreak{}grasp\_\allowbreak{}pjs.py}) that decouples edge selection (\texttt{SavingsEdgeSelector}) from local-search intensification (\texttt{TOPLocalSearch} in \texttt{shared/\allowbreak{}top/\allowbreak{}local\_\allowbreak{}search.py}):
+\begin{itemize}
+  \item \textbf{Optional Activity 1 --- Classical GRASP-PJS (\texttt{ValueRCLSelector}):} at each merge step, builds a value-based Restricted Candidate List $\text{RCL} = \{e \in S' : s(e) \ge s_{\max} - \alpha_{\text{RCL}}(s_{\max} - s_{\min})\}$ ($\alpha_{\text{RCL}} = 0.20$) and selects uniformly within RCL, then intensifies the top-$m$ routes with \texttt{TOPLocalSearch}.
+  \item \textbf{Optional Activity 2 --- Biased-Randomized GRASP-PJS (\texttt{BiasedSavingsSelector}):} replaces uniform RCL truncation with our analytical $O(1)$ geometric sampler ($\beta = 0.20$) over the full sorted savings list, preserving heuristic preference ordering across all candidates before applying \texttt{TOPLocalSearch}.
+  \item \textbf{Composite TOP Local Search (VND):} alternates \emph{(a)} open-path intra-route 2-opt (compressing travel time to unlock $T_{\max}$ slack), \emph{(b)} greedy unvisited-node insertion maximizing $r_c / \max(\Delta d, 10^{-4})$ within $T_{\max}$, and \emph{(c)} 1-for-1 swap replacing a visited node with a higher-reward unvisited node at its best feasible position.
+\end{itemize}
+
+\begin{icsoalg}{Algorithm 1. Unified PJS / GRASP-PJS / BR-GRASP-PJS Framework for the TOP.}
+  \item \algkw{procedure} \textsc{UnifiedPJS-TOP}($\text{instance}, \alpha, \text{Selector}, \text{UseLS}, N_{\text{iter}}$)
+  \item \quad $V_{\text{reach}} \leftarrow \{i \in V_c : d_{0,i} + d_{i,n-1} \le T_{\max}\}$; \; build directed savings list $S(\alpha)$ sorted descending
+  \item \quad \algkw{for} $\text{it} = 1$ \algkw{to} $N_{\text{iter}}$ \algkw{do}
+  \item \quad\quad initialize singleton routes $R_i \leftarrow [i]$ for $i \in V_{\text{reach}}$; \; $S' \leftarrow \text{copy}(S)$
+  \item \quad\quad \algkw{while} $S' \neq \emptyset$ \algkw{do}
+  \item \quad\quad\quad pop $(i, j)$ via $\text{Selector}(S')$ \algcmt{Det.\ index 0, Value RCL($\alpha_{\text{RCL}}$), or Geometric BR($\beta$)}
+  \item \quad\quad\quad \algkw{if} $R_i \neq R_j \land i = \text{tail}(R_i) \land j = \text{head}(R_j) \land \text{cost}(R_i \oplus R_j) \le T_{\max}$ \algkw{then} merge $R_i, R_j$ \algkw{end if}
+  \item \quad\quad \algkw{end while}
+  \item \quad\quad keep top $m$ routes by reward $\rightarrow \mathcal{S}$; \; \algkw{if} $\text{UseLS}$ \algkw{then} $\mathcal{S} \leftarrow \textsc{TOPLocalSearch}(\mathcal{S})$ \algkw{end if}; \; update best
+  \item \quad \algkw{end for}
+  \item \quad \algkw{return} validated best TOP solution
+  \item \algkw{end procedure}
+\end{icsoalg}
+
+\section{Computational Experiments and Data Analysis}
+
+We evaluated 15 official Chao et al.\ benchmarks across sets \texttt{p1}, \texttt{p2}, and \texttt{p3} ($m \in \{2, 3, 4\}$, $T_{\max} \in [10.0, 42.5]$), comparing deterministic PJS ($\alpha = 0.7$ and swept $\alpha^* \in \{0.0, 0.1, \dots, 1.0\}$), 300-iteration BR-PJS ($\beta = 0.30$), and both optional extensions under a matched 80-iteration budget (seed~42). Table~\ref{tab:pjs_results} and Figures~\ref{fig:pjs_analysis}--\ref{fig:pjs_routes} report all results.
+
+\begin{table}[H]
+\centering
+\caption{Results across 15 Chao TOP benchmarks: PJS, BR-PJS, and Optional GRASP-PJS / BR-GRASP-PJS (80 iters, seed 42).}
+\label{tab:pjs_results}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrrrrrrr}
+\toprule
+ & & & & \multicolumn{2}{c}{\textbf{Det.\ PJS}} & \textbf{BR-PJS} & \multicolumn{2}{c}{\textbf{GRASP-PJS (Opt.)}} & \multicolumn{3}{c}{\textbf{BR-GRASP-PJS (Opt.)}} \\
+\cmidrule(lr){5-6}\cmidrule(lr){7-7}\cmidrule(lr){8-9}\cmidrule(lr){10-12}
+\textbf{Instance} & $m$ & $T_{\max}$ & \textbf{BKS} & $\alpha{=}0.7$ & $\alpha^*$ & (300 it.) & \textbf{Rew.} & \textbf{Gap\%} & \textbf{Rew.} & \textbf{Gap\%} & \textbf{ms} \\
+\midrule
+\texttt{p1.2.d} & 2 & 10.0 &  30 &  30 &  30 &  30 &  \textbf{30} & \textbf{0.00} &  \textbf{30} & \textbf{0.00} &  13.2 \\
+\texttt{p1.2.h} & 2 & 20.0 & 110 &  85 &  90 & 100 & \textbf{110} & \textbf{0.00} & \textbf{110} & \textbf{0.00} & 183.6 \\
+\texttt{p1.2.l} & 2 & 30.0 & 195 & 175 & 180 & 185 & \textbf{195} & \textbf{0.00} &         190  &         2.56  & 261.7 \\
+\texttt{p1.2.r} & 2 & 42.5 & 285 & 215 & 270 & 275 &         275  &         3.51  & \textbf{280} & \textbf{1.75} & 128.0 \\
+\texttt{p1.3.h} & 3 & 13.3 &  70 &  70 &  70 &  70 &  \textbf{70} & \textbf{0.00} &  \textbf{70} & \textbf{0.00} &  30.4 \\
+\texttt{p1.3.r} & 3 & 28.3 & 260 & 210 & 225 & 230 & \textbf{250} & \textbf{3.85} & \textbf{250} & \textbf{3.85} & 177.2 \\
+\texttt{p1.4.h} & 4 & 10.0 &  45 &  45 &  45 &  45 &  \textbf{45} & \textbf{0.00} &  \textbf{45} & \textbf{0.00} &   4.6 \\
+\texttt{p1.4.r} & 4 & 21.2 & 215 & 165 & 170 & 180 & \textbf{190} & \textbf{11.63} & \textbf{190} & \textbf{11.63} & 152.6 \\
+\texttt{p2.2.e} & 2 & 13.5 & 190 & 190 & 190 & 190 & \textbf{190} & \textbf{0.00} & \textbf{190} & \textbf{0.00} &  15.9 \\
+\texttt{p2.2.k} & 2 & 22.5 & 275 & 245 & 245 & 255 & \textbf{275} & \textbf{0.00} & \textbf{275} & \textbf{0.00} &  41.8 \\
+\texttt{p2.3.g} & 3 & 10.7 & 145 & 130 & 135 & 140 & \textbf{145} & \textbf{0.00} & \textbf{145} & \textbf{0.00} &  11.0 \\
+\texttt{p2.4.k} & 4 & 11.2 & 205 & 160 & 180 & 180 &         180  &        12.20  &         180  &        12.20  &   9.4 \\
+\texttt{p3.2.d} & 2 & 15.0 & 220 & 170 & 190 & 220 & \textbf{220} & \textbf{0.00} & \textbf{220} & \textbf{0.00} &  50.5 \\
+\texttt{p3.2.h} & 2 & 25.0 & 410 & 290 & 320 & 320 & \textbf{400} & \textbf{2.44} & \textbf{400} & \textbf{2.44} & 193.6 \\
+\texttt{p3.2.l} & 2 & 35.0 & 590 & 420 & 490 & 500 &         570  &         3.39  & \textbf{590} & \textbf{0.00} & 351.5 \\
+\midrule
+\textbf{Mean Gap\%} & -- & -- & -- & \textbf{14.94} & \textbf{9.87} & \textbf{7.04} & -- & \textbf{2.47} & -- & \textbf{2.30} & \textbf{108.3} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.43\linewidth]{../figures/pjs_alpha_sensitivity.png}
+  \hfill
+  \includegraphics[width=0.54\linewidth]{../figures/pjs_vs_brpjs.png}
+  \caption{Left: mean percentage of BKS attained across 15 TOP instances vs.\ $\alpha$. Right: reward comparison across deterministic PJS, BR-PJS, Optional GRASP-PJS, Optional BR-GRASP-PJS, and published BKS.}
+  \label{fig:pjs_analysis}
+\end{figure}
+
+Three progressive performance leaps are clearly visible in Table~\ref{tab:pjs_results} and Figure~\ref{fig:pjs_analysis}: \emph{(i)} sweeping $\alpha$ lowers the deterministic PJS gap from 14.94\% to 9.87\%, and pure 300-iteration BR-PJS cuts it to 7.04\% (5 exact BKS matches); \emph{(ii)} adding GRASP + \texttt{TOPLocalSearch} (Optional Activity~1) slashes the mean gap nearly threefold to \textbf{2.47\%} (9/15 exact BKS), as intra-route 2-opt frees $T_{\max}$ budget to insert high-reward unvisited nodes (e.g.\ \texttt{p3.2.h} jumps from 320 to 400); and \emph{(iii)} replacing uniform RCL with skewed geometric selection in \textbf{BR-GRASP-PJS} (Optional Activity~2) lowers the mean gap further to \textbf{2.30\%} in just 108~ms on average, hitting \textbf{exact 590/590 BKS on \texttt{p3.2.l}} and improving \texttt{p1.2.r} to 280/285 (Figure~\ref{fig:pjs_routes}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.47\linewidth]{../figures/top_routes_p1.2.r.png}
+  \hfill
+  \includegraphics[width=0.47\linewidth]{../figures/top_routes_p3.2.l.png}
+  \caption{Optional BR-GRASP-PJS routing plans: \texttt{p1.2.r} (left, reward 280 vs.\ BKS 285, 1.75\% gap) and \texttt{p3.2.l} (right, exact BKS reward 590/590, 0.00\% gap).}
+  \label{fig:pjs_routes}
+\end{figure}
+
+\section{Conclusions}
+
+Implementing PJS and both optional extensions (GRASP-PJS and BR-GRASP-PJS) confirms the dramatic synergy between biased-randomized savings construction and composite TOP local search. While deterministic PJS leaves a 14.94\% mean gap, BR-GRASP-PJS compresses the gap to 2.30\% across 15 Chao benchmarks in 0.11~s on average, achieving 9 exact BKS matches.
+
+\begin{icsorefs}
+  \bibitem{chao1996} Chao, I.M.; Golden, B.L.; Wasil, E.A. The team orienteering problem. \textit{Eur.\ J.\ Oper.\ Res.} \textbf{1996}, \textit{88}(3), 464--474.
+  \bibitem{panadero2020} Panadero, J.; Currie, C.; Juan, A.A.; Bayliss, C. Maximizing reward from a team of surveillance drones under uncertainty conditions: a simheuristic approach. \textit{Eur.\ J.\ Ind.\ Eng.} \textbf{2020}, \textit{14}(4), 485--516.
+  \bibitem{panadero2021} Panadero, J.; Ammouriova, M.; Juan, A.A.; Agustin, A.; Nogal, M.; Serrat, C. Combining parallel computing and biased randomization for solving the team orienteering problem in real-time. \textit{Appl.\ Sci.} \textbf{2021}, \textit{11}(24), 12092.
+  \bibitem{li2022} Li, Y.; Peyman, M.; Panadero, J.; Juan, A.A.; Xhafa, F. IoT analytics and agile optimization for solving dynamic team orienteering problems with mandatory visits. \textit{Mathematics} \textbf{2022}, \textit{10}(6), 982.
+\end{icsorefs}
+
+\end{document}

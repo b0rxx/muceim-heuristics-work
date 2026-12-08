@@ -1,0 +1,6 @@
+instance,algorithm,objective,bks,gap_pct,elapsed_ms,seed,notes
+bayg29,"TabuSearch(tenure=8, iters=400)",1643.0,1610.0,2.05,62.711,,
+eil51,"TabuSearch(tenure=15, iters=400)",430.0,426.0,0.939,195.423,,
+berlin52,"TabuSearch(tenure=15, iters=400)",7842.0,7542.0,3.978,201.47,,
+st70,"TabuSearch(tenure=21, iters=400)",734.0,675.0,8.741,359.79,,
+kroA100,"TabuSearch(tenure=30, iters=250)",21821.0,21282.0,2.533,466.873,,

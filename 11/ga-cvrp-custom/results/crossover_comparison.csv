@@ -1,0 +1,4 @@
+operator,crossover_rate,best_cost,mean_cost,std_cost,gap_best_pct,mean_ms
+TwoPoint+Repair,0.6,872.68,910.98,30.99,11.31,489.9
+OrderCrossover(OX),0.6,845.2,898.01,47.12,7.81,525.1
+RouteExchange(BCRC),0.6,803.31,808.15,3.42,2.46,832.0

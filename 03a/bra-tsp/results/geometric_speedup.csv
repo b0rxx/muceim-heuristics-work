@@ -1,0 +1,3 @@
+sampler,draws,n,elapsed_ms,speedup
+Explicit O(k) weights,10000,52,92.87,1.0
+Analytical O(1) log-formula,10000,52,3.9,23.8

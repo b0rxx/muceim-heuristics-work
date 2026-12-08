@@ -1,0 +1,11 @@
+instance,algorithm,objective,bks,gap_pct,elapsed_ms,seed,notes
+bayg29,Greedy-NN(start=0),2005.0,1610.0,24.534,0.076,42,
+bayg29,"BRA-TSP(beta=0.90, n=800)",1731.0,1610.0,7.516,46.89,42,
+eil51,Greedy-NN(start=0),515.0,426.0,20.892,0.161,42,
+eil51,"BRA-TSP(beta=0.90, n=800)",485.0,426.0,13.85,131.352,42,
+berlin52,Greedy-NN(start=0),8980.0,7542.0,19.067,0.224,42,
+berlin52,"BRA-TSP(beta=0.90, n=800)",8147.0,7542.0,8.022,131.276,42,
+st70,Greedy-NN(start=0),822.0,675.0,21.778,0.268,42,
+st70,"BRA-TSP(beta=0.90, n=800)",751.0,675.0,11.259,231.899,42,
+kroA100,Greedy-NN(start=0),26854.0,21282.0,26.182,0.534,42,
+kroA100,"BRA-TSP(beta=0.90, n=800)",24474.0,21282.0,14.999,446.84,42,

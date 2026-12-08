@@ -1,0 +1,22 @@
+instance,algorithm,objective,bks,gap_pct,elapsed_ms,seed,notes
+A-n32-k5,CWS(deterministic),843.6882,784.0,7.613,0.5,42,routes=5
+A-n32-k5,"BR-CWS(geometric(beta=0.28), n=300)",817.596,784.0,4.285,82.423,42,routes=5
+A-n32-k5,"BR-ILS(beta=0.28, iters=70)",813.0057,784.0,3.7,34.708,42,routes=5
+A-n38-k5,CWS(deterministic),768.1318,730.0,5.224,0.687,42,routes=6
+A-n38-k5,"BR-CWS(geometric(beta=0.28), n=300)",766.2249,730.0,4.962,116.032,42,routes=6
+A-n38-k5,"BR-ILS(beta=0.28, iters=70)",735.0515,730.0,0.692,50.293,42,routes=5
+A-n55-k9,CWS(deterministic),1099.8395,1073.0,2.501,1.266,42,routes=9
+A-n55-k9,"BR-CWS(geometric(beta=0.28), n=300)",1097.6828,1073.0,2.3,259.883,42,routes=9
+A-n55-k9,"BR-ILS(beta=0.28, iters=70)",1085.9242,1073.0,1.204,115.553,42,routes=9
+A-n60-k9,CWS(deterministic),1421.8826,1354.0,5.013,1.593,42,routes=9
+A-n60-k9,"BR-CWS(geometric(beta=0.28), n=300)",1367.7192,1354.0,1.013,321.768,42,routes=9
+A-n60-k9,"BR-ILS(beta=0.28, iters=70)",1360.5927,1354.0,0.487,150.219,42,routes=9
+A-n80-k10,CWS(deterministic),1860.9425,1763.0,5.555,2.92,42,routes=10
+A-n80-k10,"BR-CWS(geometric(beta=0.28), n=300)",1809.1143,1763.0,2.616,646.335,42,routes=10
+A-n80-k10,"BR-ILS(beta=0.28, iters=70)",1806.0277,1763.0,2.441,220.083,42,routes=10
+B-n50-k7,CWS(deterministic),748.8008,741.0,1.053,1.121,42,routes=7
+B-n50-k7,"BR-CWS(geometric(beta=0.28), n=300)",749.0936,741.0,1.092,210.265,42,routes=7
+B-n50-k7,"BR-ILS(beta=0.28, iters=70)",744.228,741.0,0.436,99.155,42,routes=7
+E-n51-k5,CWS(deterministic),584.6372,521.0,12.214,1.054,42,routes=6
+E-n51-k5,"BR-CWS(geometric(beta=0.28), n=300)",559.2224,521.0,7.336,221.073,42,routes=5
+E-n51-k5,"BR-ILS(beta=0.28, iters=70)",546.4288,521.0,4.881,93.833,42,routes=5

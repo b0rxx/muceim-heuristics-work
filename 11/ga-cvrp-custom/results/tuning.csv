@@ -1,0 +1,4 @@
+config,pop,gens,cx_rate,mut_rate,best_cost,mean_cost,gap_best_pct,mean_ms
+base_pop60_mut15,60,120,1.0,0.15,999.67,1022.96,27.51,206.9
+tuned_pop100_mut25,100,160,0.85,0.25,934.78,965.25,19.23,399.5
+tuned_pop140_mut30,140,180,0.85,0.3,817.37,835.44,4.26,648.8

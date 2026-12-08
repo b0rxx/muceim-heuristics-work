@@ -1,0 +1,5 @@
+config,pop,gens,mutpb,tourn,ls,best_reward,mean_reward,best_gap_pct,mean_ms
+base_pop120_gen100,120,100,0.15,2,False,480,466.7,18.64,383.6
+tuned_pop200_gen180,200,180,0.25,3,False,500,490.0,15.25,1151.0
+tuned_pop250_mut30,250,200,0.3,3,False,510,490.0,13.56,1759.0
+memetic_pop200_ls,200,180,0.25,3,True,570,560.0,3.39,1159.5

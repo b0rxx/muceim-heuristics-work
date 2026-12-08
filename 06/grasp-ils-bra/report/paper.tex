@@ -1,0 +1,101 @@
+\documentclass[9.5pt]{article}
+\usepackage{../../../shared/paper/icso_paper}
+
+\begin{document}
+
+\icsoheader
+  {Activity 15 (06) --- Block A2}
+  {A Biased-Randomized Iterated Local Search (BR-ILS) Hybrid Metaheuristic for the Capacitated Vehicle Routing Problem}
+  {06/grasp-ils-bra/}
+  {Combining Biased-Randomized Algorithms (BRAs) with trajectory-based metaheuristic frameworks such as Iterated Local Search (ILS) is one of the most effective strategies in modern X-heuristics, uniting rapid probabilistic diversification with deep neighborhood intensification. Following recent BR-ILS architectures from the ICSO literature (Juan et al.\ 2015; Estrada-Moreno et al.\ 2019), this paper designs and implements a modular Python \textbf{BR-ILS} solver for the Capacitated Vehicle Routing Problem (CVRP). Our architecture integrates: (i) a warm start from fast geometric BR-CWS, (ii) a destroy-and-repair perturbation that removes 40\% of routes and rebuilds their customers via geometric BR-CWS ($\beta = 0.28$), (iii) a composite Variable Neighborhood Descent (VND) local search combining intra-route 2-opt, inter-route relocate, and inter-route swap, and (iv) Simulated Annealing acceptance. A controlled ablation across seven Augerat and Christofides CVRPLIB benchmarks shows BR-ILS slashes the average BKS gap from 5.60\% (CWS) and 3.37\% (BR-CWS) down to 1.98\%---reaching 0.44\% on \texttt{B-n50-k7}, 0.49\% on \texttt{A-n60-k9}, and 0.69\% on \texttt{A-n38-k5}---while running 2.4$\times$ faster than 300-iteration pure BR-CWS (109~ms vs.\ 265~ms average).}
+  {BR-ILS; biased randomization; iterated local search; destroy-and-repair; variable neighborhood descent; CVRP}
+
+\section{Introduction}
+
+Recent studies in logistics and transportation demonstrate that embedding Biased-Randomized Algorithms (BRAs) inside Iterated Local Search (ILS) or Large Neighborhood Search (LNS) frameworks consistently outperforms both standalone BRAs and classical deterministic metaheuristics~\cite{juan2015,dominguez2016,estrada2019}. Pure BR-CWS (Activities~6 and~9) relies exclusively on constructive diversification and intra-route polishing, lacking inter-route operators capable of shifting customers between vehicles or escaping tight fleet-size basins.
+
+To address Activity~15, we design and implement a clean, SOLID \textbf{BR-ILS} solver (\texttt{06/\allowbreak{}grasp-ils-bra/\allowbreak{}src/\allowbreak{}br\_\allowbreak{}ils.py} and \texttt{src/\allowbreak{}local\_\allowbreak{}search.py}) for the Capacitated Vehicle Routing Problem (CVRP) and conduct a controlled ablation comparing deterministic CWS, multi-start BR-CWS, and full BR-ILS against CVRPLIB Best-Known Solutions (BKS).
+
+\section{Problem Description and Modular BR-ILS Design}
+
+We solve the symmetric CVRP on $G = (V, E)$ minimizing total Euclidean routing cost subject to vehicle capacity $Q$ and single-visit customer coverage. Following Dependency Inversion, our \texttt{BRILSCVRPSolver} composes three orthogonal SOLID components:
+\begin{enumerate}
+  \item \textbf{Biased-Randomized Warm Start:} runs 15 lightweight geometric BR-CWS constructions ($\beta = 0.28$) via \texttt{shared/\allowbreak{}vrp/\allowbreak{}savings.py} and applies local search to the best initial solution.
+  \item \textbf{Destroy-and-Repair BR Perturbation (\texttt{Destroy\-Repair\-BR\-Perturbation}):} randomly selects a fraction $p = 0.40$ of current routes (at least two), extracts all customers belonging to those routes, and reconstructs feasible sub-routes over the extracted customer subset using biased-randomized parallel savings ($\beta = 0.28$). This preserves 60\% of the incumbent's high-quality structure while reorganizing customer-to-vehicle assignments globally.
+  \item \textbf{Composite VND Local Search (\texttt{CVRPLocalSearch}):} intensifies every perturbed solution to a joint local minimum across three neighborhoods: \emph{(a)} intra-route first-improvement 2-opt, \emph{(b)} capacity-feasible inter-route \emph{relocate} (moving one customer to its lowest-delta position in another route, eliminating empty routes automatically), and \emph{(c)} capacity-feasible inter-route \emph{swap} (exchanging customers between pairs of routes).
+  \item \textbf{Simulated Annealing Acceptance:} accepts improving solutions deterministically and worsening solutions with probability $\exp(-\Delta / T_k)$ under linear cooling from $T_0 = 15.0$.
+\end{enumerate}
+
+\begin{icsoalg}{Algorithm 1. Hybrid Biased-Randomized Iterated Local Search (BR-ILS) for the CVRP.}
+  \item \algkw{procedure} \textsc{BR-ILS-CVRP}($\text{instance}, \beta, p, T_0, N_{\text{iter}}$)
+  \item \quad $s \leftarrow \textsc{VND}(\arg\min_{k=1..15} \textsc{ConstructBRCWS}(\text{instance}, \beta))$; \; $s^* \leftarrow s$
+  \item \quad \algkw{for} $\text{it} = 1$ \algkw{to} $N_{\text{iter}}$ \algkw{do}
+  \item \quad\quad $s_{\text{pert}} \leftarrow \textsc{DestroyAndRepairBR}(s, p, \beta)$ \algcmt{Destroy $p$-fraction of routes; repair with BR-CWS}
+  \item \quad\quad $s' \leftarrow \textsc{VND}(s_{\text{pert}})$ \algcmt{Intra-route 2-opt $\to$ Inter-route Relocate $\to$ Inter-route Swap}
+  \item \quad\quad $\Delta \leftarrow \text{cost}(s') - \text{cost}(s)$; \; $T \leftarrow T_0 \cdot \max(1 - \text{it}/N_{\text{iter}}, 10^{-4})$
+  \item \quad\quad \algkw{if} $\Delta \le 0$ \algkw{or} $\text{rand}() < \exp(-\Delta / T)$ \algkw{then} $s \leftarrow s'$ \algkw{end if}
+  \item \quad\quad \algkw{if} $\text{cost}(s') < \text{cost}(s^*)$ \algkw{then} $s^* \leftarrow s'$ \algkw{end if}
+  \item \quad \algkw{end for}
+  \item \quad \algkw{return} validated incumbent $s^*$
+  \item \algkw{end procedure}
+\end{icsoalg}
+
+\section{Computational Experiments and Ablation Analysis}
+
+We benchmarked deterministic CWS, 300-iteration pure BR-CWS ($\beta = 0.28$), and 70-iteration BR-ILS ($\beta = 0.28, p = 0.40$) on seven CVRPLIB instances (seed~42). Table~\ref{tab:brils} and Figures~\ref{fig:brils_figs}--\ref{fig:brils_conv} present the full ablation study.
+
+\begin{table}[H]
+\centering
+\caption{Ablation study on seven CVRPLIB benchmarks: deterministic CWS vs.\ BR-CWS (300 iters) vs.\ BR-ILS (70 iters).}
+\label{tab:brils}
+\footnotesize
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+ & & \multicolumn{2}{c}{\textbf{Det.\ CWS}} & \multicolumn{3}{c}{\textbf{BR-CWS (300 iters)}} & \multicolumn{3}{c}{\textbf{BR-ILS (70 iters)}} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+\textbf{Instance} & \textbf{BKS} & \textbf{Cost} & \textbf{Gap\%} & \textbf{Cost} & \textbf{Gap\%} & \textbf{ms} & \textbf{Cost} & \textbf{Gap\%} & \textbf{ms} \\
+\midrule
+\texttt{A-n32-k5}  &   784 &   843.69 &  7.61 &   817.60 & 4.29 &  82.4 & \textbf{813.01}   & \textbf{3.70} &  34.7 \\
+\texttt{A-n38-k5}  &   730 &   768.13 &  5.22 &   766.22 & 4.96 & 116.0 & \textbf{735.05}   & \textbf{0.69} &  50.3 \\
+\texttt{A-n55-k9}  & 1,073 & 1,099.84 &  2.50 & 1,097.68 & 2.30 & 259.9 & \textbf{1,085.92} & \textbf{1.20} & 115.6 \\
+\texttt{A-n60-k9}  & 1,354 & 1,421.88 &  5.01 & 1,367.72 & 1.01 & 321.8 & \textbf{1,360.59} & \textbf{0.49} & 150.2 \\
+\texttt{A-n80-k10} & 1,763 & 1,860.94 &  5.56 & 1,809.11 & 2.62 & 646.3 & \textbf{1,806.03} & \textbf{2.44} & 220.1 \\
+\texttt{B-n50-k7}  &   741 &   748.80 &  1.05 &   749.09 & 1.09 & 210.3 & \textbf{744.23}   & \textbf{0.44} &  99.2 \\
+\texttt{E-n51-k5}  &   521 &   584.64 & 12.21 &   559.22 & 7.34 & 221.1 & \textbf{546.43}   & \textbf{4.88} &  93.8 \\
+\midrule
+\textbf{Averages}  &   --- &      --- & \textbf{5.60} & --- & \textbf{3.37} & \textbf{265.4} & --- & \textbf{1.98} & \textbf{109.1} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The ablation proves the synergy of hybridization: \emph{(i)} BR-ILS beats both CWS and BR-CWS on \textbf{7 out of 7 benchmarks}, reducing the mean gap from 5.60\% (CWS) and 3.37\% (BR-CWS) to \textbf{1.98\%}---including sub-1\% gaps on \texttt{B-n50-k7} (0.44\%), \texttt{A-n60-k9} (0.49\%), and \texttt{A-n38-k5} (0.69\%, cutting fleet size from 6 to 5 vehicles); and \emph{(ii)} because destroy-and-repair only reconstructs 40\% of routes per iteration, BR-ILS runs \textbf{2.43$\times$ faster} than 300-iteration full BR-CWS (109.1~ms vs.\ 265.4~ms average), achieving simultaneously higher accuracy and lower latency.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.50\linewidth]{../figures/ablation_gaps.png}
+  \hfill
+  \includegraphics[width=0.46\linewidth]{../figures/br_ils_A-n80-k10.png}
+  \caption{Left: ablation of BKS gaps across CWS, BR-CWS, and BR-ILS on seven CVRP benchmarks. Right: 10-vehicle BR-ILS routing solution for \texttt{A-n80-k10} (cost 1,806.03, 2.44\% gap in 220~ms).}
+  \label{fig:brils_figs}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.49\linewidth]{../figures/br_ils_convergence_A-n80-k10.png}
+  \hfill
+  \includegraphics[width=0.47\linewidth]{../figures/br_ils_A-n32-k5.png}
+  \caption{Left: BR-ILS incumbent convergence over 70 iterations on \texttt{A-n80-k10}. Right: 5-vehicle BR-ILS routing plan for \texttt{A-n32-k5} (cost 813.01, gap 3.70\% in 34.7~ms).}
+  \label{fig:brils_conv}
+\end{figure}
+
+\section{Conclusions}
+
+Integrating biased-randomized destroy-and-repair perturbations with composite VND local search and SA acceptance yields a remarkably agile hybrid metaheuristic. Across seven CVRPLIB instances, BR-ILS achieves a 1.98\% average gap in just 0.11~s, outperforming pure BR-CWS in both solution quality and speed and validating the recent BR-ILS literature~\cite{juan2015,estrada2019}.
+
+\begin{icsorefs}
+  \bibitem{juan2015} Juan, A.A.; Pascual, I.; Guimarans, D.; Barrios, B. Combining biased randomization with iterated local search for solving the multidepot vehicle routing problem. \textit{Int.\ Trans.\ Oper.\ Res.} \textbf{2015}, \textit{22}(4), 647--667.
+  \bibitem{dominguez2016} Dominguez, O.; Guimarans, D.; Juan, A.A.; de la Nuez, I. A biased-randomised large neighbourhood search for the two-dimensional vehicle routing problem with backhauls. \textit{Eur.\ J.\ Oper.\ Res.} \textbf{2016}, \textit{255}(2), 442--462.
+  \bibitem{estrada2019} Estrada-Moreno, A.; Savelsbergh, M.; Juan, A.A.; Panadero, J. Biased-randomized iterated local search for a multiperiod vehicle routing problem with price discounts for delivery flexibility. \textit{Int.\ Trans.\ Oper.\ Res.} \textbf{2019}, \textit{26}(4), 1293--1314.
+\end{icsorefs}
+
+\end{document}
