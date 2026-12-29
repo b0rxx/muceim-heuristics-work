@@ -1,6 +1,6 @@
 # Spec & TODO — `03a/bra-analysis` (Actividad 6)
 
-- **Responsable:** Compañero A (`A2 — VRP / TOP / BRA`)
+- **Responsable:** Borja Albert Gramaje (A) (`A2 — VRP / TOP / BRA`)
 - **Tema / Diapositiva:** `03a Biased-Randomized Algorithms` — Diapositiva 20
 - **Slides de referencia:** [03a Biased-Randomized Algorithms.md](../../slides-md/03a%20Biased-Randomized%20Algorithms.md)
 - **Carga estimada:** `2 pts`

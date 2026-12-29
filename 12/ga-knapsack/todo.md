@@ -1,6 +1,6 @@
 # Spec & TODO — `12/ga-knapsack` (Actividad 24)
 
-- **Responsable:** Compañero B (`B1 — Mochila / Carteras / GA I`)
+- **Responsable:** Erik Chao (B) (`B1 — Mochila / Carteras / GA I`)
 - **Tema / Diapositiva:** `12 Genetic Algorithms I` — Diapositiva 45 (código en las diapositivas 39–42, resultados en la 43)
 - **Slides de referencia:** [12 Genetic Algorithms I.md](../../slides-md/12%20Genetic%20Algorithms%20I.md)
 - **Carga estimada:** `1,5 pts`

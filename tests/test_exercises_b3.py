@@ -1,4 +1,4 @@
-"""Smoke tests for Team Member B activity runners (Block B3)."""
+"""Smoke tests for Erik Chao (B) activity runners (Block B3)."""
 
 from __future__ import annotations
 

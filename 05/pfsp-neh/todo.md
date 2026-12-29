@@ -1,6 +1,6 @@
 # Spec & TODO — `05/pfsp-neh` (Actividad 14)
 
-- **Responsable:** Compañero B (`B2 — Scheduling / Simulación / Simheurísticas`)
+- **Responsable:** Erik Chao (B) (`B2 — Scheduling / Simulación / Simheurísticas`)
 - **Tema / Diapositiva:** `05 ILS, TS and NEH Heuristic PFSP` — Diapositiva 63
 - **Slides de referencia:** [05 ILS, TS and NEH Heuristic PFSP.md](../../slides-md/05%20ILS,%20TS%20and%20NEH%20Heuristic%20PFSP.md)
 - **Carga estimada:** `3,5 pts`

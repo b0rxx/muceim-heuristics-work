@@ -1,6 +1,6 @@
 # Spec & TODO — `07/mcs-spreadsheet` (Actividad 18)
 
-- **Responsable:** Compañero B (`B2 — Scheduling / Simulación / Simheurísticas`)
+- **Responsable:** Erik Chao (B) (`B2 — Scheduling / Simulación / Simheurísticas`)
 - **Tema / Diapositiva:** `07 Simulation Modeling 101` — Diapositiva 34 (modelo de las diapositivas 32–33)
 - **Slides de referencia:** [07 Simulation Modeling 101.md](../../slides-md/07%20Simulation%20Modeling%20101.md)
 - **Carga estimada:** `1,5 pts`

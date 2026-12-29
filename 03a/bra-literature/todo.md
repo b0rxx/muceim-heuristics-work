@@ -1,6 +1,6 @@
 # Spec & TODO — `03a/bra-literature` (Actividad 8)
 
-- **Responsable:** Compañero B (`B3 — Bibliografía / Learnheuristics / DEH / Agile`)
+- **Responsable:** Erik Chao (B) (`B3 — Bibliografía / Learnheuristics / DEH / Agile`)
 - **Tema / Diapositiva:** `03a Biased-Randomized Algorithms` — Diapositiva 63
 - **Slides de referencia:** [03a Biased-Randomized Algorithms.md](../../slides-md/03a%20Biased-Randomized%20Algorithms.md)
 - **Carga estimada:** `2 pts`

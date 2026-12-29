@@ -1,4 +1,4 @@
-"""Unit tests for Team Member B shared domains of Block B3 (RCPSP, MS-TOP, context-aware stochastic TOP)."""
+"""Unit tests for Erik Chao (B) shared domains of Block B3 (RCPSP, MS-TOP, context-aware stochastic TOP)."""
 
 from __future__ import annotations
 

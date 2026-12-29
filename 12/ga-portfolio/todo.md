@@ -1,6 +1,6 @@
 # Spec & TODO — `12/ga-portfolio` (Actividad 25)
 
-- **Responsable:** Compañero B (`B1 — Mochila / Carteras / GA I`)
+- **Responsable:** Erik Chao (B) (`B1 — Mochila / Carteras / GA I`)
 - **Tema / Diapositiva:** `12 Genetic Algorithms I` — Diapositiva 53 (modelo en la 46, código `POP_GA_DEAP.py` en las 47–50, resultados en la 51)
 - **Slides de referencia:** [12 Genetic Algorithms I.md](../../slides-md/12%20Genetic%20Algorithms%20I.md)
 - **Carga estimada:** `1,5 pts`
@@ -56,7 +56,7 @@ Reproducir el GA con DEAP de las diapositivas para el problema de optimización 
 ### Entregable (Artículo 3 páginas)
 - [x] Paper con el modelo, explicación del código, resultados GA vs. QP y sección de aplicaciones de la optimización de carteras.
 - [x] Tests en `tests/test_exercises_b.py` y `tests/test_shared_b.py`.
-- [ ] **OBLIGATORIO (`Mandatory!!`):** feedback personal del curso y nota de autoevaluación (0–10) justificada en la sección `Course Feedback and Self-Assessment` del paper (Compañero B; pendiente de redactar).
+- [ ] **OBLIGATORIO (`Mandatory!!`):** feedback personal del curso y nota de autoevaluación (0–10) justificada en la sección `Course Feedback and Self-Assessment` del paper (Erik Chao (B); pendiente de redactar).
 
 ---
 

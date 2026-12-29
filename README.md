@@ -27,8 +27,8 @@
 
 - [Resumen de estado](#resumen-de-estado)
 - [Presentaciones realizadas](#presentaciones-realizadas)
-- [Checklist de tareas — Compañero A](#checklist-de-tareas--compañero-a)
-- [Checklist de tareas — Compañero B](#checklist-de-tareas--compañero-b)
+- [Checklist de tareas — Borja Albert Gramaje (A)](#checklist-de-tareas--borja-albert-gramaje-a)
+- [Checklist de tareas — Erik Chao (B)](#checklist-de-tareas--erik-chao-b)
 - [Tareas comunes y entrega final](#tareas-comunes-y-entrega-final)
 - [Cómo funciona la arquitectura](#cómo-funciona-la-arquitectura)
 - [Estructura](#estructura)
@@ -38,17 +38,19 @@
 
 ## Resumen de estado
 
-- **Compañero A — Borja Albert Gramaje (`@b0rxx`)** — **13/13 actividades + 2 papers extra = 15 PDFs** (`DONE` al 100% en programación, opcionales de programación y resumen INFORMS; solo quedan 3 tareas `PENDING` no-programación).
-- **Compañero B — Erik Chao** — **16/16 actividades con paper PDF** (B1, B2 y B3 completos; `PENDING` el feedback personal obligatorio de Act. 25 y los opcionales de vídeo/presentación).
-- **Presentaciones realizadas** — [`presentations/learnh-vrp-dyn/`](presentations/learnh-vrp-dyn/) (`DONE`, replicación Arnau, Juan & Serra 2018 sobre 30 CVRPLIB + Numba).
+- **Borja Albert Gramaje (A, `@b0rxx`)** — **13/13 actividades + 2 papers extra = 15 PDFs** (`DONE` al 100% en programación, opcionales de programación y resumen INFORMS; solo quedan 3 tareas `PENDING` no-programación).
+- **Erik Chao (B)** — **16/16 actividades con paper PDF** (B1, B2 y B3 completos; `PENDING` el feedback personal obligatorio de Act. 25 y los opcionales de vídeo/presentación).
+- **Presentaciones realizadas — Borja Albert Gramaje (A)** — [`presentations/learnh-vrp-dyn/`](presentations/learnh-vrp-dyn/) (`DONE`, replicación Arnau, Juan & Serra 2018 sobre 30 CVRPLIB + Numba).
 
 > El desglose sub-tarea a sub-tarea de las 29 actividades vive en [`exercises.md`](exercises.md).
 
 ## Presentaciones realizadas
 
+Autor de todo el contenido de `presentations/`: **Borja Albert Gramaje**.
+
 - [x] **`DONE` · Learnheuristics en VRP con entradas dinámicas** · [`presentations/learnh-vrp-dyn/`](presentations/learnh-vrp-dyn/) · [`paper.pdf`](presentations/learnh-vrp-dyn/paper.pdf) — Replicación de Arnau, Juan & Serra (2018) (CWS voraz, BR-CWS, D-BR-CWS caja negra + regresión lineal + versión Numba sobre 30 instancias CVRPLIB).
 
-## Checklist de tareas — Compañero A (Borja Albert Gramaje)
+## Checklist de tareas — Borja Albert Gramaje (A)
 
 ### Bloque A1 — TSP
 
@@ -76,11 +78,11 @@
 - [x] **`DONE` · Act. 28 (`13`) — GA sin DEAP para CVRP** · [`11/ga-cvrp-custom/`](11/ga-cvrp-custom/) · [`paper.pdf`](11/ga-cvrp-custom/report/paper.pdf) — `solve-vrp-25.py`, tasa de cruce y comparativa 2-Point vs. Order-Split OX (`-18.3%`) vs. Route-Exchange.
 - [x] **`DONE` · Act. 28 (`13`, Extensión Drive Diap. 51) — GA con DEAP para TOP** · [`11/ga-top-deap/`](11/ga-top-deap/) · [`paper.pdf`](11/ga-top-deap/report/paper.pdf) — GA DEAP Puro (`12.06%`), GA+LS (`7.45%`) y mejora **BR-PJS Seeded + LS** (`4.26%` vs. `20.37%` PJS en 11 Chao TOP).
 
-### Pendiente obligatorio del Compañero A
+### Pendiente obligatorio de Borja Albert Gramaje (A)
 
 - [ ] **`PENDING` (OBLIGATORIO — Act. 25, `12` Diap. 53 `Mandatory!!`)** — Escribir feedback personal del curso y nota autoevaluada de participación en clase (0–10) justificada.
 
-## Checklist de tareas — Compañero B (Erik Chao)
+## Checklist de tareas — Erik Chao (B)
 
 > **Cambios en Drive 2026–27**: `09 Learnheuristics`, `10 DEH` y `11 Agile Optimization` se desdoblaron en **3 actividades independientes** con código + paper de 3 págs.; en `12 Genetic Algorithms I`, las 3 actividades exigen **paper de 3 págs.** (Knapsack y Portfolio dejaron de ser opcionales).
 
@@ -91,7 +93,7 @@
 - [x] **`DONE` · Act. 23 (`12`) — GA One-Max (DEAP) y *fine-tuning*** · [`12/ga-onemax/`](12/ga-onemax/) · [`paper.pdf`](12/ga-onemax/report/paper.pdf) — reproducción del GA propio y de DEAP `eaSimple`; ajuste en 100 bits (30 semillas por valor + refinamiento): la configuración básica no alcanza el óptimo (mejor fitness medio `95.80`, éxito `0.00`) y la ajustada (`N=100`, `pc=0.6`, `pm=0.3`, `indpb=0.02`, torneo `k=50`) lo alcanza en 30/30 semillas nuevas con `37.3` generaciones de media.
 - [x] **`DONE` · Act. 24 (`12`) — GA para Mochila 0-1 (`Knapsack_GA.py`)** · [`12/ga-knapsack/`](12/ga-knapsack/) · [`paper.pdf`](12/ga-knapsack/report/paper.pdf) — reproducción del GA con la instancia del turista (óptimo `1030` a peso `396` verificado por DP exacta): el GA de las slides lo halla en 27/30 semillas (torneo + 2 puntos; ruleta `0.60`); en `f1`–`f10` con 10 000 evaluaciones el gap medio es `0.007 %` (búsqueda aleatoria `1.20 %`, *greedy* `3.68 %`); incluye sección de aplicaciones de la mochila.
 - [x] **`DONE` · Act. 25 (`12`) — GA con DEAP para Carteras (`POP_GA_DEAP.py`)** · [`12/ga-portfolio/`](12/ga-portfolio/) · [`paper.pdf`](12/ga-portfolio/report/paper.pdf) — reproducción del GA con reinicios y *Hall of Fame* en `rpop_data_1`/`rpop_data_2` frente al QP exacto (OSQP): 30 semillas, siempre factible, gap medio `3.4 %` / `1.3 %` (mejor semilla `0.64 %` / `0.38 %`), 5–8 s por ejecución frente a ~2 ms del QP; arreglo del `indpb` re-sorteado en los reinicios (sin efecto apreciable); incluye aplicaciones de carteras. **Pendiente: feedback obligatorio B.**
-- [ ] **`PENDING` (OBLIGATORIO — Act. 25, `12` Diap. 53 `Mandatory!!`)** — Compañero B: redactar feedback personal del curso y nota autoevaluada (0–10) justificada en la sección `Course Feedback and Self-Assessment` de [`12/ga-portfolio/report/paper.tex`](12/ga-portfolio/report/paper.tex).
+- [ ] **`PENDING` (OBLIGATORIO — Act. 25, `12` Diap. 53 `Mandatory!!`)** — Erik Chao (B): redactar feedback personal del curso y nota autoevaluada (0–10) justificada en la sección `Course Feedback and Self-Assessment` de [`12/ga-portfolio/report/paper.tex`](12/ga-portfolio/report/paper.tex).
 
 ### Bloque B2 — Scheduling (PFSP), Simulación y Simheurísticas
 
@@ -133,7 +135,7 @@ flowchart LR
 ```
 
 - **Sin duplicación**: contratos SOLID, `BiasedSampler` ($O(1)$ analítico y explícito), fetchers y `icso_paper.sty` viven en `shared/`; **cada problema/técnica agrupa sus modelos, parser, plotting y algoritmos reutilizables en su propia carpeta** dentro de `shared/algorithms/` (`tsp/`, `vrp/`, `top/`, `ga/`).
-- **Guía para colaboradores y agentes**: consultar [`AGENTS.md`](AGENTS.md) antes de añadir nuevas actividades del Compañero B.
+- **Guía para colaboradores y agentes**: consultar [`AGENTS.md`](AGENTS.md) antes de añadir nuevas actividades de Erik Chao (B).
 - **Inyección de dependencias**: cada solver recibe sus estrategias (`BiasedSampler`, `LocalSearchOperator`, `CrossoverOperator`, `SavingsEdgeSelector`) por constructor.
 - **Reproducibilidad**: semillas fijas, salidas en `results/*.csv`, figuras a 300 DPI en `figures/*.png` y papers compilados en `report/*.pdf`.
 
@@ -191,9 +193,9 @@ python -m shared.data.fetch --all   # descarga TSP, CVRP, TOP, Portfolio, Knapsa
 - **Descargar solo un bloque de datasets**: `.venv/bin/python -m shared.data.fetch --domain portfolio knapsack pfsp` (o `--domain tsp vrp top`). Los parsers además descargan al vuelo si falta alguna instancia.
 - **Re-ejecutar un ejercicio**: `.venv/bin/python 04/pjs-top/main.py` (regenera `results/*.csv` y `figures/*.png`).
 - **Recompilar un paper**: `tectonic 04/pjs-top/report/paper.tex` (o `05/ts-tsp/report/informs_ts_summary.tex`).
-- **Añadir una actividad del Compañero B**: seguir [`AGENTS.md`](AGENTS.md), crear `<codigo>/<nombre>/` con `src/`, `main.py`, `todo.md`, `results/`, `figures/` y `report/paper.tex` importando `../../../shared/paper/icso_paper`, y marcarla aquí y en [`exercises.md`](exercises.md).
+- **Añadir una actividad de Erik Chao (B)**: seguir [`AGENTS.md`](AGENTS.md), crear `<codigo>/<nombre>/` con `src/`, `main.py`, `todo.md`, `results/`, `figures/` y `report/paper.tex` importando `../../../shared/paper/icso_paper`, y marcarla aquí y en [`exercises.md`](exercises.md).
 - **Mantener fuera del repo**: `data/`, `slides/`, `slides-md/`, `*.pptx`, `.venv/`, cachés y temporales LaTeX ya están excluidos en [`.gitignore`](.gitignore).
 
 ## Autores
 
-**Borja Albert Gramaje** ([@b0rxx](https://github.com/b0rxx), Compañero A) y **Erik Chao** (Compañero B) — Equipo TRA+LAB, Máster MUCEIM (UPV).
+**Borja Albert Gramaje** ([@b0rxx](https://github.com/b0rxx), A) y **Erik Chao** (B) — Equipo TRA+LAB, Máster MUCEIM (UPV).

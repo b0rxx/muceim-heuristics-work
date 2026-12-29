@@ -1,4 +1,4 @@
-"""Domain-specific benchmark dataset fetchers for Team Member A and Team Member B.
+"""Domain-specific benchmark dataset fetchers for Borja Albert Gramaje (A) and Erik Chao (B).
 
 Each fetcher downloads canonical public benchmarks into ``data/<domain>/`` (which is
 git-ignored) with idempotent local caching and fallback mirrors where available.
@@ -414,7 +414,7 @@ FETCHERS: dict[str, DatasetFetcher] = {
     "pfsp": TaillardPFSPFetcher(),
 }
 # PSPLIBRCPSPFetcher is used directly by shared.algorithms.rcpsp.parser (kept out of FETCHERS so that the
-# registry contract tested by Team Member A stays unchanged).
+# registry contract tested by Borja Albert Gramaje (A) stays unchanged).
 
 
 def get_fetcher(domain: str) -> DatasetFetcher:

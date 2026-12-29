@@ -1,6 +1,6 @@
 # Spec & TODO — `11/agile-optimization` (Actividad 22b / Act. 29)
 
-- **Responsable:** Compañero B (`B3 — Bibliografía / Learnheuristics / DEH / Agile`)
+- **Responsable:** Erik Chao (B) (`B3 — Bibliografía / Learnheuristics / DEH / Agile`)
 - **Tema / Diapositiva:** `11 Agile Optimization` (Drive 2026–27) — Diapositiva 16
 - **Slides de referencia:** [11 Agile Optimization.md](../../slides-md/11%20Agile%20Optimization.md)
 - **Entregables:** Resumen y nota (0–10) de un artículo de Agile Optimization + código Python que reproduce sus experimentos + artículo de 3 páginas.
@@ -17,7 +17,7 @@
 ## 2. Entorno y stack técnico
 
 - `.venv` de la raíz; instancias Chao vía `ChaoTOPFetcher` en `data/top/` (idénticas a la copia del curso).
-- Reutiliza el *Parallel Juan Savings* del Compañero A (`shared/algorithms/top/pjs.py`) sin modificarlo.
+- Reutiliza el *Parallel Juan Savings* de Borja Albert Gramaje (A) (`shared/algorithms/top/pjs.py`) sin modificarlo.
 
 ### Estructura
 

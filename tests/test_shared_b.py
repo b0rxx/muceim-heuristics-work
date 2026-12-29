@@ -1,4 +1,4 @@
-"""Unit tests for Team Member B shared domains (knapsack and portfolio QP)."""
+"""Unit tests for Erik Chao (B) shared domains (knapsack and portfolio QP)."""
 
 from __future__ import annotations
 

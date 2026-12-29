@@ -1,6 +1,6 @@
 # Spec & TODO — `09/learnheuristics` (Actividad 21)
 
-- **Responsable:** Compañero B (`B3 — Bibliografía / Learnheuristics / DEH / Agile`)
+- **Responsable:** Erik Chao (B) (`B3 — Bibliografía / Learnheuristics / DEH / Agile`)
 - **Tema / Diapositiva:** `09 Learnheuristics` (Drive 2026–27) — Diapositiva 21
 - **Slides de referencia:** [09 Learnheuristics.md](../../slides-md/09%20Learnheuristics.md)
 - **Entregables:** Resumen y nota (0–10) de un artículo de *learnheuristics* + código Python que reproduce sus experimentos + artículo de 3 páginas.

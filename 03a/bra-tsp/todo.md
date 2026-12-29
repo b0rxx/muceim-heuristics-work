@@ -1,6 +1,6 @@
 # Spec & TODO — `03a/bra-tsp` (Actividad 7)
 
-- **Responsable:** Compañero A (`A1 — TSP`)
+- **Responsable:** Borja Albert Gramaje (A) (`A1 — TSP`)
 - **Tema / Diapositiva:** `03a Biased-Randomized Algorithms` — Diapositiva 33
 - **Slides de referencia:** [03a Biased-Randomized Algorithms.md](../../slides-md/03a%20Biased-Randomized%20Algorithms.md)
 - **Carga estimada:** `2 pts`

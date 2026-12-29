@@ -1,6 +1,6 @@
 # Spec & TODO — `10/deh` (Actividad 22a)
 
-- **Responsable:** Compañero B (`B3 — Bibliografía / Learnheuristics / DEH / Agile`)
+- **Responsable:** Erik Chao (B) (`B3 — Bibliografía / Learnheuristics / DEH / Agile`)
 - **Tema / Diapositiva:** `10 Discrete-Event Heuristics` (Drive 2026–27) — Diapositiva 8
 - **Slides de referencia:** [10 Discrete-Event Heuristics.md](../../slides-md/10%20Discrete-Event%20Heuristics.md)
 - **Entregables:** Resumen y nota (0–10) de un artículo de DEH + código Python que reproduce sus experimentos + artículo de 3 páginas.

@@ -1,1 +1,1 @@
-"""Shared SOLID core package for Compañero A metaheuristics exercises."""
+"""Shared SOLID core package for Borja Albert Gramaje (A) metaheuristics exercises."""

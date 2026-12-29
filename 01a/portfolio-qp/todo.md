@@ -1,6 +1,6 @@
 # Spec & TODO — `01a/portfolio-qp` (Actividad 1)
 
-- **Responsable:** Compañero B (`B1 — Mochila / Carteras / GA I`)
+- **Responsable:** Erik Chao (B) (`B1 — Mochila / Carteras / GA I`)
 - **Tema / Diapositiva:** `01a Optimization Modeling 101` — Diapositiva 69
 - **Slides de referencia:** [01a Optimization Modeling 101.md](../../slides-md/01a%20Optimization%20Modeling%20101.md)
 - **Carga estimada:** `3 pts`

@@ -1,6 +1,6 @@
 # Spec & TODO — `06/grasp-ils-bra` (Actividad 15)
 
-- **Responsable:** Compañero A (`A2 — VRP / TOP / BRA`)
+- **Responsable:** Borja Albert Gramaje (A) (`A2 — VRP / TOP / BRA`)
 - **Tema / Diapositiva:** `06 Recent Applications of BRAs` — Diapositiva 40
 - **Slides de referencia:** [06 Recent Applications of BRAs.md](../../slides-md/06%20Recent%20Applications%20of%20BRAs.md)
 - **Carga estimada:** `3,5 pts`

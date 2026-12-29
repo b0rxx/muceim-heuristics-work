@@ -1,6 +1,6 @@
 # Spec & TODO — `07/des-simulation` (Actividad 19)
 
-- **Responsable:** Compañero B (`B2 — Scheduling / Simulación / Simheurísticas`)
+- **Responsable:** Erik Chao (B) (`B2 — Scheduling / Simulación / Simheurísticas`)
 - **Tema / Diapositiva:** `07 Simulation Modeling 101` — Diapositiva 63 (artículos de las diapositivas 11–14 y 60–62)
 - **Slides de referencia:** [07 Simulation Modeling 101.md](../../slides-md/07%20Simulation%20Modeling%20101.md)
 - **Carga estimada:** `3,5 pts`

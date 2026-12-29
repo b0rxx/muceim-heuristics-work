@@ -1,5 +1,7 @@
 # Agile Optimization para el UFLP en Redes Internet of Vehicles (IoV)
 
+**Autor de la presentación y la replicación:** Borja Albert Gramaje
+
 Martins, Tarchi, Juan y Fusco (*Networks*). *Agile Optimization for a Real-Time Facility Location Problem in Internet of Vehicles Networks* — copia en [`paper.pdf`](paper.pdf).
 
 Esta carpeta replica la propuesta completa del paper siguiendo la misma estructura modular que `presentations/learnh-vrp-dyn`:

@@ -1,6 +1,6 @@
 # Spec & TODO — `12/ga-onemax` (Actividad 23)
 
-- **Responsable:** Compañero B (`B1 — Mochila / Carteras / GA I`)
+- **Responsable:** Erik Chao (B) (`B1 — Mochila / Carteras / GA I`)
 - **Tema / Diapositiva:** `12 Genetic Algorithms I` — Diapositiva 36
 - **Slides de referencia:** [12 Genetic Algorithms I.md](../../slides-md/12%20Genetic%20Algorithms%20I.md)
 - **Carga estimada:** `2 pts`

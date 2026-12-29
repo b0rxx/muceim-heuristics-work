@@ -1,6 +1,6 @@
 # Spec & TODO — `02a/knapsack-rs-greedy` (Actividad 4)
 
-- **Responsable:** Compañero B (`B1 — Mochila / Carteras / GA I`)
+- **Responsable:** Erik Chao (B) (`B1 — Mochila / Carteras / GA I`)
 - **Tema / Diapositiva:** `02a Random Search` — Diapositiva 47
 - **Slides de referencia:** [02a Random Search.md](../../slides-md/02a%20Random%20Search.md)
 - **Carga estimada:** `2,5 pts`

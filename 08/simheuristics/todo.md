@@ -1,6 +1,6 @@
 # Spec & TODO — `08/simheuristics` (Actividad 20)
 
-- **Responsable:** Compañero B (`B2 — Scheduling / Simulación / Simheurísticas`)
+- **Responsable:** Erik Chao (B) (`B2 — Scheduling / Simulación / Simheurísticas`)
 - **Tema / Diapositiva:** `08 Simheuristics Theory & Practice` — Diapositiva 67
 - **Slides de referencia:** [08 Simheuristics Theory & Practice.md](../../slides-md/08%20Simheuristics%20Theory%20&%20Practice.md)
 - **Carga estimada:** `4 pts`

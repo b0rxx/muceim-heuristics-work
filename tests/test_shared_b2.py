@@ -1,4 +1,4 @@
-"""Unit tests for Team Member B shared domains of Block B2 (PFSP, discrete-event flow shop, simulation)."""
+"""Unit tests for Erik Chao (B) shared domains of Block B2 (PFSP, discrete-event flow shop, simulation)."""
 
 from __future__ import annotations
 

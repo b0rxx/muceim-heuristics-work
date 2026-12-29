@@ -1,6 +1,6 @@
 # Spec & TODO — `07/sim-intro-summary` (Actividad 16)
 
-- **Responsable:** Compañero B (`B2 — Scheduling / Simulación / Simheurísticas`)
+- **Responsable:** Erik Chao (B) (`B2 — Scheduling / Simulación / Simheurísticas`)
 - **Tema / Diapositiva:** `07 Simulation Modeling 101` — Diapositiva 15
 - **Slides de referencia:** [07 Simulation Modeling 101.md](../../slides-md/07%20Simulation%20Modeling%20101.md)
 - **Carga estimada:** `1 pt`

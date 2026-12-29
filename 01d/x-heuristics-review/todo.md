@@ -1,6 +1,6 @@
 # Spec & TODO — `01d/x-heuristics-review` (Actividad 3)
 
-- **Responsable:** Compañero B (`B3 — Bibliografía / Learnheuristics / DEH / Agile`)
+- **Responsable:** Erik Chao (B) (`B3 — Bibliografía / Learnheuristics / DEH / Agile`)
 - **Tema / Diapositiva:** `01d Modern X-Heuristics` — Diapositiva 16
 - **Slides de referencia:** [01d Modern X-Heuristics.md](../../slides-md/01d%20Modern%20X-Heuristics.md)
 - **Carga estimada:** `1,5 pts`

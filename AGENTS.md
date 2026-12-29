@@ -1,6 +1,6 @@
 # AGENTS.md — Guía de Arquitectura y Convenciones del Repositorio
 
-Este archivo define las reglas obligatorias de organización, Clean Code / SOLID, entorno, testing, papers y flujo Git para cualquier persona o agente de IA que trabaje en este repositorio (**Compañero A: Borja Albert Gramaje** y **Compañero B: Erik Chao**, asignatura *Metaheuristic Optimization — MUCEIM · UPV*).
+Este archivo define las reglas obligatorias de organización, Clean Code / SOLID, entorno, testing, papers y flujo Git para cualquier persona o agente de IA que trabaje en este repositorio (**Borja Albert Gramaje (A)** y **Erik Chao (B)**, asignatura *Metaheuristic Optimization — MUCEIM · UPV*).
 
 > **Antes de tocar código**, lee [`exercises.md`](exercises.md) para ver el reparto exacto de las 29 actividades (Drive 2026–27) y comprobar qué tareas están `DONE` y cuáles `PENDING`.
 
@@ -8,10 +8,10 @@ Este archivo define las reglas obligatorias de organización, Clean Code / SOLID
 
 ## 1. Reparto de propiedad (evitar colisiones)
 
-- **Compañero A — Borja Albert Gramaje (`@b0rxx`) — Bloques `A1`, `A2`, `A3` (completados):**
-  - Carpetas: `01b/greedy-tsp`, `02b/cws-vrp`, `03a/bra-analysis`, `03a/bra-tsp`, `03c/bra-selected-app`, `04/grasp-tsp`, `04/pjs-top`, `05/ils-tsp`, `05/ts-tsp`, `06/grasp-ils-bra`, `11/ga-tsp`, `11/ga-vrp-deap`, `11/ga-cvrp-custom`, `11/ga-top-deap`.
-  - **Regla:** no modificar ni romper los ejercicios del Compañero A ni sus contratos existentes en `shared/`.
-- **Compañero B — Erik Chao — Bloques `B1`, `B2`, `B3` (16 actividades pendientes):**
+- **Borja Albert Gramaje (A, `@b0rxx`) — Bloques `A1`, `A2`, `A3` (completados):**
+  - Carpetas: `01b/greedy-tsp`, `02b/cws-vrp`, `03a/bra-analysis`, `03a/bra-tsp`, `03c/bra-selected-app`, `04/grasp-tsp`, `04/pjs-top`, `05/ils-tsp`, `05/ts-tsp`, `06/grasp-ils-bra`, `11/ga-tsp`, `11/ga-vrp-deap`, `11/ga-cvrp-custom`, `11/ga-top-deap`, `presentations/` (autoría exclusiva).
+  - **Regla:** no modificar ni romper los ejercicios de Borja Albert Gramaje (A) ni sus contratos existentes en `shared/`.
+- **Erik Chao (B) — Bloques `B1`, `B2`, `B3` (16 actividades pendientes):**
   - `B1`: `01a` (Portfolio QP), `02a` (Random Search & Greedy Knapsack), `12` (GA I: One-Max, Knapsack, Portfolio).
   - `B2`: `05` Act. 14 (PFSP / NEH), `07` (Simulation Modeling 101: MCS, Input Modeling, Excel, DES), `08` (Simheuristics).
   - `B3`: `01d` (X-Heuristics), `03a` Act. 8 (Revisión bibliográfica BRA), `09` (Learnheuristics), `10` (DEH), `11` (Agile Optimization).
@@ -35,7 +35,7 @@ work-papers/
 │   │   ├── vrp/                  #   models.py, parser.py, plotting.py, savings.py
 │   │   ├── top/                  #   models.py, parser.py, plotting.py, pjs.py, local_search.py
 │   │   ├── ga/                   #   elitism.py (utilidades DEAP / GA)
-│   │   └── <nuevo_dominio>/      #   [Compañero B] p. ej. knapsack/, portfolio/, pfsp/, simulation/
+│   │   └── <nuevo_dominio>/      #   [Erik Chao (B)] p. ej. knapsack/, portfolio/, pfsp/, simulation/
 │   └── paper/
 │       └── icso_paper.sty        # Plantilla LaTeX única estilo MDPI Algorithms (3 páginas)
 ├── data/                         # [GIT-IGNORED] Datasets descargados con: .venv/bin/python -m shared.data.fetch --all
@@ -79,7 +79,7 @@ Todo el código Python del repositorio debe respetar estrictamente:
 ## 4. Entorno Python compartido (`.venv`)
 
 - Existe un **único entorno virtual** `.venv/` en la raíz del repo (Python 3.11+). **Nunca crear `.venv` dentro de subcarpetas.**
-- Si una actividad del Compañero B necesita nuevas dependencias (por ejemplo `osqp`, `highspy`, `cvxpy`, `simpy`, `openpyxl`), añadirlas a [`requirements.txt`](requirements.txt) en la raíz e instalarlas en el mismo `.venv`.
+- Si una actividad de Erik Chao (B) necesita nuevas dependencias (por ejemplo `osqp`, `highspy`, `cvxpy`, `simpy`, `openpyxl`), añadirlas a [`requirements.txt`](requirements.txt) en la raíz e instalarlas en el mismo `.venv`.
 - Al ejecutar `matplotlib` en entornos sin acceso a `$HOME`, usar `MPLCONFIGDIR=/tmp/mpl`.
 
 ---
@@ -91,7 +91,7 @@ Cada actividad que requiera artículo o informe formal debe generar `report/pape
    ```latex
    \documentclass[9.5pt]{article}
    \usepackage{../../../shared/paper/icso_paper}
-   % Para papers del Compañero B (Erik Chao), añadir:
+   % Para papers de Erik Chao (B), añadir:
    % \seticsoauthor{Erik Chao}
    ```
    Usar `\icsoheader{<etiqueta actividad>}{<título>}{<abstract>}{<keywords>}` (4 argumentos; sin rutas locales).
@@ -105,7 +105,7 @@ Cada actividad que requiera artículo o informe formal debe generar `report/pape
 
 ---
 
-## 6. Convenciones de carpetas recomendadas para Compañero B
+## 6. Convenciones de carpetas recomendadas para Erik Chao (B)
 
 Para mantener la misma nomenclatura limpia del repositorio:
 - `01a/portfolio-qp/` (Act. 1)
