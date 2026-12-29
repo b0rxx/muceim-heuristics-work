@@ -23,8 +23,8 @@ def _load_main(rel_path: str, module_name: str):
 def test_block_b3_xheuristics_gap_recomputation() -> None:
     main = _load_main("01d/x-heuristics-review/main.py", "xheuristics_main")
     assert main.gap(110.0, 100.0, "min") == pytest.approx(10.0) and main.gap(90.0, 100.0, "max") == pytest.approx(10.0)
-    gains = [main.gap(b, c, s) for _, s, _, b, c in main.TABLE1]
-    assert np.mean(gains) == pytest.approx(5.98, abs=0.01)  # simheuristic gain over the simulated deterministic plan
+    gains = [main.gain(c, b, s) for _, s, _, b, c in main.TABLE1]
+    assert np.mean(gains) == pytest.approx(6.86, abs=0.01)  # simheuristic gain over the simulated deterministic plan
 
 
 def test_block_b3_bra_literature_filter_and_classifier() -> None:
@@ -51,3 +51,5 @@ def test_block_b3_agile_runner_table() -> None:
     main = _load_main("11/agile-optimization/main.py", "agile_main")
     assert len(main.PAPER) == 28
     assert np.mean([r[5] for r in main.PAPER]) == pytest.approx(1090.25, abs=0.01)  # IntMeta average of Table 1
+    assert len(main.PAPER_THREE) == 28
+    assert np.mean([r[-3] for r in main.PAPER_THREE]) == pytest.approx(1741.9, abs=0.05)  # IntMeta average of Table 2

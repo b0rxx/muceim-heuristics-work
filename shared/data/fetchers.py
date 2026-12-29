@@ -412,9 +412,8 @@ FETCHERS: dict[str, DatasetFetcher] = {
     "portfolio": ORLibraryPortfolioFetcher(),
     "knapsack": PisingerKnapsackFetcher(),
     "pfsp": TaillardPFSPFetcher(),
+    "rcpsp": PSPLIBRCPSPFetcher(),
 }
-# PSPLIBRCPSPFetcher is used directly by shared.algorithms.rcpsp.parser (kept out of FETCHERS so that the
-# registry contract tested by Borja Albert Gramaje (A) stays unchanged).
 
 
 def get_fetcher(domain: str) -> DatasetFetcher:

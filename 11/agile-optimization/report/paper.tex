@@ -7,7 +7,7 @@
 \icsoheader
   {Activity 22b (11) --- Block B3}
   {Agile Optimization for the Multi-Source Team Orienteering Problem: A Rated Summary and a Reproduction of Neroni et al.\ (2025)}
-  {Agile optimization aims at good solutions in real time by running a fast biased-randomized heuristic many times in parallel. This paper rates (7/10) and reproduces the agile algorithm of Neroni et al.\ (2025) for the multi-source team orienteering problem (MS-TOP), in which several depots with their own fleets send vehicles to collect rewards before reaching a common sink. Customers are assigned to depots with a round-robin rule based on marginal distances and one TOP per depot is solved with a savings heuristic (we reuse the parallel Juan savings of Team Member A); biased randomization of the assignment inside a multi-start (RTMeta) and of the savings (IntMeta) improves the solution. On the 28 two-instance benchmarks of Table 1 of the paper, built by merging Chao instances, our average rewards are \textbf{897.0}, \textbf{1{,}003.5} and \textbf{1{,}051.8} for Heur, RTMeta and IntMeta (paper: 990.6, 1{,}043.9 and 1{,}090.3), with IntMeta $\ge$ RTMeta $\ge$ Heur on all instances, and solving the MS-TOP jointly collects \textbf{19.5\%} more reward than solving each TOP separately (paper: 19.9\%). We also show that the published separate-solving baseline uses the relaxed time limit of the merged instance: with it, our separate heuristic reproduces the published values exactly on 13 of the 28 instances, whereas with the original limits the joint advantage would be 79.8\%.}
+  {Agile optimization aims at good solutions in real time by running a fast biased-randomized heuristic many times in parallel. This paper rates (7/10) and reproduces the agile algorithm of Neroni et al.\ (2025) for the multi-source team orienteering problem (MS-TOP), in which several depots with their own fleets send vehicles to collect rewards before reaching a common sink. Customers are assigned to depots with a round-robin rule based on marginal distances and one TOP per depot is solved with a savings heuristic (the parallel Juan savings already implemented by Borja Albert Gramaje for Activity~11); biased randomization of the assignment inside a multi-start (RTMeta) and of the savings (IntMeta) improves the solution. We ran all 56 benchmarks of the paper, built by merging two (Table~1) or three (Table~2) Chao instances. Our average rewards for Heur, RTMeta and IntMeta are \textbf{897.0}, \textbf{1{,}003.1} and \textbf{1{,}060.4} on the first cluster (paper: 990.6, 1{,}043.9 and 1{,}090.2) and \textbf{1{,}513.4}, \textbf{1{,}614.6} and \textbf{1{,}695.4} on the second (paper: 1{,}580.5, 1{,}655.8 and 1{,}741.9). Solving the MS-TOP jointly collects \textbf{20.4\%} and \textbf{19.5\%} more reward than solving each TOP separately (paper: 19.9\% and 20.3\%). We also show that the published separate-solving baseline uses the relaxed time limit of the merged instance: with it, our separate heuristic reproduces the published value exactly on 25 of the 56 instances, and with the original limits on only 5.}
   {agile optimization; team orienteering problem; multi-source routing; biased randomization; savings heuristic; real-time optimization}
 
 \section{Introduction and Rated Summary}
@@ -20,75 +20,106 @@ The paper~\cite{neroni2025} introduces the MS-TOP and an agile algorithm in two 
 
 \section{Problem Description and Methodology}
 
-Let $S$ be the set of sources, each with $m_s$ vehicles, $N$ the customers with rewards $u_i$, and $d$ the common sink. A solution is a set of at most $m_s$ routes from each source $s$ to $d$, each of length at most $T_{\max}$, visiting each customer at most once; the objective is the total collected reward (ties are broken by the total distance). We implemented the method of the paper in \texttt{shared/\allowbreak{}algorithms/\allowbreak{}mstop/}:
+Let $S$ be the set of sources, each with $m_s$ vehicles, $N$ the customers with rewards $u_i$, and $d$ the common sink. A solution is a set of at most $m_s$ routes from each source $s$ to $d$, each of length at most $T_{\max}$, visiting each customer at most once; the objective is the total collected reward (ties are broken by the total distance). Algorithm~1 summarizes the method, which we implemented as follows.
 
-\textbf{Instances.} For the pair $(P_1,P_2)$ of each benchmark (e.g.\ \texttt{g45\_2\_n} = \texttt{p4.2.n} + \texttt{p5.2.n}), all nodes of $P_2$ are translated by $v=(x_d^1-x_d^2,\,y_d^1-y_d^2)$, the start depots become the sources, and $T_{\max}=\max(T^1_{\max},T^2_{\max})$. \textbf{Heur.} Marginal distances $t_{si}/\min_{s'\ne s}t_{s'i}$ (we interpret ``the best alternative'' as the closest other source), deterministic round robin, and for each source the parallel Juan savings heuristic of Activity~11 (\texttt{shared/\allowbreak{}algorithms/\allowbreak{}top/\allowbreak{}pjs.py}, $\alpha=0.7$), which merges routes by the weighted saving and keeps the $m_s$ routes with the highest reward. \textbf{RTMeta.} Multi-start of 5~s in which each source picks its next customer with a geometric distribution ($\beta=0.3$) over its preference list. \textbf{IntMeta.} The 5 best assignments of RTMeta are solved again with 50 biased-randomized savings constructions each. \textbf{SepHeur/SepMeta.} The two TOPs are solved on their own with the deterministic and the biased-randomized (300 starts) savings, both with the original and with the merged $T_{\max}$.
+\textbf{Instances.} Each benchmark merges two or three Chao instances $P_1,P_2,\dots$ (e.g.\ \texttt{g45\_2\_n} = \texttt{p4.2.n} + \texttt{p5.2.n}): all nodes of $P_q$ are translated by $v=(x_d^1-x_d^q,\,y_d^1-y_d^q)$, the start depots become the sources, and $T_{\max}=\max_q T^q_{\max}$. \textbf{Heur.} Marginal distances $t_{si}/\min_{s'\ne s}t_{s'i}$ (we interpret ``the best alternative'' as the closest other source), deterministic round robin, and for each source the parallel Juan savings heuristic of Activity~11 ($\alpha=0.7$), which merges routes by the weighted saving and keeps the $m_s$ routes with the highest reward. \textbf{RTMeta.} Multi-start of 5~s in which each source picks its next customer with a geometric distribution ($\beta=0.3$) over its preference list. \textbf{IntMeta.} The 5 best assignments of RTMeta are solved again with 50 biased-randomized savings constructions each. \textbf{SepHeur/SepMeta.} The TOPs are solved on their own with the deterministic and the biased-randomized (300 starts) savings, both with the original and with the merged $T_{\max}$.
+
+\begin{icsoalg}{Algorithm 1. Agile algorithm for the MS-TOP (Heur, RTMeta and IntMeta).}
+  \item compute $d_{si}=t_{si}/\min_{s'\neq s}t_{s'i}$ and sort the customers of each source $s$ by ascending $d_{si}$
+  \item $A\leftarrow$ \textsc{RoundRobin}(greedy choice); $x^*\leftarrow$ \textsc{Savings}($A$); $E\leftarrow\{A\}$ \algcmt{Heur: one TOP per source}
+  \item \algkw{while} time $<5$~s \algkw{do} \algcmt{RTMeta}
+  \item \quad $A\leftarrow$ \textsc{RoundRobin}(geometric choice, $\beta=0.3$); $x\leftarrow$ \textsc{Savings}($A$)
+  \item \quad update $x^*$ with $x$; keep in $E$ the 5 assignments with the highest reward
+  \item \algkw{for each} $A\in E$ \algkw{do} improve $x^*$ with 50 runs of \textsc{BR-Savings}($A$) \algcmt{IntMeta}
+  \item \algkw{return} $x^*$ \algcmt{validated: fleet, $T_{\max}$, single visits}
+\end{icsoalg}
+
+\section{Our Implementation}
+
+The multi-source layer only builds the merged instance and the assignment; every single-source TOP is delegated to the existing \texttt{ParallelJuanSavingsSolver}. The choice rule is an injected sampler, so Heur and RTMeta share the code of Listing~1: a deterministic sampler takes the first customer of the list, a geometric one draws it.
+
+\begin{icsocode}[caption={Round-robin assignment with an injected sampler: each source picks as many customers per turn as it has vehicles.}]
+def round_robin_assignment(instance, sampler, rng) -> list[list[int]]:
+    prefs = [list(np.argsort(row, kind="stable")) for row in marginal_distances(instance)]
+    unassigned = set(range(instance.n_customers))
+    assignment = [[] for _ in range(instance.n_sources)]
+    source = 0
+    while unassigned:
+        for _ in range(instance.vehicles[source]):
+            if not unassigned:
+                break
+            candidates = [i for i in prefs[source] if i in unassigned]
+            node = int(candidates[sampler.sample_index(len(candidates), rng)])
+            assignment[source].append(node)
+            unassigned.remove(node)
+        source = (source + 1) % instance.n_sources
+    return assignment
+\end{icsocode}
 
 \section{Computational Experiments and Analysis of Results}
 
-We ran the 28 instances of the first cluster of the paper (two merged instances) once, with seed 2025, on eight processes. Table~\ref{tab:ms} compares the rewards with Table~1 of the paper; Figure~\ref{fig:ms} summarizes them.
+We ran the 56 instances of the paper once, with seed 2025, on four processes of an Apple M2. Table~\ref{tab:ms} compares the rewards with Tables~1 and 2 of the paper; Figure~\ref{fig:ms} summarizes them.
 
 \begin{table}[H]
 \centering
-\caption{Total reward per instance: paper (P) and ours (O). SepHeur and SepMeta use the merged $T_{\max}$; the last column solves each TOP with its own $T_{\max}$.}
+\caption{Total reward on the 56 benchmarks: paper (P) and ours (O). Left: two merged instances (Table~1 of the paper); right: three (its Table~2). SepHeur and SepMeta use the merged $T_{\max}$; column ``orig.''\ is our SepMeta when each TOP keeps its own $T_{\max}$.}
 \label{tab:ms}
-\scriptsize
-\setlength{\tabcolsep}{2.6pt}
-\begin{tabular}{lrrrrrrrrrrr}
+\fontsize{7.2}{8.9}\selectfont
+\setlength{\tabcolsep}{1.9pt}
+\begin{tabular}{l*{11}{r}@{\hspace{5pt}}|@{\hspace{5pt}}l*{11}{r}}
 \toprule
-& \multicolumn{2}{c}{\textbf{Heur}} & \multicolumn{2}{c}{\textbf{RTMeta}} & \multicolumn{2}{c}{\textbf{IntMeta}} & \multicolumn{2}{c}{\textbf{SepHeur}} & \multicolumn{2}{c}{\textbf{SepMeta}} & \textbf{SepMeta} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}
-\textbf{Instance} & P & O & P & O & P & O & P & O & P & O & \textbf{orig.\ $T_{\max}$} \\
+ & \multicolumn{2}{c}{\textbf{Heur}} & \multicolumn{2}{c}{\textbf{RTMeta}} & \multicolumn{2}{c}{\textbf{IntMeta}} & \multicolumn{2}{c}{\textbf{SepHeur}} & \multicolumn{2}{c}{\textbf{SepMeta}} & \textbf{orig.} &  & \multicolumn{2}{c}{\textbf{Heur}} & \multicolumn{2}{c}{\textbf{RTMeta}} & \multicolumn{2}{c}{\textbf{IntMeta}} & \multicolumn{2}{c}{\textbf{SepHeur}} & \multicolumn{2}{c}{\textbf{SepMeta}} & \textbf{orig.} \\
+\textbf{Instance} & P & O & P & O & P & O & P & O & P & O & O & \textbf{Instance} & P & O & P & O & P & O & P & O & P & O & O \\
 \midrule
-\texttt{g12\_4\_k} & 310 & 330 & 330 & 335 & 330 & 335 & 295 & 295 & 300 & 300 & 280 \\
-\texttt{g26\_2\_k} & 1{,}264 & 1{,}242 & 1{,}344 & 1{,}356 & 1{,}456 & 1{,}371 & 1{,}043 & 1{,}028 & 1{,}314 & 1{,}176 & 1{,}083 \\
-\texttt{g57\_2\_n} & 2{,}308 & 2{,}117 & 2{,}481 & 2{,}417 & 2{,}589 & 2{,}494 & 2{,}264 & 2{,}207 & 2{,}331 & 2{,}293 & 1{,}441 \\
-\texttt{g45\_2\_n} & 2{,}395 & 1{,}964 & 2{,}438 & 2{,}142 & 2{,}507 & 2{,}471 & 2{,}418 & 2{,}226 & 2{,}527 & 2{,}404 & 1{,}523 \\
-\texttt{g57\_4\_c} & 641 & 617 & 686 & 632 & 701 & 652 & 346 & 346 & 361 & 356 & 66 \\
-\texttt{g45\_4\_n} & 2{,}416 & 2{,}162 & 2{,}437 & 2{,}436 & 2{,}484 & 2{,}452 & 2{,}322 & 2{,}313 & 2{,}381 & 2{,}404 & 1{,}168 \\
-\texttt{g14\_4\_n} & 1{,}198 & 1{,}024 & 1{,}245 & 1{,}168 & 1{,}280 & 1{,}275 & 964 & 918 & 1{,}004 & 1{,}011 & 871 \\
-\texttt{g35\_2\_c} & 365 & 340 & 385 & 370 & 430 & 430 & 320 & 320 & 330 & 340 & 225 \\
-\texttt{g35\_4\_c} & 155 & 155 & 155 & 155 & 155 & 155 & 110 & 110 & 110 & 110 & 110 \\
-\texttt{g14\_4\_c} & 274 & 259 & 282 & 271 & 292 & 281 & 135 & 135 & 145 & 145 & 0 \\
-\texttt{g12\_2\_k} & 520 & 495 & 575 & 560 & 590 & 565 & 485 & 475 & 535 & 505 & 420 \\
-\texttt{g45\_2\_c} & 1{,}320 & 1{,}193 & 1{,}365 & 1{,}331 & 1{,}451 & 1{,}368 & 1{,}138 & 1{,}060 & 1{,}201 & 1{,}149 & 388 \\
-\texttt{g47\_2\_n} & 1{,}724 & 1{,}359 & 1{,}844 & 1{,}662 & 2{,}012 & 1{,}742 & 1{,}279 & 1{,}313 & 1{,}652 & 1{,}492 & 1{,}341 \\
-\texttt{g12\_2\_c} & 180 & 160 & 190 & 175 & 195 & 180 & 150 & 150 & 170 & 165 & 145 \\
-\texttt{g26\_2\_c} & 159 & 159 & 173 & 159 & 171 & 159 & 120 & 125 & 145 & 135 & 125 \\
-\texttt{g35\_4\_n} & 1{,}440 & 1{,}440 & 1{,}455 & 1{,}490 & 1{,}630 & 1{,}620 & 890 & 890 & 1{,}135 & 1{,}120 & 870 \\
-\texttt{g14\_2\_n} & 1{,}201 & 1{,}083 & 1{,}326 & 1{,}286 & 1{,}379 & 1{,}378 & 992 & 831 & 1{,}030 & 985 & 946 \\
-\texttt{g57\_2\_c} & 1{,}336 & 1{,}309 & 1{,}416 & 1{,}359 & 1{,}431 & 1{,}418 & 751 & 744 & 886 & 826 & 146 \\
-\texttt{g47\_4\_c} & 264 & 269 & 264 & 269 & 264 & 269 & 46 & 46 & 46 & 46 & 46 \\
-\texttt{g14\_2\_c} & 603 & 512 & 644 & 579 & 702 & 619 & 516 & 460 & 555 & 569 & 351 \\
-\texttt{g35\_2\_n} & 1{,}860 & 1{,}630 & 2{,}080 & 1{,}975 & 2{,}115 & 2{,}000 & 1{,}640 & 1{,}620 & 1{,}740 & 1{,}750 & 1{,}440 \\
-\texttt{g47\_2\_c} & 572 & 535 & 616 & 580 & 617 & 595 & 372 & 372 & 481 & 468 & 444 \\
-\texttt{g47\_4\_n} & 1{,}561 & 1{,}354 & 1{,}612 & 1{,}566 & 1{,}663 & 1{,}626 & 1{,}339 & 1{,}377 & 1{,}560 & 1{,}480 & 1{,}227 \\
-\texttt{g12\_4\_c} & 90 & 90 & 90 & 90 & 90 & 90 & 85 & 85 & 85 & 85 & 70 \\
-\texttt{g57\_4\_n} & 2{,}229 & 2{,}015 & 2{,}295 & 2{,}219 & 2{,}388 & 2{,}332 & 2{,}190 & 2{,}169 & 2{,}260 & 2{,}182 & 951 \\
-\texttt{g26\_4\_c} & 88 & 88 & 88 & 88 & 88 & 88 & 70 & 70 & 70 & 70 & 70 \\
-\texttt{g26\_4\_k} & 745 & 709 & 835 & 835 & 871 & 853 & 572 & 572 & 638 & 632 & 612 \\
-\texttt{g45\_4\_c} & 518 & 507 & 578 & 594 & 646 & 631 & 440 & 440 & 475 & 450 & 20 \\
+\texttt{g12\_4\_k} & 310 & 330 & 330 & 335 & 330 & 335 & 295 & 295 & 300 & 300 & 280 & \texttt{g123\_4\_k} & 790 & 785 & 825 & 835 & 825 & 835 & 630 & 630 & 655 & 655 & 620 \\
+\texttt{g26\_2\_k} & 1264 & 1242 & 1344 & 1356 & 1456 & 1372 & 1043 & 1028 & 1314 & 1188 & 951 & \texttt{g456\_2\_n} & 3694 & 3382 & 3840 & 3862 & 3967 & 3952 & 3487 & 3570 & 3762 & 3737 & 2332 \\
+\texttt{g57\_2\_n} & 2308 & 2117 & 2481 & 2417 & 2589 & 2531 & 2264 & 2207 & 2331 & 2288 & 1443 & \texttt{g356\_4\_c} & 209 & 209 & 209 & 209 & 209 & 209 & 110 & 110 & 110 & 110 & 110 \\
+\texttt{g45\_2\_n} & 2395 & 1964 & 2438 & 2142 & 2507 & 2530 & 2418 & 2226 & 2527 & 2382 & 1543 & \texttt{g346\_2\_n} & 3004 & 2967 & 3154 & 3156 & 3254 & 3210 & 2799 & 2690 & 2903 & 2864 & 2050 \\
+\texttt{g57\_4\_c} & 641 & 617 & 686 & 632 & 701 & 652 & 346 & 346 & 361 & 356 & 66 & \texttt{g127\_4\_c} & 427 & 402 & 441 & 407 & 441 & 432 & 366 & 366 & 366 & 366 & 116 \\
+\texttt{g45\_4\_n} & 2416 & 2162 & 2437 & 2436 & 2484 & 2484 & 2322 & 2313 & 2381 & 2392 & 1176 & \texttt{g127\_4\_k} & 1379 & 1314 & 1427 & 1429 & 1473 & 1484 & 1102 & 1095 & 1124 & 1124 & 669 \\
+\texttt{g14\_4\_n} & 1198 & 1024 & 1245 & 1168 & 1280 & 1249 & 964 & 918 & 1004 & 1011 & 869 & \texttt{g356\_4\_n} & 2509 & 2409 & 2615 & 2544 & 2739 & 2671 & 1802 & 1898 & 2047 & 2140 & 1890 \\
+\texttt{g35\_2\_c} & 365 & 340 & 385 & 375 & 430 & 460 & 320 & 320 & 330 & 340 & 225 & \texttt{g256\_2\_c} & 407 & 396 & 420 & 402 & 456 & 422 & 305 & 285 & 320 & 295 & 170 \\
+\texttt{g35\_4\_c} & 155 & 155 & 155 & 155 & 155 & 155 & 110 & 110 & 110 & 110 & 110 & \texttt{g123\_2\_c} & 430 & 395 & 440 & 450 & 480 & 465 & 310 & 325 & 360 & 360 & 325 \\
+\texttt{g14\_4\_c} & 274 & 259 & 282 & 271 & 292 & 276 & 135 & 135 & 145 & 145 & 0 & \texttt{g146\_4\_n} & 2564 & 2538 & 2635 & 2582 & 2694 & 2660 & 2078 & 2076 & 2353 & 2355 & 1885 \\
+\texttt{g12\_2\_k} & 520 & 495 & 575 & 560 & 590 & 580 & 485 & 475 & 535 & 505 & 420 & \texttt{g346\_4\_c} & 1035 & 1082 & 1123 & 1149 & 1185 & 1225 & 860 & 860 & 934 & 934 & 90 \\
+\texttt{g45\_2\_c} & 1320 & 1193 & 1365 & 1331 & 1451 & 1402 & 1138 & 1060 & 1201 & 1156 & 371 & \texttt{g346\_4\_n} & 2976 & 2744 & 3060 & 2896 & 3182 & 3164 & 2756 & 2591 & 2859 & 2865 & 2152 \\
+\texttt{g47\_2\_n} & 1724 & 1359 & 1844 & 1662 & 2012 & 1730 & 1279 & 1313 & 1652 & 1488 & 1340 & \texttt{g127\_2\_c} & 696 & 606 & 750 & 657 & 801 & 759 & 709 & 709 & 719 & 721 & 246 \\
+\texttt{g12\_2\_c} & 180 & 160 & 190 & 180 & 195 & 175 & 150 & 150 & 170 & 165 & 145 & \texttt{g127\_2\_k} & 1587 & 1513 & 1661 & 1589 & 1827 & 1757 & 1184 & 1181 & 1249 & 1245 & 930 \\
+\texttt{g26\_2\_c} & 159 & 159 & 173 & 159 & 171 & 159 & 120 & 125 & 145 & 135 & 125 & \texttt{g456\_4\_n} & 3768 & 3566 & 3857 & 3795 & 3964 & 3936 & 3636 & 3471 & 3739 & 3750 & 2196 \\
+\texttt{g35\_4\_n} & 1440 & 1440 & 1455 & 1490 & 1630 & 1590 & 890 & 890 & 1135 & 1115 & 870 & \texttt{g256\_2\_k} & 2450 & 2202 & 2549 & 2458 & 2765 & 2721 & 1658 & 1678 & 2034 & 1958 & 1653 \\
+\texttt{g14\_2\_n} & 1201 & 1083 & 1326 & 1286 & 1379 & 1378 & 992 & 831 & 1030 & 1003 & 943 & \texttt{g456\_4\_c} & 1180 & 1149 & 1257 & 1263 & 1361 & 1320 & 980 & 980 & 1095 & 1050 & 20 \\
+\texttt{g57\_2\_c} & 1336 & 1309 & 1416 & 1359 & 1431 & 1418 & 751 & 744 & 886 & 821 & 146 & \texttt{g256\_4\_k} & 1624 & 1437 & 1645 & 1591 & 1775 & 1660 & 1052 & 1052 & 1184 & 1142 & 932 \\
+\texttt{g47\_4\_c} & 264 & 269 & 264 & 269 & 264 & 269 & 46 & 46 & 46 & 46 & 46 & \texttt{g146\_2\_n} & 2634 & 2583 & 2666 & 2648 & 2685 & 2689 & 2017 & 2175 & 2410 & 2330 & 1676 \\
+\texttt{g14\_2\_c} & 603 & 512 & 644 & 579 & 702 & 639 & 516 & 460 & 555 & 572 & 359 & \texttt{g256\_4\_c} & 177 & 177 & 177 & 177 & 177 & 177 & 90 & 90 & 90 & 90 & 90 \\
+\texttt{g35\_2\_n} & 1860 & 1630 & 2080 & 1975 & 2115 & 2060 & 1640 & 1620 & 1740 & 1750 & 1425 & \texttt{g146\_2\_c} & 1414 & 1342 & 1534 & 1445 & 1703 & 1538 & 1353 & 1108 & 1425 & 1307 & 351 \\
+\texttt{g47\_2\_c} & 572 & 535 & 616 & 559 & 617 & 602 & 372 & 372 & 481 & 476 & 440 & \texttt{g123\_4\_c} & 185 & 185 & 185 & 185 & 185 & 185 & 175 & 175 & 175 & 175 & 160 \\
+\texttt{g47\_4\_n} & 1561 & 1354 & 1612 & 1566 & 1663 & 1625 & 1339 & 1377 & 1560 & 1496 & 1226 & \texttt{g356\_2\_c} & 410 & 381 & 474 & 415 & 521 & 482 & 320 & 320 & 345 & 340 & 225 \\
+\texttt{g12\_4\_c} & 90 & 90 & 90 & 90 & 90 & 90 & 85 & 85 & 85 & 85 & 70 & \texttt{g146\_4\_c} & 858 & 883 & 977 & 993 & 1060 & 1028 & 675 & 675 & 745 & 733 & 0 \\
+\texttt{g57\_4\_n} & 2229 & 2015 & 2295 & 2219 & 2388 & 2351 & 2190 & 2169 & 2260 & 2181 & 952 & \texttt{g456\_2\_c} & 2138 & 2102 & 2334 & 2182 & 2479 & 2209 & 1760 & 1708 & 2067 & 1879 & 384 \\
+\texttt{g26\_4\_c} & 88 & 88 & 88 & 88 & 88 & 88 & 70 & 70 & 70 & 70 & 70 & \texttt{g356\_2\_n} & 2942 & 2998 & 3169 & 3184 & 3366 & 3328 & 2268 & 2268 & 2596 & 2488 & 2187 \\
+\texttt{g26\_4\_k} & 745 & 709 & 835 & 835 & 871 & 871 & 572 & 572 & 638 & 638 & 630 & \texttt{g123\_2\_k} & 1235 & 1120 & 1315 & 1185 & 1375 & 1235 & 1065 & 1015 & 1190 & 1160 & 930 \\
+\texttt{g45\_4\_c} & 518 & 507 & 578 & 594 & 646 & 621 & 440 & 440 & 475 & 450 & 20 & \texttt{g346\_2\_c} & 1531 & 1509 & 1624 & 1521 & 1823 & 1718 & 1390 & 1318 & 1680 & 1547 & 519 \\
 \midrule
-\textbf{Averages} & 990.6 & 897.0 & 1{,}043.9 & 1{,}003.5 & 1{,}090.2 & 1{,}051.8 & 831.9 & 810.6 & 909.5 & 880.3 & 585.0 \\
+\textbf{Average} & 991 & 897 & 1044 & 1003 & 1090 & 1060 & 832 & 811 & 910 & 881 & 581 & \textbf{Average} & 1580 & 1513 & 1656 & 1615 & 1742 & 1695 & 1319 & 1301 & 1448 & 1419 & 890 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\textbf{Heuristic and metaheuristics.} The ordering of the paper holds on every instance: IntMeta $\ge$ RTMeta $\ge$ Heur in all 28 cases. Our constructive heuristic is weaker than the published one (897.0 vs.\ 990.6 on average), so biased randomization has more room to improve it: RTMeta adds 9.4\% and IntMeta 13.8\% on average (paper: 5.4\% and 9.5\%), and our IntMeta is within 5\% of the published value on 20 instances and better on 6. Since our savings step reproduces the published SepHeur values exactly on 13 instances, the difference must come from the assignment step, whose marginal distance is ambiguously defined in the paper. The heuristic takes 18~ms on average in Python (11~ms median), so it can be rerun in real time.
+\textbf{Heuristic and metaheuristics.} The ordering of the paper, IntMeta $\ge$ RTMeta $\ge$ Heur, holds on 55 of the 56 instances; the exception is \texttt{g12\_2\_c}, where the independent RTMeta run was luckier than IntMeta, as the paper reports for \texttt{g26\_2\_c}. Our constructive heuristic is weaker than the published one (897.0 vs.\ 990.6 and 1{,}513.4 vs.\ 1{,}580.5 on average), so biased randomization has more room to improve it: over the instances, RTMeta adds 9.4\% and IntMeta 14.6\% on average with two sources (paper: 5.4\% and 9.5\%), and 6.1\% and 11.7\% with three (paper: 5.0\% and 10.6\%). Our IntMeta is at least 95\% of the published value on 41 instances, equal on 8 and better on 8. Since our savings step reproduces 25 published SepHeur values exactly, the difference most likely comes from the assignment step, whose marginal distance admits several readings. The heuristic takes 12~ms (two sources) and 23~ms (three) on average in Python, so it can be rerun in real time.
 
-\textbf{Joint versus separate solving.} Solving the MS-TOP jointly collects 19.5\% more reward than solving each TOP separately with the same biased-randomized savings (IntMeta vs.\ SepMeta), in agreement with the 19.9\% of the paper, and it is better on all 28 instances (27 in the paper). This comparison, however, holds only for the merged time limit. When we solved the separate TOPs with their own limits, the values were far below the published ones (585.0 vs.\ 909.5 on average; e.g.\ 20 vs.\ 440 on \texttt{g45\_4\_c}, where the 3.8 limit of \texttt{p5.4.c} allows almost no customer). With the merged limit, our SepHeur matches the published value exactly on 13 instances (440, 135, 346, \dots), which shows that the paper's separate baseline also benefits from the relaxed limit. Under the original limits, the advantage of the joint model would be 79.8\%, which mixes two effects: pooling the customers of both depots, and enlarging the time budget of the depot with the shorter limit. The 19.5\% is the fair measure of the first effect.
+\textbf{Joint versus separate solving.} Solving the MS-TOP jointly collects 20.4\% more reward than solving each TOP separately with the same biased-randomized savings (IntMeta vs.\ SepMeta) with two sources and 19.5\% more with three, in agreement with the 19.9\% and 20.3\% of the paper, and it is better on all 56 instances (55 in the paper). This comparison, however, holds only for the merged time limit. When we solved the separate TOPs with their own limits, the values were far below the published ones (580.8 vs.\ 909.5 and 889.6 vs.\ 1{,}447.7 on average; e.g.\ 20 vs.\ 475 on \texttt{g45\_4\_c}, where the 3.8 limit of \texttt{p5.4.c} allows almost no customer). With the merged limit our SepHeur matches the published value exactly on 25 instances, and with the original limits on 5, which shows that the paper's separate baseline also benefits from the relaxed limit. Under the original limits the advantage of the joint model would be 82.6\% and 90.6\%, which mixes two effects: pooling the customers of the depots, and enlarging the time budget of the depots with shorter limits. The 20\% is the fair measure of the first effect.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.49\linewidth]{../figures/methods.png}\hfill
-  \includegraphics[width=0.47\linewidth]{../figures/relative_gain.png}
-  \caption{Left: average reward of the five methods (separate methods with the merged $T_{\max}$). Right: improvement of IntMeta over Heur per instance, paper versus ours (dashed: equal improvement).}
+  \includegraphics[width=0.60\linewidth]{../figures/methods.png}\hfill
+  \includegraphics[width=0.33\linewidth]{../figures/relative_gain.png}
+  \caption{Left: average reward of the five methods in each cluster (separate methods with the merged $T_{\max}$). Right: improvement of IntMeta over Heur per instance, paper versus ours (dashed: equal improvement).}
   \label{fig:ms}
 \end{figure}
 
 \section{Conclusions}
 
-The agile algorithm of Neroni et al.\ (2025) is easy to reproduce with existing building blocks: a round-robin assignment and a savings heuristic solve the MS-TOP in milliseconds, and biased randomization of the assignment and of the savings improves the reward by about 10--14\% in a few seconds. Our reproduction confirms the ranking of the three methods on every instance and the 20\% benefit of planning the depots jointly, and it reveals that the separate-solving baseline of the paper uses the relaxed time limit of the merged instance, a detail that must be stated for the comparison to be interpreted correctly. Natural extensions are the three-instance cluster, a parallel implementation of the multi-start and a local search after the savings. Code: \texttt{shared/\allowbreak{}algorithms/\allowbreak{}mstop/} and \texttt{11/\allowbreak{}agile-optimization/\allowbreak{}main.py}.
+The agile algorithm of Neroni et al.\ (2025) is easy to reproduce with existing building blocks: a round-robin assignment and a savings heuristic solve the MS-TOP in milliseconds, and biased randomization of the assignment and of the savings improves the reward by 6--15\% in a few seconds. Our reproduction on the 56 benchmarks confirms the ranking of the three methods and the 20\% benefit of planning the depots jointly, with two and with three sources. It also reveals that the separate-solving baseline of the paper uses the relaxed time limit of the merged instance, a detail that must be stated for the comparison to be interpreted correctly. Natural extensions are a parallel implementation of the multi-start and a local search after the savings.
 
 \begin{icsorefs}
   \bibitem{neroni2025} Neroni, M.; Panadero, J.; Ghorbani, E.; Ammouriova, M.; Juan, A.A. An agile optimization algorithm for the multi-source team orienteering problem. \textit{Eur.\ J.\ Ind.\ Eng.} \textbf{2025}, accepted manuscript.

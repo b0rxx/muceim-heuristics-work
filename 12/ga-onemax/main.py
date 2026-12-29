@@ -215,7 +215,7 @@ def main() -> None:
     (results_dir / "console_run.txt").write_text(console.getvalue(), encoding="utf-8")
     # "Screenshot": the first lines of the DEAP logbook (as in slide 29) and the final comparison, from the real captured stdout.
     deap_head = "\n".join(captured["deap"].splitlines()[:17])
-    render_console(deap_head + "\n...\n" + captured["final"].strip("\n"), figures_dir / "console_onemax.png", "$ python 12/ga-onemax/main.py")
+    render_console(deap_head + "\n...\n" + captured["final"].strip("\n"), figures_dir / "console_onemax.png", "Console output: One-Max GA")
 
 
 if __name__ == "__main__":

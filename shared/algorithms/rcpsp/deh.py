@@ -96,7 +96,7 @@ class SelfLearningBRDEH:
 
     iterations: int = 5_000
     checkpoints: tuple[int, ...] = (1_000, 5_000)
-    exploit_probability: float = 0.8  # probability of re-using the best policy (else a random one)
+    exploit_probability: float = 0.2  # Martin et al.: best policy with 20 % probability, else a random one
     fbi: bool = True
     adaptive: bool = True
     fixed_beta: float = 0.3

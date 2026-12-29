@@ -17,7 +17,7 @@
 ## 2. Entorno y stack técnico
 
 - `.venv` de la raíz; `numpy`, `numba`, `matplotlib`.
-- **Datos:** el servidor oficial de PSPLIB devuelve 404 → espejo `ptal/kobe-scheduling` (GitHub) mediante `PSPLIBRCPSPFetcher` en `data/rcpsp/` (git-ignorado; incluye los óptimos de j30). El *fetcher* no se registra en `FETCHERS` para no cambiar el contrato que comprueba el test de A.
+- **Datos:** el servidor oficial de PSPLIB devuelve 404 → espejo `ptal/kobe-scheduling` (GitHub) mediante `PSPLIBRCPSPFetcher` en `data/rcpsp/` (git-ignorado; incluye los óptimos de j30). Descarga: `python -m shared.data.fetch --domain rcpsp`.
 
 ### Estructura
 
@@ -37,7 +37,7 @@ shared/algorithms/rcpsp/  # models (CPM, validación), parser PSPLIB, kernels Nu
 
 - Construcción por eventos: candidatos elegibles ordenados por inicio factible más temprano (perfil de recursos por unidad de tiempo), desempate por política, elección con geométrica(β).
 - FBI: una pasada de doble justificación (atrás por fin decreciente, delante por inicio creciente).
-- Autoaprendizaje: β' ~ Triangular(0, β, 1) desde β = 0,5; política = la mejor con prob. 0,8 (la descripción del artículo es ambigua); 10 de las 13 reglas (las estáticas).
+- Autoaprendizaje: β' ~ Triangular(0, β, 1) desde β = 0,5; política = la mejor hasta el momento con prob. 0,2 y una al azar en otro caso, como en el artículo; 10 de las 13 reglas (las estáticas).
 - No implementado: FBI extendido ni *path relinking* final; 8 semillas en lugar de 32; 50 000 iteraciones no ejecutadas.
 
 ---
@@ -46,8 +46,8 @@ shared/algorithms/rcpsp/  # models (CPM, validación), parser PSPLIB, kernels Nu
 
 - [x] Resumen puntuado.
 - [x] Dominio RCPSP con validación de precedencias y capacidades.
-- [x] Reproducción: BEST 0,06 / 11,37 / 34,06 % (artículo 0,01 / 10,91 / 32,55 %) con 5000 iteraciones; j30 óptimo en 464/480 instancias; ~1 s por ejecución en j120.
-- [x] Ablación (j60): AVG 11,67 % frente a 12,07 % con β fijo y 12,59 % sin FBI.
+- [x] Reproducción: BEST 0,05 / 11,40 / 34,23 % (artículo 0,01 / 10,91 / 32,55 %) con 5000 iteraciones; j30 óptimo en 464/480 instancias; ~1,5 s por ejecución en j120 (Apple M2).
+- [x] Ablación (j60, 8 semillas por variante): AVG 11,67 % frente a 12,06 % con β fijo y 12,60 % sin FBI.
 - [x] Paper de 3 páginas (0 Overfull, revisado visualmente).
 - [ ] *Path relinking* y presupuesto de 50 000 iteraciones (posible extensión).
 

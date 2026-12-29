@@ -26,7 +26,7 @@
 ├── todo.md
 ├── main.py                 # ejemplo de juguete + validación SimPy vs lista de eventos + 48 ejecuciones de 30 s (8 procesos)
 ├── src/simpy_flowshop.py   # modelo SimPy: FilterStore de fichas de servidor por máquina, un proceso por trabajo
-├── results/                # deh_runs.csv, table1_reproduction.csv, validation.csv, console_run.txt
+├── results/                # deh_runs.csv, table1_reproduction.csv, validation.csv, timing.csv, console_run.txt
 ├── figures/                # toy_gantt.png, console_toy_trace.png, scenarios.png
 └── report/                 # paper.tex + paper.pdf (3 páginas)
 shared/algorithms/pfsp/des.py  # ShopLayout (servidores y ruta, variantes del artículo) y simulador con lista de eventos (heapq)
@@ -46,7 +46,7 @@ shared/algorithms/pfsp/deh.py  # DiscreteEventHeuristic: NEH multiarranque con a
 ## 4. Checklist de implementación (TODO)
 
 - [x] Modelo SimPy documentado (algoritmo, traza, Gantt, utilizaciones).
-- [x] Simulador por lista de eventos (6,8× más rápido) validado.
+- [x] Simulador por lista de eventos (6,7× más rápido que SimPy, `timing.csv`) validado.
 - [x] Reproducción de la Tabla 1: medias 1345,8 / 1329,7 / 2341,8 / 2261,7 frente a 1392,7 / 1372,0 / 2397,3 / 2265,5 del artículo.
 - [x] Paper de 3 páginas (0 Overfull, revisado visualmente).
 - [x] Tests en `tests/test_shared_b2.py` y `tests/test_exercises_b2.py`.

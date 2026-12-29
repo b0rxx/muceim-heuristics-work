@@ -118,7 +118,7 @@ def test_top_parser_and_pjs_feasibility() -> None:
 
 
 def test_dataset_fetchers_contract_and_idempotent_cache() -> None:
-    expected_domains = {"tsp", "vrp", "top", "portfolio", "knapsack", "pfsp"}
+    expected_domains = {"tsp", "vrp", "top", "portfolio", "knapsack", "pfsp", "rcpsp"}
     assert set(FETCHERS) == expected_domains
     for fetcher in FETCHERS.values():
         assert isinstance(fetcher, DatasetFetcher)

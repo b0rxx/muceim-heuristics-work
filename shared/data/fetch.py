@@ -3,7 +3,7 @@
 Examples:
     .venv/bin/python -m shared.data.fetch --all
     .venv/bin/python -m shared.data.fetch --domain tsp vrp top
-    .venv/bin/python -m shared.data.fetch --domain portfolio knapsack pfsp
+    .venv/bin/python -m shared.data.fetch --domain portfolio knapsack pfsp rcpsp
 """
 
 from __future__ import annotations

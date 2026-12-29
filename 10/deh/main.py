@@ -28,7 +28,7 @@ SETS = ("j30", "j60", "j120")
 ITERATIONS = 5_000
 CHECKPOINTS = (1_000, 5_000)
 SEEDS = tuple(range(8))  # the paper uses 32 seeds; 8 keep the full run under 20 minutes on 8 cores
-ABLATION_SET, ABLATION_SEEDS = "j60", (0, 1, 2, 3)
+ABLATION_SET = "j60"
 VARIANTS = {
     "SL-BR-DEH": SelfLearningBRDEH(ITERATIONS, CHECKPOINTS),
     "BR-DEH fixed beta=0.3": SelfLearningBRDEH(ITERATIONS, CHECKPOINTS, adaptive=False, fixed_beta=0.3, label="fixed-beta"),
@@ -53,9 +53,8 @@ def _instances(set_name: str) -> list:
 def _run_task(task: tuple[str, str, int]) -> list[dict[str, object]]:
     variant, set_name, index = task
     inst = _instances(set_name)[index]
-    seeds = SEEDS if variant == "SL-BR-DEH" else ABLATION_SEEDS
     rows = []
-    for seed in seeds:
+    for seed in SEEDS:
         t0 = time.perf_counter()
         res = VARIANTS[variant].solve(inst, np.random.default_rng(1000 * index + seed))
         ref = inst.optimum if inst.optimum is not None else inst.critical_path_length
@@ -135,7 +134,7 @@ def summarize() -> None:
         ax.hist(gaps, bins=30, color=PALETTE[0], alpha=0.8)
         ax.axvline(np.mean(gaps), color=PALETTE[1], linestyle="--", label=f"mean {np.mean(gaps):.2f}%")
         ax.axvline(PAPER_BEST[set_name][5000], color="black", linestyle=":", label=f"paper {PAPER_BEST[set_name][5000]:.2f}%")
-        ax.set_title(f"{set_name}: gap of the best of {len(SEEDS)} seeds to the CPM bound")
+        ax.set_title(f"{set_name}: best of {len(SEEDS)} seeds")
         ax.set_xlabel("Gap to the critical-path lower bound (%)")
         ax.legend(fontsize=8)
     axes[0].set_ylabel("Instances")

@@ -12,11 +12,11 @@
 
 \section{Introduction}
 
-Deciding how much capital to allocate to each asset is the core problem of quantitative finance. Markowitz showed that investors should reason about the trade-off between expected return and risk (variance) of the whole portfolio, not of single assets~\cite{markowitz1952}. The set of portfolios that minimize risk for each attainable return is the \emph{efficient frontier}. Beasley's tutorial~\cite{beasley2013} reviews the model and its extensions (cardinality constraints, index tracking, enhanced indexation); the basic version studied here is the foundation of all of them and, unlike its extensions, is solvable exactly by convex optimization. The main contributions of this paper are: \emph{(i)} a self-contained statement of the Markowitz QP in its risk-minimization and $\lambda$-weighted forms; \emph{(ii)} a reusable Python implementation with injectable QP back-ends (\texttt{shared/\allowbreak{}algorithms/\allowbreak{}portfolio/}); and \emph{(iii)} a computational study on the OR-Library benchmarks~\cite{beasley1990,chang2000}, with timings and a comparison against the published frontier points.
+Deciding how much capital to allocate to each asset is the core problem of quantitative finance. Markowitz showed that investors should reason about the trade-off between expected return and risk (variance) of the whole portfolio, not of single assets~\cite{markowitz1952}. The set of portfolios that minimize risk for each attainable return is the \emph{efficient frontier}. Beasley's tutorial~\cite{beasley2013} reviews the model and its extensions (cardinality constraints, index tracking, enhanced indexation); the basic version studied here is the foundation of all of them and, unlike its extensions, is solvable exactly by convex optimization. The main contributions of this paper are: \emph{(i)} a self-contained statement of the Markowitz QP in its risk-minimization and $\lambda$-weighted forms; \emph{(ii)} a reusable Python implementation with injectable QP back-ends; and \emph{(iii)} a computational study on the OR-Library benchmarks~\cite{beasley1990,chang2000}, with timings and a comparison against the published frontier points.
 
 \section{Problem Description}
 
-Let $N$ assets have expected returns $\mu\in\mathbb{R}^N$ and covariance matrix $\Sigma\in\mathbb{R}^{N\times N}$, with $\Sigma_{ij}=\rho_{ij}s_is_j$ built from the standard deviations $s_i$ and correlations $\rho_{ij}$ supplied in the \texttt{port} files. A portfolio is a vector $x$ of budget fractions. For a required return $R$, the \emph{risk-minimization form} is
+Let $N$ assets have expected returns $\mu\in\mathbb{R}^N$ and covariance matrix $\Sigma\in\mathbb{R}^{N\times N}$, with $\Sigma_{ij}=\rho_{ij}s_is_j$ built from the standard deviations $s_i$ and correlations $\rho_{ij}$ supplied in the instance data. A portfolio is a vector $x$ of budget fractions. For a required return $R$, the \emph{risk-minimization form} is
 \begin{align}
   \min_{x}\quad & x^{\top}\Sigma x \label{eq:obj}\\
   \text{s.t.}\quad & \mu^{\top}x \ge R, \qquad \mathbf{1}^{\top}x = 1, \qquad x \ge 0. \label{eq:cons}
@@ -41,7 +41,29 @@ Equivalently, the \emph{$\lambda$-weighted form} minimizes $\lambda\,x^{\top}\Si
   \item \algkw{end procedure}
 \end{icsoalg}
 
-$w=0$ gives the global minimum-variance portfolio and the single-asset vertex closes the frontier at $\max_i\mu_i$, so the sweep spans the full range. A single risk-minimization query is answered by \texttt{MarkowitzFrontierSolver.solve\_target}, i.e.\ \eqref{eq:obj}--\eqref{eq:cons} for one $R$. Each solver output is clipped, renormalized and checked by \texttt{Portfolio.validate} (sum to one, non-negative weights).
+$w=0$ gives the global minimum-variance portfolio and the single-asset vertex closes the frontier at $\max_i\mu_i$, so the sweep spans the full range. A single risk-minimization query \eqref{eq:obj}--\eqref{eq:cons} for one $R$ is answered by the \texttt{solve\_target} method of the frontier solver. Each solver output is clipped, renormalized and validated (sum to one, non-negative weights).
+
+\section{Our Implementation}
+
+Our \texttt{MarkowitzFrontierSolver} receives the \texttt{QPBackend} by injection and sweeps the return weight geometrically. The max-return vertex is added analytically and the whole frontier is validated. \texttt{OSQPBackend} keeps one factorized problem per instance and only updates the cost vector and bounds between solves, so every QP is warm-started. Listing~1 shows the sweep and the OSQP update.
+
+\begin{icsocode}[caption={Frontier sweep of \texttt{MarkowitzFrontierSolver} and warm-started update of \texttt{OSQPBackend}.}]
+# MarkowitzFrontierSolver.solve: geometric sweep of the return weight w
+vertex, w_vertex = max_return_vertex_weight(instance)
+weights = np.concatenate([[0.0], w_vertex * np.geomspace(self._min_weight_ratio, 0.95, self._n_points - 2)])
+results = [self._backend.solve_tradeoff(instance, float(w)) for w in weights]
+portfolios = [r.portfolio for r in results] + [vertex]
+frontier = EfficientFrontier(tuple(portfolios))
+frontier.validate(instance)
+
+# OSQPBackend._run: reuse the factorization, update the cost and bounds only
+problem.update(
+    q=self._obj_scale * q,
+    l=np.concatenate([[1.0, low], np.zeros(n)]),
+    u=np.concatenate([[1.0, up], np.full(n, _INF)]),
+)
+res = problem.solve(raise_error=False)
+\end{icsocode}
 
 \section{Computational Experiments and Analysis of Results}
 
@@ -87,7 +109,7 @@ For every instance we computed $m=100$ frontier points (99 QPs, as the max-retur
 
 \section{Conclusions}
 
-The basic Markowitz portfolio problem is a convex QP and is solved reliably by open-source solvers: both OSQP and HiGHS produced frontiers that agree to $10^{-10}$ with each other and match the OR-Library benchmark to $<3\times10^{-3}\%$, in 15 ms to 3.4 s per frontier. Practical lessons are that raw covariance data must be normalized and that ADMM needs a well-posed formulation (the weighted form) near the extreme-return end of the frontier. The \texttt{QPBackend} abstraction and single-target-return query make the module reusable, e.g.\ as an exact reference for metaheuristics on the same instances in later activities. Code: \texttt{shared/\allowbreak{}algorithms/\allowbreak{}portfolio/\allowbreak{}qp.py} and \texttt{01a/\allowbreak{}portfolio-qp/\allowbreak{}main.py}.
+The basic Markowitz portfolio problem is a convex QP and is solved reliably by open-source solvers: both OSQP and HiGHS produced frontiers that agree to $10^{-10}$ with each other and match the OR-Library benchmark to $<3\times10^{-3}\%$, in 15 ms to 3.4 s per frontier. Practical lessons are that raw covariance data must be normalized and that ADMM needs a well-posed formulation (the weighted form) near the extreme-return end of the frontier. The \texttt{QPBackend} abstraction and single-target-return query make the module reusable, e.g.\ as an exact reference for metaheuristics on the same instances in later activities.
 
 \begin{icsorefs}
   \bibitem{markowitz1952} Markowitz, H. Portfolio selection. \textit{J.\ Finance} \textbf{1952}, \textit{7}(1), 77--91.

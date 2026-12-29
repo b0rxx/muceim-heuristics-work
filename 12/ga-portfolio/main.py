@@ -212,7 +212,7 @@ def main() -> None:
     (results_dir / "console_run.txt").write_text(console.getvalue(), encoding="utf-8")
     # "Screenshot": the real captured stdout (exact optimum, slide-style output of the reproduction and the 30-seed summary).
     shown = "".join(captured[f"{part}_{name}"] for name in DATASETS for part in ("qp", "repro", "seeds"))
-    render_console(shown, figures_dir / "console_pop.png", "$ python 12/ga-portfolio/main.py")
+    render_console(shown, figures_dir / "console_pop.png", "Console output: portfolio GA")
 
 
 if __name__ == "__main__":

@@ -61,7 +61,7 @@ shared/algorithms/simulation/     # fitting.py, statistics.py, queues.py, plotti
 
 ### Entregable
 - [x] Paper de 3 páginas (0 Overfull, revisado visualmente).
-- [x] Tests en `tests/test_shared_b.py` y `tests/test_exercises_b.py`.
+- [x] Tests en `tests/test_shared_b2.py` y `tests/test_exercises_b2.py`.
 
 ---
 

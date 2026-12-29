@@ -6,7 +6,9 @@ from __future__ import annotations
 import argparse
 import csv
 import io
+import statistics
 import sys
+import time
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -125,6 +127,25 @@ def validation_rows(rng: np.random.Generator) -> list[dict[str, object]]:
     return rows
 
 
+def timing_rows(rng: np.random.Generator, repetitions: int = 7, permutations: int = 100) -> list[dict[str, object]]:
+    """Median time per schedule of the event-list engine and the SimPy model (20 jobs, 7 operations, 2 servers, loop)."""
+    n, m, index = INSTANCES[0]
+    p = load_taillard_set(n, m, (index,))[0].processing_times
+    layout = ShopLayout.taillard_variant(m, True, True)
+    perms = [rng.permutation(n) for _ in range(permutations)]
+    medians = {}
+    for name, fn in (("event_list", simulate_makespan), ("simpy", simpy_makespan)):
+        times = []
+        for _ in range(repetitions):
+            start = time.perf_counter()
+            for perm in perms:
+                fn(p, perm, layout)
+            times.append((time.perf_counter() - start) / permutations * 1e3)
+        medians[name] = statistics.median(times)
+    return [{"engine": k, "ms_per_schedule": round(v, 4), "ratio_vs_event_list": round(v / medians["event_list"], 2),
+             "repetitions": repetitions, "permutations": permutations} for k, v in medians.items()]
+
+
 def summarize() -> list[dict[str, object]]:
     with RUNS_CSV.open(encoding="utf-8") as fh:
         runs = list(csv.DictReader(fh))
@@ -172,8 +193,9 @@ def main() -> None:
     print(trace)
     lines = trace.rstrip("\n").splitlines()
     shot = "\n".join(lines[:20] + [f"  ...   ({len(lines) - 24} more events)"] + lines[-4:])
-    render_console(shot, EXERCISE_DIR / "figures" / "console_toy_trace.png", "$ python 07/des-simulation/main.py  (toy SimPy example)")
+    render_console(shot, EXERCISE_DIR / "figures" / "console_toy_trace.png", "Console output: toy SimPy example")
     save_rows_csv(EXERCISE_DIR / "results" / "validation.csv", validation_rows(np.random.default_rng(SEED)))
+    save_rows_csv(EXERCISE_DIR / "results" / "timing.csv", timing_rows(np.random.default_rng(SEED)))
     if not args.summarize_only:
         tasks = [(n, m, k, s) for (n, m, k) in INSTANCES for s in range(len(SCENARIOS))]
         with ProcessPoolExecutor(max_workers=WORKERS) as pool:

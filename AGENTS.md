@@ -9,9 +9,10 @@ Este archivo define las reglas obligatorias de organización, Clean Code / SOLID
 ## 1. Reparto de propiedad (evitar colisiones)
 
 - **Borja Albert Gramaje (A, `@b0rxx`) — Bloques `A1`, `A2`, `A3` (completados):**
-  - Carpetas: `01b/greedy-tsp`, `02b/cws-vrp`, `03a/bra-analysis`, `03a/bra-tsp`, `03c/bra-selected-app`, `04/grasp-tsp`, `04/pjs-top`, `05/ils-tsp`, `05/ts-tsp`, `06/grasp-ils-bra`, `11/ga-tsp`, `11/ga-vrp-deap`, `11/ga-cvrp-custom`, `11/ga-top-deap`, `presentations/` (autoría exclusiva).
+  - Carpetas: `01b/greedy-tsp`, `02b/cws-vrp`, `03a/bra-analysis`, `03a/bra-tsp`, `03c/bra-selected-app`, `04/grasp-tsp`, `04/pjs-top`, `05/ils-tsp`, `05/ts-tsp`, `06/grasp-ils-bra`, `11/ga-tsp`, `11/ga-vrp-deap`, `11/ga-cvrp-custom`, `11/ga-top-deap`, `presentations/ao-uflp-iov` (autoría exclusiva).
+  - `presentations/learnh-vrp-dyn` es de los dos: Borja Albert Gramaje y Erik Chao.
   - **Regla:** no modificar ni romper los ejercicios de Borja Albert Gramaje (A) ni sus contratos existentes en `shared/`.
-- **Erik Chao (B) — Bloques `B1`, `B2`, `B3` (16 actividades pendientes):**
+- **Erik Chao (B) — Bloques `B1`, `B2`, `B3` (completados, salvo el feedback personal de la Act. 25):**
   - `B1`: `01a` (Portfolio QP), `02a` (Random Search & Greedy Knapsack), `12` (GA I: One-Max, Knapsack, Portfolio).
   - `B2`: `05` Act. 14 (PFSP / NEH), `07` (Simulation Modeling 101: MCS, Input Modeling, Excel, DES), `08` (Simheuristics).
   - `B3`: `01d` (X-Heuristics), `03a` Act. 8 (Revisión bibliográfica BRA), `09` (Learnheuristics), `10` (DEH), `11` (Agile Optimization).

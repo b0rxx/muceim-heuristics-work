@@ -36,7 +36,7 @@ Explicar la familia de las *x-heuristics* (BRAs y optimización ágil, metaheur�
 
 - [x] Taxonomía (tabla por característica del problema) y explicación de cada componente.
 - [x] Aplicaciones por sector (transporte, producción, *smart cities*, telecomunicaciones, finanzas, energía, salud, defensa) y capítulos de la tesis.
-- [x] Ilustración numérica recalculada: mejora media de la simheurística 5,98 %; *gaps* 4,17 / 1,82 / 0,71 % (heurística / BRA / metaheurística).
+- [x] Ilustración numérica recalculada: mejora media de la simheurística 6,86 % sobre el plan determinista simulado; *gaps* 4,17 / 1,82 / 0,71 % (heurística / BRA / metaheurística).
 - [x] Conexión con las implementaciones del bloque (Act. 14, 19, 20, 21, 22a, 22b).
 - [x] Paper de 3 páginas (0 Overfull, revisado visualmente).
 

@@ -49,7 +49,7 @@ shared/algorithms/simulation/mcs.py # DiscreteDistribution (inversa como BUSCARV
 - [x] Cobertura del IC en 2000 hojas independientes: 95,3 % (Q = 200).
 - [x] Cantidad óptima: Q = 150 (262,50 €), coherente con el ratio crítico 1/3; CRN reduce la desviación de la comparación de 11,78 a 5,96.
 - [x] Paper de 3 páginas (0 Overfull, revisado visualmente).
-- [x] Tests en `tests/test_shared_b.py` y `tests/test_exercises_b.py`.
+- [x] Tests en `tests/test_shared_b2.py` y `tests/test_exercises_b2.py`.
 - [ ] **[PENDING]** *(Opcional — vídeo YouTube)* Truco de Excel del vídeo para múltiples réplicas (pendiente por decisión expresa, como el resto de opcionales con vídeo).
 
 ---

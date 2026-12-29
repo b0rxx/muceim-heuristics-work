@@ -40,15 +40,14 @@
 
 - **Borja Albert Gramaje (A, `@b0rxx`)** — **13/13 actividades + 2 papers extra = 15 PDFs** (`DONE` al 100% en programación, opcionales de programación y resumen INFORMS; solo quedan 3 tareas `PENDING` no-programación).
 - **Erik Chao (B)** — **16/16 actividades con paper PDF** (B1, B2 y B3 completos; `PENDING` el feedback personal obligatorio de Act. 25 y los opcionales de vídeo/presentación).
-- **Presentaciones realizadas — Borja Albert Gramaje (A)** — [`presentations/learnh-vrp-dyn/`](presentations/learnh-vrp-dyn/) (`DONE`, replicación Arnau, Juan & Serra 2018 sobre 30 CVRPLIB + Numba).
+- **Presentaciones realizadas** — [`presentations/learnh-vrp-dyn/`](presentations/learnh-vrp-dyn/) (Borja Albert Gramaje y Erik Chao; `DONE`, replicación Arnau, Juan & Serra 2018 sobre 30 CVRPLIB + Numba) y [`presentations/ao-uflp-iov/`](presentations/ao-uflp-iov/) (Borja Albert Gramaje; `DONE`, optimización ágil, Martins et al.).
 
 > El desglose sub-tarea a sub-tarea de las 29 actividades vive en [`exercises.md`](exercises.md).
 
 ## Presentaciones realizadas
 
-Autor de todo el contenido de `presentations/`: **Borja Albert Gramaje**.
-
-- [x] **`DONE` · Learnheuristics en VRP con entradas dinámicas** · [`presentations/learnh-vrp-dyn/`](presentations/learnh-vrp-dyn/) · [`paper.pdf`](presentations/learnh-vrp-dyn/paper.pdf) — Replicación de Arnau, Juan & Serra (2018) (CWS voraz, BR-CWS, D-BR-CWS caja negra + regresión lineal + versión Numba sobre 30 instancias CVRPLIB).
+- [x] **`DONE` · Learnheuristics en VRP con entradas dinámicas** · [`presentations/learnh-vrp-dyn/`](presentations/learnh-vrp-dyn/) · [`paper.pdf`](presentations/learnh-vrp-dyn/paper.pdf) — Replicación de Arnau, Juan & Serra (2018) (CWS voraz, BR-CWS, D-BR-CWS caja negra + regresión lineal + versión Numba sobre 30 instancias CVRPLIB). Autores: **Borja Albert Gramaje y Erik Chao**.
+- [x] **`DONE` · Optimización ágil para el UFLP en Internet de los vehículos** · [`presentations/ao-uflp-iov/`](presentations/ao-uflp-iov/) · [`paper.pdf`](presentations/ao-uflp-iov/paper.pdf) — Replicación de Martins et al. Autor: **Borja Albert Gramaje**.
 
 ## Checklist de tareas — Borja Albert Gramaje (A)
 
@@ -92,7 +91,7 @@ Autor de todo el contenido de `presentations/`: **Borja Albert Gramaje**.
 - [x] **`DONE` · Act. 4 (`02a`) — Random Search y Greedy (Mochila 0-1)** · [`02a/knapsack-rs-greedy/`](02a/knapsack-rs-greedy/) · [`paper.pdf`](02a/knapsack-rs-greedy/report/paper.pdf) — instancias Pisinger `f1`–`f10`: *greedy* por ratio óptimo en 4/10 (gap medio `3.68 %`, peor `30.43 %` en `f4`); random search con 10 000 muestras x 30 semillas: gap medio `1.20 %`, tasa de acierto `0.64`, óptimo hallado en 9/10 instancias (10/10 con reparación por peor ratio).
 - [x] **`DONE` · Act. 23 (`12`) — GA One-Max (DEAP) y *fine-tuning*** · [`12/ga-onemax/`](12/ga-onemax/) · [`paper.pdf`](12/ga-onemax/report/paper.pdf) — reproducción del GA propio y de DEAP `eaSimple`; ajuste en 100 bits (30 semillas por valor + refinamiento): la configuración básica no alcanza el óptimo (mejor fitness medio `95.80`, éxito `0.00`) y la ajustada (`N=100`, `pc=0.6`, `pm=0.3`, `indpb=0.02`, torneo `k=50`) lo alcanza en 30/30 semillas nuevas con `37.3` generaciones de media.
 - [x] **`DONE` · Act. 24 (`12`) — GA para Mochila 0-1 (`Knapsack_GA.py`)** · [`12/ga-knapsack/`](12/ga-knapsack/) · [`paper.pdf`](12/ga-knapsack/report/paper.pdf) — reproducción del GA con la instancia del turista (óptimo `1030` a peso `396` verificado por DP exacta): el GA de las slides lo halla en 27/30 semillas (torneo + 2 puntos; ruleta `0.60`); en `f1`–`f10` con 10 000 evaluaciones el gap medio es `0.007 %` (búsqueda aleatoria `1.20 %`, *greedy* `3.68 %`); incluye sección de aplicaciones de la mochila.
-- [x] **`DONE` · Act. 25 (`12`) — GA con DEAP para Carteras (`POP_GA_DEAP.py`)** · [`12/ga-portfolio/`](12/ga-portfolio/) · [`paper.pdf`](12/ga-portfolio/report/paper.pdf) — reproducción del GA con reinicios y *Hall of Fame* en `rpop_data_1`/`rpop_data_2` frente al QP exacto (OSQP): 30 semillas, siempre factible, gap medio `3.4 %` / `1.3 %` (mejor semilla `0.64 %` / `0.38 %`), 5–8 s por ejecución frente a ~2 ms del QP; arreglo del `indpb` re-sorteado en los reinicios (sin efecto apreciable); incluye aplicaciones de carteras. **Pendiente: feedback obligatorio B.**
+- [ ] **`PENDING` (código y paper hechos; falta el feedback) · Act. 25 (`12`) — GA con DEAP para Carteras (`POP_GA_DEAP.py`)** · [`12/ga-portfolio/`](12/ga-portfolio/) · [`paper.pdf`](12/ga-portfolio/report/paper.pdf) — reproducción del GA con reinicios y *Hall of Fame* en `rpop_data_1`/`rpop_data_2` frente al QP exacto (OSQP): 30 semillas, siempre factible, gap medio `3.4 %` / `1.3 %` (mejor semilla `0.64 %` / `0.38 %`), 5–8 s por ejecución frente a ~2 ms del QP; arreglo del `indpb` re-sorteado en los reinicios (sin efecto apreciable); incluye aplicaciones de carteras. **Pendiente: feedback obligatorio B.**
 - [ ] **`PENDING` (OBLIGATORIO — Act. 25, `12` Diap. 53 `Mandatory!!`)** — Erik Chao (B): redactar feedback personal del curso y nota autoevaluada (0–10) justificada en la sección `Course Feedback and Self-Assessment` de [`12/ga-portfolio/report/paper.tex`](12/ga-portfolio/report/paper.tex).
 
 ### Bloque B2 — Scheduling (PFSP), Simulación y Simheurísticas
@@ -108,11 +107,11 @@ Autor de todo el contenido de `presentations/`: **Borja Albert Gramaje**.
 
 ### Bloque B3 — Bibliografía, Learnheuristics, DEH y Agile Optimization
 
-- [x] **`DONE` · Act. 3 (`01d`) — Tutorial sobre X-Heuristics** · [`01d/x-heuristics-review/`](01d/x-heuristics-review/) · [`paper.pdf`](01d/x-heuristics-review/report/paper.pdf) — taxonomía por característica del problema (Juan et al. 2023; tesis Martín Solano 2025), aplicaciones por sector y *gaps* recalculados (simheurística `+5.98 %`; heurística/BRA/metaheurística `4.17`/`1.82`/`0.71 %`), conectados con las implementaciones del bloque B.
+- [x] **`DONE` · Act. 3 (`01d`) — Tutorial sobre X-Heuristics** · [`01d/x-heuristics-review/`](01d/x-heuristics-review/) · [`paper.pdf`](01d/x-heuristics-review/report/paper.pdf) — taxonomía por característica del problema (Juan et al. 2023; tesis Martín Solano 2025), aplicaciones por sector y *gaps* recalculados (simheurística `+6.86 %`; heurística/BRA/metaheurística `4.17`/`1.82`/`0.71 %`), conectados con las implementaciones del bloque B.
 - [x] **`DONE` · Act. 8 (`03a`) — Revisión bibliográfica de *biased randomization*** · [`03a/bra-literature/`](03a/bra-literature/) · [`paper.pdf`](03a/bra-literature/report/paper.pdf) — búsqueda reproducible en OpenAlex (Scopus/Scholar sin API): 119 artículos con el término exacto, tabla por áreas (rutas `42 %`, *scheduling* `10 %`, ...); resúmenes y diapositiva de González-Martín et al. (2012) y Juan et al. (2011).
 - [x] **`DONE` · Act. 21 (`09`) — Sim-learnheuristic para el TOP estocástico contextual** · [`09/learnheuristics/`](09/learnheuristics/) · [`paper.pdf`](09/learnheuristics/report/paper.pdf) — Tobar-Fernández et al. (2026) `7.5/10`; MH / SH / SLH en 12 instancias × 5 contextos: recompensa media `214.7` / `216.8` / `242.9`; SLH el mejor en las 12 instancias (+`12.4 %` sobre SH por instancia; artículo +`14.3 %`).
-- [x] **`DONE` · Act. 22a (`10`) — BR-DEH autoadaptativo para el RCPSP** · [`10/deh/`](10/deh/) · [`paper.pdf`](10/deh/report/paper.pdf) — Martin et al. (2024) `8/10`; PSPLIB completo (1560 instancias, 8 semillas, Numba): BEST `0.06`/`11.37`/`34.06 %` en j30/j60/j120 (artículo `0.01`/`10.91`/`32.55 %`), ~1 s por ejecución en j120; ablación: β fijo `+0.39` pp, sin FBI `+0.91` pp.
-- [x] **`DONE` · Act. 22b (`11`) — Optimización ágil para el MS-TOP** · [`11/agile-optimization/`](11/agile-optimization/) · [`paper.pdf`](11/agile-optimization/report/paper.pdf) — Neroni et al. (2025) `7/10`; 28 instancias: Heur/RTMeta/IntMeta `897.0`/`1003.5`/`1051.8` (artículo `990.6`/`1043.9`/`1090.3`), conjunto vs separado `+19.5 %` (artículo `+19.9 %`); hallazgo: la referencia separada del artículo usa el `T_max` relajado.
+- [x] **`DONE` · Act. 22a (`10`) — BR-DEH autoadaptativo para el RCPSP** · [`10/deh/`](10/deh/) · [`paper.pdf`](10/deh/report/paper.pdf) — Martin et al. (2024) `8/10`; PSPLIB completo (1560 instancias, 8 semillas, Numba): BEST `0.05`/`11.40`/`34.23 %` en j30/j60/j120 (artículo `0.01`/`10.91`/`32.55 %`), ~1,5 s por ejecución en j120; ablación: β fijo `+0.39` pp, sin FBI `+0.93` pp.
+- [x] **`DONE` · Act. 22b (`11`) — Optimización ágil para el MS-TOP** · [`11/agile-optimization/`](11/agile-optimization/) · [`paper.pdf`](11/agile-optimization/report/paper.pdf) — Neroni et al. (2025) `7/10`; Tablas 1 y 2 completas (56 instancias): Heur/RTMeta/IntMeta `897.0`/`1003.1`/`1060.4` con dos fuentes (artículo `990.6`/`1043.9`/`1090.2`) y `1513.4`/`1614.6`/`1695.4` con tres (`1580.5`/`1655.8`/`1741.9`), conjunto vs separado `+20.4 %` y `+19.5 %` (artículo `+19.9 %` y `+20.3 %`); hallazgo: la referencia separada del artículo usa el `T_max` relajado.
 
 ## Tareas comunes y entrega final
 
@@ -161,7 +160,8 @@ work-papers/
 │   └── <ejercicio>/              # src/, main.py, todo.md, results/, figures/, report/paper.{tex,pdf}
 ├── tests/                        # Suite pytest (9/9 offline usando tests/fixtures/)
 └── presentations/
-    └── learnh-vrp-dyn/           # Presentaciones realizadas: Arnau, Juan & Serra (2018) + 30 CVRPLIB
+    ├── ao-uflp-iov/              # Optimización ágil para el UFLP (Borja Albert Gramaje)
+    └── learnh-vrp-dyn/           # Arnau, Juan & Serra (2018) + 30 CVRPLIB (Borja Albert Gramaje y Erik Chao)
 ```
 
 ## Primeros pasos
@@ -178,19 +178,19 @@ git clone https://github.com/b0rxx/muceim-heuristics-work.git && cd muceim-heuri
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-python -m shared.data.fetch --all   # descarga TSP, CVRP, TOP, Portfolio, Knapsack y PFSP en data/
+python -m shared.data.fetch --all   # descarga TSP, CVRP, TOP, Portfolio, Knapsack, PFSP y RCPSP en data/
 ```
 
 ### Verificación en local (funciona 100% offline gracias a `tests/fixtures/`)
 
 ```bash
 .venv/bin/pytest -v
-.venv/bin/ruff check shared tests 01b 02b 03a 03c 04 05 06 11
+.venv/bin/ruff check shared tests 01a 01b 01d 02a 02b 03a 03c 04 05 06 07 08 09 10 11 12
 ```
 
 ## Tareas habituales
 
-- **Descargar solo un bloque de datasets**: `.venv/bin/python -m shared.data.fetch --domain portfolio knapsack pfsp` (o `--domain tsp vrp top`). Los parsers además descargan al vuelo si falta alguna instancia.
+- **Descargar solo un bloque de datasets**: `.venv/bin/python -m shared.data.fetch --domain portfolio knapsack pfsp rcpsp` (o `--domain tsp vrp top`). Los parsers además descargan al vuelo si falta alguna instancia.
 - **Re-ejecutar un ejercicio**: `.venv/bin/python 04/pjs-top/main.py` (regenera `results/*.csv` y `figures/*.png`).
 - **Recompilar un paper**: `tectonic 04/pjs-top/report/paper.tex` (o `05/ts-tsp/report/informs_ts_summary.tex`).
 - **Añadir una actividad de Erik Chao (B)**: seguir [`AGENTS.md`](AGENTS.md), crear `<codigo>/<nombre>/` con `src/`, `main.py`, `todo.md`, `results/`, `figures/` y `report/paper.tex` importando `../../../shared/paper/icso_paper`, y marcarla aquí y en [`exercises.md`](exercises.md).

@@ -1,6 +1,6 @@
 # Learnheuristics en el VRP con entradas dinámicas
 
-**Autor de la presentación y la replicación:** Borja Albert Gramaje
+**Autores de la presentación y la replicación:** Borja Albert Gramaje y Erik Chao
 
 Arnau, Juan y Serra (2018). *On the Use of Learnheuristics in Vehicle Routing Optimization Problems with Dynamic Inputs*. Algorithms 11(12), 208. doi:10.3390/a11120208 — copia en [`paper.pdf`](paper.pdf).
 

@@ -12,7 +12,7 @@
 
 \section{Introduction}
 
-The 0-1 knapsack problem is one of the classical NP-hard combinatorial problems~\cite{kellerer2004}: it models budgeting, cargo loading and resource allocation, and appears as a sub-problem in many routing and scheduling models. Although it is only weakly NP-hard and pseudo-polynomial dynamic programming solves it exactly~\cite{pisinger2005}, it is the standard test bed for introducing heuristics, because the optimum is known and the quality of a heuristic can be measured exactly. This paper studies the two baselines taught at the start of the course: \emph{random search}, the simplest metaheuristic and the reference any smarter algorithm must beat~\cite{bergstra2012}, and a \emph{greedy constructive heuristic} based on item efficiency~\cite{dantzig1957}. Our contributions are: \emph{(i)} a reusable Python knapsack module (\texttt{shared/\allowbreak{}algorithms/\allowbreak{}knapsack/}) with injectable item-ordering and repair strategies; \emph{(ii)} a full comparison on the ten Pisinger low-dimensional instances, with sample budgets of 100, 1{,}000 and 10{,}000 and 30 seeds; and \emph{(iii)} an analysis of when each baseline fails.
+The 0-1 knapsack problem is one of the classical NP-hard combinatorial problems~\cite{kellerer2004}: it models budgeting, cargo loading and resource allocation, and appears as a sub-problem in many routing and scheduling models. Although it is only weakly NP-hard and pseudo-polynomial dynamic programming solves it exactly~\cite{pisinger2005}, it is the standard test bed for introducing heuristics, because the optimum is known and the quality of a heuristic can be measured exactly. This paper studies the two baselines taught at the start of the course: \emph{random search}, the simplest metaheuristic and the reference any smarter algorithm must beat~\cite{bergstra2012}, and a \emph{greedy constructive heuristic} based on item efficiency~\cite{dantzig1957}. Our contributions are: \emph{(i)} a reusable Python knapsack module with injectable item-ordering and repair strategies; \emph{(ii)} a full comparison on the ten Pisinger low-dimensional instances, with sample budgets of 100, 1{,}000 and 10{,}000 and 30 seeds; and \emph{(iii)} an analysis of when each baseline fails.
 
 \section{Problem Description}
 
@@ -42,6 +42,31 @@ where $x_i=1$ if item $i$ is packed. The search space has $2^n$ points, from $2^
 \end{icsoalg}
 
 \noindent Both solvers validate their solution (binary, consistent value/weight, capacity respected) before returning it. RS costs $O(Nn)$ and uses an explicit \texttt{numpy} generator per seed, so every run is reproducible.
+
+\section{Our Implementation}
+
+\texttt{RandomSearchSolver} draws all samples at once and delegates infeasible ones to an injected \texttt{RepairStrategy}. \texttt{DropRandomRepair} and \texttt{DropWorstRatioRepair} share one helper that removes items along a given order with a single cumulative sum and a binary search, so a repair costs no per-item loop. Listing~1 shows the helper and the main loop.
+
+\begin{icsocode}[caption={Repair helper and main loop of \texttt{RandomSearchSolver}.}]
+# _drop_in_order: remove items along drop_order until the weight fits the capacity
+excess = float(instance.weights @ bits) - instance.capacity
+removed = np.cumsum(instance.weights[drop_order])
+k = int(np.searchsorted(removed, excess - 1e-12, side="left")) + 1
+repaired = bits.copy()
+repaired[drop_order[:k]] = 0
+
+# DropRandomRepair.repair: random drop order over the packed items
+return _drop_in_order(instance, bits, rng.permutation(np.flatnonzero(bits)))
+
+# RandomSearchSolver.solve: main loop
+samples = rng.integers(0, 2, size=(self.n_samples, instance.n_items))
+for k, bits in enumerate(samples, start=1):
+    if weights @ bits > instance.capacity:
+        bits = self.repair.repair(instance, bits, rng)
+    value = float(values @ bits)
+    if value > best_value:
+        best_value, best_bits = value, bits
+\end{icsocode}
 
 \section{Computational Experiments and Analysis of Results}
 
@@ -109,7 +134,7 @@ RS, $N=10000$, worst-ratio repair & 0.70 & 0.00 & 10/10 & 0.78 & 62.904 \\
 
 \section{Conclusions}
 
-On Pisinger's low-dimensional instances, the ratio greedy is an excellent first baseline: it is nearly free, optimal on 4 of 10 instances and within 0.6\% on four more, but it can fail by 30\% (\texttt{f4}) when the ratio order wastes capacity, and the half-optimum variant adds a theoretical guarantee yet no practical gain here. Random search is unbiased and eventually finds the optimum on 9 of 10 instances with 10{,}000 samples (all 10 with problem-aware repair), but its hit rate decays quickly with $n$ and its average gap, 1.20\%, is still above the greedy gap on several of the larger instances. These results motivate improvement methods that combine both ideas, such as randomized greedy construction, local search and the genetic algorithm of the next activities. Code: \texttt{shared/\allowbreak{}algorithms/\allowbreak{}knapsack/} and \texttt{02a/\allowbreak{}knapsack-rs-greedy/\allowbreak{}main.py}.
+On Pisinger's low-dimensional instances, the ratio greedy is an excellent first baseline: it is nearly free, optimal on 4 of 10 instances and within 0.6\% on four more, but it can fail by 30\% (\texttt{f4}) when the ratio order wastes capacity, and the half-optimum variant adds a theoretical guarantee yet no practical gain here. Random search is unbiased and eventually finds the optimum on 9 of 10 instances with 10{,}000 samples (all 10 with problem-aware repair), but its hit rate decays quickly with $n$ and its average gap, 1.20\%, is still above the greedy gap on several of the larger instances. These results motivate improvement methods that combine both ideas, such as randomized greedy construction, local search and the genetic algorithm of the next activities.
 
 \begin{icsorefs}
   \bibitem{kellerer2004} Kellerer, H.; Pferschy, U.; Pisinger, D. \textit{Knapsack Problems}; Springer: Berlin, Germany, 2004.

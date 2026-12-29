@@ -55,7 +55,7 @@ shared/algorithms/simulation/  # statistics.py (IC, AD, KS, describe) y fitting.
 
 ### Entregable
 - [x] Paper de 3 páginas (0 Overfull, revisado visualmente).
-- [x] Tests en `tests/test_shared_b.py` y `tests/test_exercises_b.py`.
+- [x] Tests en `tests/test_shared_b2.py` y `tests/test_exercises_b2.py`.
 
 ---
 

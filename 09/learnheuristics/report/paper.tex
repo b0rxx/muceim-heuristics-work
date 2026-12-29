@@ -7,12 +7,12 @@
 \icsoheader
   {Activity 21 (09) --- Block B3}
   {Learning Context-Aware Travel Times for the Stochastic Team Orienteering Problem: A Rated Summary and a Reproduction of the Sim-Learnheuristic of Tobar-Fern\'andez et al.\ (2026)}
-  {Learnheuristics combine metaheuristics with machine learning to handle inputs that change with the situation. This paper rates and reproduces the sim-learnheuristic of Tobar-Fern\'andez et al.\ (2026) for the team orienteering problem (TOP) with random, context-dependent travel times: seven covariables (time of day, day of week, weather, accidents, events, season, roadworks) multiply the travel times, which are log-normal, and routes that exceed the time limit lose their last customers. We implemented the three approaches compared in the paper with a GRASP and a hierarchical local search (\texttt{shared/\allowbreak{}algorithms/\allowbreak{}stochastic\_\allowbreak{}top/}): a metaheuristic on mean historical times (MH), a simheuristic with generic log-normal scenarios (SH), and a sim-learnheuristic (SLH) whose learning module, a histogram-based gradient boosting regressor trained on 10{,}000 synthetic historical records, predicts the travel-time multiplier of the current context. On the 12 Chao and Tsiligirides instances and five contexts of the paper, with three seeds and 1{,}000 validation scenarios, the average collected reward is \textbf{214.7} (MH), \textbf{216.8} (SH) and \textbf{242.9} (SLH): SLH is the best approach on all instances and improves on SH by \textbf{12.4\%} per instance (paper: 14.3\%). Unlike the paper, SH hardly improves on MH, and the benefit of learning is concentrated in the favorable and adverse contexts, which we explain by the truncation rule. We rate the paper 7.5/10.}
+  {Learnheuristics combine metaheuristics with machine learning to handle inputs that change with the situation. This paper rates and reproduces the sim-learnheuristic of Tobar-Fern\'andez et al.\ (2026) for the team orienteering problem (TOP) with random, context-dependent travel times: seven covariables (time of day, day of week, weather, accidents, events, season, roadworks) multiply the travel times, which are log-normal, and routes that exceed the time limit lose their last customers. We implemented the three approaches compared in the paper with a GRASP and a hierarchical local search: a metaheuristic on mean historical times (MH), a simheuristic with generic log-normal scenarios (SH), and a sim-learnheuristic (SLH) whose learning module, a histogram-based gradient boosting regressor trained on 10{,}000 synthetic historical records, predicts the travel-time multiplier of the current context. On the 12 Chao and Tsiligirides instances and five contexts of the paper, with three seeds and 1{,}000 validation scenarios, the average collected reward is \textbf{214.7} (MH), \textbf{216.8} (SH) and \textbf{242.9} (SLH): SLH is the best approach on all instances and improves on SH by \textbf{12.4\%} per instance (paper: 14.3\%). Unlike the paper, SH hardly improves on MH, and the benefit of learning is concentrated in the favorable and adverse contexts, which we explain by the truncation rule. We rate the paper 7.5/10.}
   {learnheuristics; sim-learnheuristics; team orienteering problem; stochastic travel times; gradient boosting; GRASP}
 
 \section{Introduction and Rated Summary}
 
-In the TOP a fleet of $m$ vehicles leaves an origin, visits customers to collect rewards and reaches a destination within a time limit $T_{\max}$; each customer is visited at most once. In cities, travel times are random and depend on the context: rush hours, rain or roadworks make all trips longer at once. Simheuristics handle randomness with simulation but usually sample generic, context-free distributions; learnheuristics add a predictive model of the inputs~\cite{arnau2018}. The activity asks to rate an article on learnheuristics and to reproduce its experiments. We chose the most recent one in the course folder, which combines both ideas.
+In the TOP a fleet of $m$ vehicles leaves an origin, visits customers to collect rewards and reaches a destination within a time limit $T_{\max}$; each customer is visited at most once. In cities, travel times are random and depend on the context: rush hours, rain or roadworks make all trips longer at once. Simheuristics handle randomness with simulation but usually sample generic, context-free distributions; learnheuristics add a predictive model of the inputs~\cite{arnau2018}. We rate and reproduce the most recent article that combines both ideas.
 
 \subsection{Commented Article Summary: Tobar-Fern\'andez et al.\ (2026) --- Score: 7.5 / 10}
 
@@ -22,7 +22,43 @@ The paper~\cite{tobar2026} defines seven covariables whose values (with frequenc
 
 For a context $c$, the true travel time of arc $(i,j)$ is log-normal with mean $\mu_{ij}(c)=t_{ij}\,M(c)$, where $t_{ij}$ is the Euclidean distance and $M(c)$ the product of the covariable factors, and with $\sigma^2=\ln(1+0.1)$ on the log scale. A route $(0,i_1,\dots,i_k,n+1)$ visited in scenario $\omega$ keeps its longest prefix $(i_1,\dots,i_q)$ whose time plus the return to the destination fits in $T_{\max}$, and collects $\sum_{l\le q}u_{i_l}$; the score of a solution is the mean over scenarios. Our implementation follows the paper:
 
-\textbf{GRASP and local search.} Routes are built one at a time; at each step the candidates that can be appended without exceeding $T_{\max}$ form the list $CL$, and the next node is drawn from the RCL of candidates with reward $\ge u_{\max}-\alpha(u_{\max}-u_{\min})$, with the irace value $\alpha=0.9964$ of the paper. A hierarchical local search then applies, with best improvement, $N_1$ (insert an unvisited customer or swap it with a visited one of lower reward) and, when $N_1$ fails, $N_2$ (swap customers of two routes to reduce travel time and create slack), always reinserting at the cheapest position. \textbf{Approaches.} MH plans on the mean historical times $t_{ij}\bar M$ ($\bar M=1.322$) and keeps the best deterministic reward of 100 GRASP iterations; SH plans on the same times but keeps the best expected reward of 100 simulated scenarios around them; SLH plans and simulates around $t_{ij}\hat M(c)$, where $\hat M(c)$ is the prediction of the learning module. \textbf{Learning module.} Instead of clustering full matrices (which caused memory problems in the paper), each of the 10{,}000 historical contexts contributes 20 observed arc ratios, and a \texttt{HistGradientBoostingRegressor} with the hyperparameters selected by irace in the paper (depth 7, learning rate 0.168, 264 iterations, $L_2$ penalty 0.9441) maps the one-hot context to the ratio. Every final solution is evaluated on 1{,}000 scenarios of the true context with a common seed.
+\textbf{GRASP and local search.} Routes are built one at a time; at each step the candidates that can be appended without exceeding $T_{\max}$ form the list $CL$, and the next node is drawn from the RCL of candidates with reward $\ge u_{\max}-\alpha(u_{\max}-u_{\min})$, with the irace value $\alpha=0.9964$ of the paper. A hierarchical local search then applies, with best improvement, $N_1$ (insert an unvisited customer or swap it with a visited one of lower reward) and, when $N_1$ fails, $N_2$ (swap customers of two routes to reduce travel time and create slack), always reinserting at the cheapest position. \textbf{Approaches.} MH and SH plan on the mean historical times $t_{ij}\bar M$ ($\bar M=1.322$), SLH on $t_{ij}\hat M(c)$ (Algorithm 1). \textbf{Learning module.} Instead of clustering full matrices (which caused memory problems in the paper), each of the 10{,}000 historical contexts contributes 20 observed arc ratios, and a \texttt{HistGradientBoostingRegressor} with the hyperparameters selected by irace in the paper (depth 7, learning rate 0.168, 264 iterations, $L_2$ penalty 0.9441) maps the one-hot context to the ratio. Every final solution is evaluated on 1{,}000 scenarios of the true context (common seed).
+
+\begin{icsoalg}{Algorithm 1. Learnheuristic for the stochastic TOP (MH, SH and SLH variants).}
+  \item \algkw{procedure} \algfn{ContextTOP}($\text{instance}, c, \text{approach}, N_{\text{iter}}, \alpha$)
+  \item \quad \algkw{if} approach = SLH \algkw{then} $\hat M \leftarrow f(c)$ \algcmt{gradient boosting $f$ trained on the history of (context, time ratio)} \algkw{else} $\hat M \leftarrow \bar M$ \algkw{end if}
+  \item \quad $\bar t \leftarrow t \cdot \hat M$; \; $\text{best} \leftarrow \emptyset$
+  \item \quad \algkw{for} $\text{it} = 1$ \algkw{to} $N_{\text{iter}}$ \algkw{do}
+  \item \quad\quad $\mathcal{R} \leftarrow \algfn{GRASP}(\bar t, \alpha)$; \; $\mathcal{R} \leftarrow \algfn{LocalSearch}_{N_1 \to N_2}(\mathcal{R})$
+  \item \quad\quad \algkw{if} approach = MH \algkw{then} $v \leftarrow$ deterministic reward of $\mathcal{R}$ at $\bar t$ \algkw{else} $v \leftarrow$ mean reward of $\mathcal{R}$ over 100 log-normal scenarios around $\bar t$, with truncation \algkw{end if}
+  \item \quad\quad \algkw{if} $v > v_{\text{best}}$ \algkw{then} $\text{best} \leftarrow \mathcal{R}$ \algkw{end if}
+  \item \quad \algkw{end for}
+  \item \quad \algkw{return} best, scored on 1{,}000 scenarios of the true context
+  \item \algkw{end procedure}
+\end{icsoalg}
+
+\section{Our Implementation}
+
+\texttt{ContextLearner} is the learning module and \texttt{ContextGRASP} runs the search of the three approaches, which differ only in the planning times and the scoring of candidates (Listing~1).
+
+\begin{icsocode}[caption={Learning module, planning times of MH/SH/SLH and the scoring loop of \texttt{ContextGRASP}.}]
+# ContextLearner: one-hot context -> observed travel time / base travel time
+x = np.repeat(np.vstack([encode(c) for c in contexts]), self.arcs_per_matrix, axis=0)
+mult = np.repeat([multiplier(c) for c in contexts], self.arcs_per_matrix)
+mu, sigma = lognormal_params(mult)
+y = np.exp(mu + sigma * rng.standard_normal(mult.size))
+self.model = HistGradientBoostingRegressor(max_depth=7, learning_rate=0.168, max_iter=264,
+                                           l2_regularization=0.9441, random_state=self.seed).fit(x, y)
+# Planning times of the three approaches for context ctx
+planning = {"MH": base * ml.historical_mean, "SH": base * ml.historical_mean, "SLH": base * ml.predict(ctx)}
+# ContextGRASP.solve: MH scores deterministically, SH and SLH by simulation with truncation
+for _ in range(self.iterations):
+    routes = hierarchical_local_search(inst, planning_t, grasp_construct(inst, planning_t, self.alpha, rng))
+    val = (float(stochastic_reward(inst, planning_t, routes, self.short_runs, seed).mean()) if self.simulate
+           else deterministic_reward(inst, planning_t, routes))
+    if val > best_val:
+        best, best_val = routes, val
+\end{icsocode}
 
 \section{Computational Experiments and Analysis of Results}
 
@@ -88,7 +124,7 @@ C5 & 2.402 & 2.484 & 73.11 & 72.80 & 96.21 \\
 
 \section{Conclusions}
 
-A compact implementation of the three approaches of Tobar-Fern\'andez et al.\ (2026) confirms their main claim: learning the context-dependent travel times and feeding them to the simulation improves the expected reward of the TOP (12.4\% over the simheuristic and 15.7\% over the metaheuristic in our runs, the best approach on all instances). It also shows that the gain depends on the recourse and on how far the context is from the historical average, and that a simple gradient-boosting model recovers the multiplicative context model almost perfectly, which is the main limitation of the synthetic setting. Natural extensions are a recourse with penalties, real traffic data, and a longer search budget. Code: \texttt{shared/\allowbreak{}algorithms/\allowbreak{}stochastic\_\allowbreak{}top/} and \texttt{09/\allowbreak{}learnheuristics/\allowbreak{}main.py}.
+A compact implementation of the three approaches of Tobar-Fern\'andez et al.\ (2026) confirms their main claim: learning the context-dependent travel times and feeding them to the simulation improves the expected reward of the TOP (12.4\% over the simheuristic and 15.7\% over the metaheuristic in our runs, the best approach on all instances). It also shows that the gain depends on the recourse and on how far the context is from the historical average, and that a simple gradient-boosting model recovers the multiplicative context model almost perfectly, which is the main limitation of the synthetic setting. Next steps are penalized recourse, real traffic data and a longer search budget.
 
 \begin{icsorefs}
   \bibitem{tobar2026} Tobar-Fern\'andez, C.; P\'erez-Pel\'o, S.; L\'opez-S\'anchez, A.D.; S\'anchez-Oro, J.; Juan, A.A. A sim-learnheuristic algorithm for the stochastic and context-aware team orienteering problem. \textit{Simul.\ Model.\ Pract.\ Theory} \textbf{2026}, \textit{153}, 103349.

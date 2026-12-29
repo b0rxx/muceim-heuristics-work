@@ -1,7 +1,7 @@
 # Spec & TODO — `12/ga-portfolio` (Actividad 25)
 
 - **Responsable:** Erik Chao (B) (`B1 — Mochila / Carteras / GA I`)
-- **Tema / Diapositiva:** `12 Genetic Algorithms I` — Diapositiva 53 (modelo en la 46, código `POP_GA_DEAP.py` en las 47–50, resultados en la 51)
+- **Tema / Diapositiva:** `12 Genetic Algorithms I` — Diapositiva 53 (modelo en la 47, código `POP_GA_DEAP.py` en las 48–51, resultados en la 52)
 - **Slides de referencia:** [12 Genetic Algorithms I.md](../../slides-md/12%20Genetic%20Algorithms%20I.md)
 - **Carga estimada:** `1,5 pts`
 - **Entregables:** Reproducir `POP_GA_DEAP.py` con capturas y explicaciones, buscar aplicaciones de la optimización de carteras en distintos campos, **feedback del curso y autoevaluación (obligatorio)**; artículo de 3 páginas en PDF + código Python en fichero aparte.

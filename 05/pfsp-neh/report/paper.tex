@@ -7,7 +7,7 @@
 \icsoheader
   {Activity 14 (05) --- Block B2 (incl.\ Optional Activities)}
   {Reproducing the Parameter-Free ILS-ESP of Juan et al.\ (2014) for the Permutation Flow Shop Problem: Biased-Randomized NEH, Parallel Agents and a Numba Implementation}
-  {The permutation flow shop problem (PFSP) asks for the job sequence that minimizes the makespan on a line of machines. We reproduce the ILS-ESP algorithm of Juan et al.\ (2014), an iterated local search with no parameter to tune: a randomized NEH start drawn with a decreasing triangular distribution, an insertion local search, an ``enhanced swap'' perturbation and a Demon-like acceptance criterion. Following the paper, we compare it with the iterated greedy IG-D4T04 and its randomized version RandIG on the first nine Taillard sets (90 instances), with 10 replicas of $0.01\,nm$ seconds each, implemented in Python with reusable, injectable components (\texttt{shared/\allowbreak{}algorithms/\allowbreak{}pfsp/}) and Taillard's accelerations. Measured against the current best-known solutions, ILS-ESP reaches average gaps of \textbf{0.23\%} (best of 10) and \textbf{0.35\%} (average of 10), slightly better than the 0.27\% and 0.44\% published for the same sets; RandIG is again the best method (0.20\% and 0.31\%). As optional activities, we show that the biased-randomized start is what makes parallel agents useful (with 30 agents on the 50$\times$20 set, 0.353\% vs.\ 0.386\% for a deterministic NEH start), and that compiling the kernels with Numba makes NEH \textbf{122--329} times faster than plain Python.}
+  {The permutation flow shop problem (PFSP) asks for the job sequence that minimizes the makespan on a line of machines. We reproduce the ILS-ESP algorithm of Juan et al.\ (2014), an iterated local search with no parameter to tune: a randomized NEH start drawn with a decreasing triangular distribution, an insertion local search, an ``enhanced swap'' perturbation and a Demon-like acceptance criterion. Following the paper, we compare it with the iterated greedy IG-D4T04 and its randomized version RandIG on the first nine Taillard sets (90 instances), with 10 replicas of $0.01\,nm$ seconds each, implemented in Python with reusable, injectable components and Taillard's accelerations. Measured against the current best-known solutions, ILS-ESP reaches average gaps of \textbf{0.23\%} (best of 10) and \textbf{0.35\%} (average of 10), slightly better than the 0.27\% and 0.44\% published for the same sets; RandIG is again the best method (0.20\% and 0.31\%). As optional activities, we show that the biased-randomized start gives a small advantage over a deterministic NEH start (0.835\% vs.\ 0.859\% on the 50$\times$20 set, and 0.353\% vs.\ 0.386\% with 30 parallel agents) while most of the gain with more agents comes from the parallel search itself, and that compiling the kernels with Numba makes NEH \textbf{122--329} times faster than plain Python.}
   {permutation flow shop; iterated local search; NEH heuristic; biased randomization; iterated greedy; Numba}
 
 \section{Introduction}
@@ -28,7 +28,7 @@ and the objective is $\min_\pi C_{\max}(\pi)=C_{m,\pi_n}$ ($Fm|prmu|C_{\max}$). 
 
 \textbf{Components.} \emph{RandNEH} sorts the jobs by decreasing total processing time, as NEH, but draws the whole insertion order from that list with a decreasing triangular distribution, $k=\lfloor n(1-\sqrt{U})\rfloor$, which has no parameter (\texttt{TriangularSampler}). The \emph{local search} removes each job, in a random order, and reinserts it at its best position until a full pass brings no improvement. The \emph{enhanced swap} exchanges two random jobs and then moves each of them, left to right, to its best position within the prefix that ends at it (a ``shift to the left''). The \emph{Demon} acceptance accepts every improvement and remembers its size as a credit; a worse solution is accepted only if the deterioration does not exceed the credit and the previous move was not also a deterioration (we also accept ties). Algorithm~1 assembles them; IG-D4T04 replaces the start by NEH, the perturbation by the destruction--construction of $d=4$ jobs and the acceptance by the simulated-annealing-like rule with constant temperature $T\sum p_{ij}/(10nm)$, $T=0.4$; RandIG uses the RandNEH start. All are instances of the same \texttt{Iterated\-Local\-Search\-Solver} with injected strategies.
 
-\begin{icsoalg}{Algorithm 1. ILS-ESP (Juan et al., 2014) as implemented in \texttt{shared/\allowbreak{}algorithms/\allowbreak{}pfsp/\allowbreak{}ils.py}.}
+\begin{icsoalg}{Algorithm 1. ILS-ESP (Juan et al., 2014).}
   \item \algkw{procedure} \textsc{ILS-ESP}($p$, $t_{\max}=0.01\,nm$, \texttt{rng})
   \item \quad $\pi\leftarrow$ \textsc{LocalSearch}(\textsc{RandNEH}($p$, triangular)); $\pi^*\leftarrow\pi$; credit $\leftarrow 0$
   \item \quad \algkw{while} elapsed $<t_{\max}$ \algkw{do}
@@ -40,6 +40,31 @@ and the objective is $\min_\pi C_{\max}(\pi)=C_{m,\pi_n}$ ($Fm|prmu|C_{\max}$). 
   \item \quad \algkw{return} $\pi^*$ \algcmt{validated permutation}
   \item \algkw{end procedure}
 \end{icsoalg}
+
+\section{Our Implementation}
+
+In our code, ILS-ESP is one assembly of injected strategies in \texttt{IteratedLocalSearchSolver}: a \texttt{NEHSolver} with a \texttt{TriangularSampler}, \texttt{EnhancedSwapPerturbation} and \texttt{DemonAcceptance}. The ablation ILS-ESP(NEH) only drops the sampler, and IG uses another perturbation and acceptance. Listing~1 shows the assembly, the main loop and the Demon rule.
+
+\begin{icsocode}[caption={ILS-ESP assembly, main loop of \texttt{IteratedLocalSearchSolver} and Demon acceptance.}]
+IteratedLocalSearchSolver("ILS-ESP", NEHSolver(TriangularSampler()), EnhancedSwapPerturbation(), DemonAcceptance())
+
+# IteratedLocalSearchSolver.solve: main loop
+while time.perf_counter() - start < t_max:
+    candidate = self.local_search.improve(instance, self.perturbation.perturb(instance, base, rng), rng)
+    if state.accept(base[1], candidate[1], rng):
+        base = candidate
+
+# _DemonState.accept(base, candidate, rng)
+if candidate < base:
+    self.credit = base - candidate  # remember the last improvement
+    return True
+if candidate == base:
+    return True  # neutral move on a plateau
+if 0 < candidate - base <= self.credit:
+    self.credit = 0  # no two consecutive deteriorations
+    return True
+return False
+\end{icsocode}
 
 \section{Computational Experiments and Analysis of Results}
 
@@ -86,7 +111,7 @@ As in Section~5 of the paper, each algorithm was run 10 times per instance with 
 
 \subsection{Optional Activity 1: Biased Randomization and Parallel Agents}
 
-ILS-ESP already contains biased randomization, so we measured its contribution with an ablation, ILS-ESP(NEH), identical except for its deterministic NEH start, and with the parallel-agents experiment of Section~6.1 of the paper: 30 independent runs per instance on the 50$\times$20 set, and the gap of the best of the first $n$ runs (Figure~\ref{fig:pfsp}, right). With one agent the deterministic start is a handicap (1.04\% vs.\ 0.84\%), with 10 agents ILS-ESP reaches 0.42\% against 0.48\%, and with 30 agents 0.353\% against 0.386\%. RandIG improves on IG in the same way (0.32\% vs.\ 0.37\% with 30 agents). The diversity of starting points is therefore the part of the method that converts additional cores into better solutions; the paper reports the same behavior (0.45\% for ILS-ESP with 80 agents).
+ILS-ESP already contains biased randomization, so we measured its contribution with an ablation, ILS-ESP(NEH), identical except for its deterministic NEH start, and with the parallel-agents experiment of Section~6.1 of the paper: 30 independent runs per instance on the 50$\times$20 set, and the gap of the best of the first $n$ runs (Figure~\ref{fig:pfsp}, right). Averaged over the 30 seeds and 10 instances, a single ILS-ESP run reaches a gap of 0.835\% against 0.859\% for ILS-ESP(NEH), so the biased start gives a small advantage. With 10 agents the gaps are 0.42\% and 0.48\%, and with 30 agents 0.353\% and 0.386\%. Most of the improvement with more agents therefore comes from the parallel search itself: ILS-ESP(NEH) also falls from 0.859\% to 0.386\%, and IG, which starts from NEH, falls to 0.37\%. RandIG improves on IG by a similar small margin (0.32\% vs.\ 0.37\% with 30 agents). The paper reports 0.45\% for ILS-ESP with 80 agents.
 
 \subsection{Optional Activity 2: Speeding Up the Code with Numba}
 
@@ -94,7 +119,7 @@ All kernels (makespan, best insertion, local search, perturbations) are compiled
 
 \section{Conclusions}
 
-A Python implementation of ILS-ESP, accelerated with Taillard's technique and Numba, reproduces the conclusions of Juan et al.\ (2014) on 90 Taillard instances: a parameter-free ILS matches the tuned iterated greedy (0.23\% vs.\ 0.22\% BEST10 gap), a biased-randomized start improves IG (RandIG, 0.20\%), and randomized starts are what make parallel replicas worthwhile. The main deviations are the tighter reference values of 2026 and the larger sets that we did not run. Natural extensions are the 200- and 500-job sets and the stochastic version of the problem, which Activity 20 addresses with a simheuristic built on this code (\texttt{shared/\allowbreak{}algorithms/\allowbreak{}pfsp/}, \texttt{05/\allowbreak{}pfsp-neh/\allowbreak{}main.py}).
+A Python implementation of ILS-ESP, accelerated with Taillard's technique and Numba, reproduces the conclusions of Juan et al.\ (2014) on 90 Taillard instances: a parameter-free ILS matches the tuned iterated greedy (0.23\% vs.\ 0.22\% BEST10 gap), a biased-randomized start improves IG (RandIG, 0.20\%), and a randomized start gives parallel replicas a small additional edge. The main deviations are the tighter reference values of 2026 and the larger sets that we did not run. Natural extensions are the 200- and 500-job sets and the stochastic version of the problem, which Activity 20 addresses with a simheuristic built on this code.
 
 \begin{icsorefs}
   \bibitem{juan2014} Juan, A.A.; Louren\c{c}o, H.R.; Mateo, M.; Luo, R.; Castella, Q. Using iterated local search for solving the flow-shop problem: parallelization, parametrization, and randomization issues. \textit{Int.\ Trans.\ Oper.\ Res.} \textbf{2014}, \textit{21}(1), 103--126.

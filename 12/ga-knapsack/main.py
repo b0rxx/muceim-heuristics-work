@@ -238,7 +238,7 @@ def main() -> None:
     # "Screenshot": the end of the reproduction run (as in slide 43) and the 30-seed summary, from the real captured stdout.
     repro_tail = "\n".join(captured["repro"].strip("\n").splitlines()[-9:])
     shot = console.getvalue().splitlines()[0] + "\n...\n" + repro_tail + "\n" + captured["toggles"].strip("\n")
-    render_console(shot, figures_dir / "console_knapsack.png", "$ python 12/ga-knapsack/main.py")
+    render_console(shot, figures_dir / "console_knapsack.png", "Console output: knapsack GA")
 
 
 if __name__ == "__main__":

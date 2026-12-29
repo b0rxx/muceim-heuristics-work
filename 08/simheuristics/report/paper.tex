@@ -7,7 +7,7 @@
 \icsoheader
   {Activity 20 (08) --- Block B2}
   {A Simheuristic for the Permutation Flow Shop Problem with Stochastic Processing Times: Rated Summaries and a Reproduction of the Stochastic Scenario of Castaneda et al.\ (2022)}
-  {Simheuristics combine a metaheuristic with simulation to solve optimization problems with random inputs. This paper rates two simheuristic articles, the introductory tutorial of Juan et al.\ (2022) (8.5/10) and the fuzzy simheuristic for the permutation flow shop problem (PFSP) of Castaneda et al.\ (2022) (7/10), and reproduces the stochastic scenario of the latter: processing times are log-normal with mean equal to the Taillard time and variance $0.5\,p$, and the goal is to minimize the expected makespan. Our Sim-ILS reuses the ILS-ESP of Activity~14, evaluates each promising solution with 100 Monte Carlo runs using common random numbers, keeps three elite solutions and re-evaluates them with 1{,}000 runs (\texttt{shared/\allowbreak{}algorithms/\allowbreak{}pfsp/\allowbreak{}simheuristic.py}, with a Numba simulation kernel). On the same 30 instances, with three seeds and an independent evaluation of 10{,}000 runs, the expected makespan of the best deterministic solution is reduced by \textbf{0.28\%} on average (paper: \textbf{0.20\%}), and the simheuristic is better in \textbf{78 of 90} runs. The survival analysis of instance ta002 is also reproduced: the probability that the makespan exceeds 1{,}386 is \textbf{0.23} (paper: 0.25). We also report that three ``BKS'' values of the paper are below proven lower bounds.}
+  {Simheuristics combine a metaheuristic with simulation to solve optimization problems with random inputs. This paper rates two simheuristic articles, the introductory tutorial of Juan et al.\ (2022) (8.5/10) and the fuzzy simheuristic for the permutation flow shop problem (PFSP) of Castaneda et al.\ (2022) (7/10), and reproduces the stochastic scenario of the latter: processing times are log-normal with mean equal to the Taillard time and variance $0.5\,p$, and the goal is to minimize the expected makespan. Our Sim-ILS reuses the ILS-ESP of Activity~14, evaluates each promising solution with 100 Monte Carlo runs using common random numbers, keeps three elite solutions and re-evaluates them with 1{,}000 runs (with a Numba simulation kernel). On the same 30 instances, with three seeds and an independent evaluation of 10{,}000 runs, the expected makespan of the best deterministic solution is reduced by \textbf{0.28\%} on average (paper: \textbf{0.20\%}), and the simheuristic is better in \textbf{78 of 90} runs. The survival analysis of instance ta002 is also reproduced: the probability that the makespan exceeds 1{,}386 is \textbf{0.23} (paper: 0.25). We also report that three ``BKS'' values of the paper are below proven lower bounds.}
   {simheuristics; permutation flow shop; stochastic processing times; Monte Carlo simulation; iterated local search; survival analysis}
 
 \section{Introduction and Rated Summaries}
@@ -39,9 +39,35 @@ Each processing time $P_{ij}$ is an independent log-normal variable with $E[P_{i
   \item \algkw{end procedure}
 \end{icsoalg}
 
+\section{Our Implementation}
+
+\texttt{SimILS} wraps the \texttt{IteratedLocalSearchSolver} of Activity~14 and adds the simulation layer. Its inner function \texttt{consider} filters promising solutions by the 1\% tolerance, simulates them with the same seed (common random numbers) and keeps an elite dictionary of three entries. At the end, the elite solutions are re-evaluated with the long simulation. Listing~1 shows both steps.
+
+\begin{icsocode}[caption={Elite filtering with common random numbers and final long re-evaluation in \texttt{SimILS}.}]
+def consider(cand: tuple[np.ndarray, int]) -> None:
+    key = tuple(int(j) for j in cand[0])
+    if key in elite or cand[1] > (1.0 + self.tolerance) * best_det[1]:
+        return
+    mean = float(simulate_makespans(mu, sigma, cand[0], self.short_runs, short_seed).mean())  # CRN
+    elite[key] = mean
+    if len(elite) > self.elite_size:
+        del elite[max(elite, key=elite.get)]
+
+# ... ILS-ESP loop: consider(cand) after every accepted move; at the end:
+finals = {key: float(simulate_makespans(mu, sigma, np.array(key, dtype=np.int64),
+                                        self.long_runs, long_seed).mean()) for key in elite}
+best_key = min(finals, key=finals.get)
+\end{icsocode}
+
 \section{Computational Experiments and Analysis of Results}
 
 Both algorithms received the same budget, $0.01\,nm$ seconds per run (from 1~s to 100~s), with seeds 0--2 on eight processes. To compare them without the optimistic bias of selecting and estimating with the same samples, the final permutation of every run was evaluated with an independent simulation of 10{,}000 runs, common to both algorithms. Table~\ref{tab:sim} reports the averages over the three seeds next to columns (1)--(4) of Table~2 of the paper.
+
+\textbf{Deterministic search.} Our BR-ILS is within 0.48\% of the current BKS on average (the published one, 0.46\%); it is better on the instances with up to 50 jobs (0.24\% vs.\ 0.33\%) and worse on the large ones (0.76\% vs.\ 0.61\%), where Python performs only 600--700 iterations of the 100-second budget on the 500-job instances.
+
+\textbf{Value of the simulation.} Executing the deterministic solution under uncertainty raises its makespan by 1.77\% on average (1.45\% in the paper). The simheuristic recovers part of this loss in every group of instances: the mean reduction is 0.28\% (paper: 0.20\%), it is positive in 78 of the 90 runs and in 27 of the 30 instances on average, and it is largest on the small and medium instances (0.41\% for $n\le50$ against 0.26\% in the paper) and smaller for $n\ge100$ (0.14\%, as in the paper), where the simulation of each candidate is more expensive and the 1\% tolerance admits fewer solutions. The simheuristic solutions are on average only 0.06\% worse in deterministic terms than the BR-ILS ones: the gain comes from choosing, among almost equivalent permutations, those whose makespan is less sensitive to delays. Figure~\ref{fig:sim} (left) compares the reductions per instance.
+
+\textbf{Survival analysis.} As in Section~7 of the paper, 1{,}000 makespans of the best solution of ta002 were fitted with a log-normal distribution by maximum likelihood: $\hat\mu_l=7.2218$ and $\hat\sigma_l=0.0170$ (paper: 7.2233 and 0.0162), with an Anderson--Darling statistic of 0.369 (paper: 0.626). The probabilities of exceeding 1{,}356, 1{,}371.2 and 1{,}386 are 0.71, 0.46 and 0.23, against 0.75, 0.50 and 0.25 in the paper (Figure~\ref{fig:sim}, right): our solution has a median 2 time units lower and a slightly wider spread.
 
 \begin{table}[H]
 \centering
@@ -91,10 +117,6 @@ Both algorithms received the same budget, $0.01\,nm$ seconds per run (from 1~s t
 \end{tabular}
 \end{table}
 
-\textbf{Deterministic search.} Our BR-ILS is within 0.48\% of the current BKS on average (the published one, 0.46\%); it is better on the instances with up to 50 jobs (0.24\% vs.\ 0.33\%) and worse on the large ones (0.76\% vs.\ 0.61\%), where Python performs only 600--700 iterations of the 100-second budget on the 500-job instances.
-
-\textbf{Value of the simulation.} Executing the deterministic solution under uncertainty raises its makespan by 1.77\% on average (1.45\% in the paper). The simheuristic recovers part of this loss in every group of instances: the mean reduction is 0.28\% (paper: 0.20\%), it is positive in 78 of the 90 runs and in 27 of the 30 instances on average, and it is largest on the small and medium instances (0.41\% for $n\le50$ against 0.26\% in the paper) and smaller for $n\ge100$ (0.14\%, as in the paper), where the simulation of each candidate is more expensive and the 1\% tolerance admits fewer solutions. The simheuristic solutions are on average only 0.06\% worse in deterministic terms than the BR-ILS ones: the gain comes from choosing, among almost equivalent permutations, those whose makespan is less sensitive to delays. Figure~\ref{fig:sim} (left) compares the reductions per instance.
-
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.49\linewidth]{../figures/improvement.png}\hfill
@@ -103,11 +125,9 @@ Both algorithms received the same budget, $0.01\,nm$ seconds per run (from 1~s t
   \label{fig:sim}
 \end{figure}
 
-\textbf{Survival analysis.} As in Section~7 of the paper, 1{,}000 makespans of the best solution of ta002 were fitted with a log-normal distribution by maximum likelihood: $\hat\mu_l=7.2218$ and $\hat\sigma_l=0.0170$ (paper: 7.2233 and 0.0162), with an Anderson--Darling statistic of 0.369 (paper: 0.626). The probabilities of exceeding 1{,}356, 1{,}371.2 and 1{,}386 are 0.71, 0.46 and 0.23, against 0.75, 0.50 and 0.25 in the paper (Figure~\ref{fig:sim}, right): our solution has a median 2 time units lower and a slightly wider spread, i.e.\ the same quality of solution expressed as a full distribution.
-
 \section{Conclusions}
 
-Reusing the ILS-ESP of Activity~14, a simheuristic with short simulations, common random numbers and an elite list reproduces the stochastic scenario of Castaneda et al.\ (2022): considering uncertainty during the search reduces the expected makespan by 0.28\% on average, a modest but consistent gain of the same size as the published one (0.20\%), and survival analysis turns the result into probabilities that a manager can use. The gain is small because the variance assumed ($0.5\,p$) is small and good deterministic and stochastic schedules are strongly correlated, exactly the situation in which, according to Juan et al.\ (2022), the deterministic solution bounds the stochastic optimum well. Larger variances, the fuzzy scenarios and a parallel evaluation of the elite list are natural extensions. Code: \texttt{shared/\allowbreak{}algorithms/\allowbreak{}pfsp/\allowbreak{}simheuristic.py} and \texttt{08/\allowbreak{}simheuristics/\allowbreak{}main.py}.
+Reusing the ILS-ESP of Activity~14, a simheuristic with short simulations, common random numbers and an elite list reproduces the stochastic scenario of Castaneda et al.\ (2022): considering uncertainty during the search reduces the expected makespan by 0.28\% on average, a modest but consistent gain, similar to the published 0.20\%, and survival analysis expresses the result as probabilities. The gain is small because the assumed variance ($0.5\,p$) is small and deterministic and stochastic quality are strongly correlated, the situation in which, according to Juan et al.\ (2022), the deterministic solution bounds the stochastic optimum well. Larger variances, the fuzzy scenarios and a parallel evaluation of the elite list are natural extensions.
 
 \begin{icsorefs}
   \bibitem{juan2015} Juan, A.A.; Faulin, J.; Grasman, S.E.; Rabe, M.; Figueira, G. A review of simheuristics: Extending metaheuristics to deal with stochastic combinatorial optimization problems. \textit{Oper.\ Res.\ Perspect.} \textbf{2015}, \textit{2}, 62--72.

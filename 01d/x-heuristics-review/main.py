@@ -37,9 +37,14 @@ def gap(value: float, ref: float, sense: str) -> float:
     return 100.0 * ((value - ref) if sense == "min" else (ref - value)) / abs(ref)
 
 
+def gain(value: float, ref: float, sense: str) -> float:
+    """Relative improvement (%) of ``value`` over ``ref`` (positive = better)."""
+    return -gap(value, ref, sense)
+
+
 def main() -> None:
     t1 = [{"problem": p, "sense": s, "obd": a, "obd_s": b, "obs": c, "gap_obd_s_vs_obd": round(gap(b, a, s), 2),
-           "gap_obs_vs_obd": round(gap(c, a, s), 2), "obs_gain_vs_obd_s": round(gap(b, c, s), 2)} for p, s, a, b, c in TABLE1]
+           "gap_obs_vs_obd": round(gap(c, a, s), 2), "obs_gain_vs_obd_s": round(gain(c, b, s), 2)} for p, s, a, b, c in TABLE1]
     t2 = [{"problem": p, "sense": s, "bks": b, "heuristic_gap": round(gap(h, b, s), 2), "bra_gap": round(gap(r, b, s), 2),
            "metaheuristic_gap": round(gap(m, b, s), 2)} for p, s, b, h, r, m in TABLE2]
     save_rows_csv(EXERCISE_DIR / "results" / "table1_gaps.csv", t1)

@@ -76,7 +76,7 @@
 
 - [x] **Actividad 3 (Diap. 16) — Artículo sobre X-Heuristics** · 👤 **Erik Chao (B)** (`B3`) · ⚖️ `1,5 pts` · [`01d/x-heuristics-review/`](01d/x-heuristics-review/)
   - [x] Revisar las referencias: Juan et al. (2023, *Annals of Operations Research*) y la tesis doctoral de Martín Solano (2025).
-  - [x] Redactar artículo tutorial de 3 páginas (taxonomía por característica del problema, aplicaciones por sector, *gaps* recalculados de Juan et al. 2023: simheurística `+5.98 %`, heurística/BRA/metaheurística `4.17`/`1.82`/`0.71 %`, conexión con el bloque B); [`paper.pdf`](01d/x-heuristics-review/report/paper.pdf).
+  - [x] Redactar artículo tutorial de 3 páginas (taxonomía por característica del problema, aplicaciones por sector, *gaps* recalculados de Juan et al. 2023: simheurística `+6.86 %`, heurística/BRA/metaheurística `4.17`/`1.82`/`0.71 %`, conexión con el bloque B); [`paper.pdf`](01d/x-heuristics-review/report/paper.pdf).
 
 ---
 
@@ -225,7 +225,7 @@
 
 - [x] **Actividad 22a (Diap. 8) — Discrete-Event Heuristics (código + paper 3 págs.)** · 👤 **Erik Chao (B)** (`B3`) · [`10/deh/`](10/deh/)
   - [x] Leer, resumir y puntuar Martin et al. (2024, BR-DEH autoadaptativo para el RCPSP): `8/10`.
-  - [x] Reproducir sus experimentos en PSPLIB (1560 instancias, 8 semillas): BEST `0.06`/`11.37`/`34.06 %` en j30/j60/j120 (artículo `0.01`/`10.91`/`32.55 %`) + ablación; [`paper.pdf`](10/deh/report/paper.pdf).
+  - [x] Reproducir sus experimentos en PSPLIB (1560 instancias, 8 semillas): BEST `0.05`/`11.40`/`34.23 %` en j30/j60/j120 (artículo `0.01`/`10.91`/`32.55 %`) + ablación; [`paper.pdf`](10/deh/report/paper.pdf).
 
 ---
 
@@ -234,7 +234,7 @@
 
 - [x] **Actividad 22b / Act. 29 (Diap. 16) — Agile Optimization (código + paper 3 págs.)** · 👤 **Erik Chao (B)** (`B3`) · [`11/agile-optimization/`](11/agile-optimization/)
   - [x] Leer, resumir y puntuar Neroni et al. (2025, algoritmo ágil para el MS-TOP): `7/10`.
-  - [x] Reproducir su Tabla 1 (28 instancias): Heur/RTMeta/IntMeta `897.0`/`1003.5`/`1051.8` (artículo `990.6`/`1043.9`/`1090.3`), conjunto vs separado `+19.5 %` (artículo `+19.9 %`); la referencia separada del artículo usa el `T_max` relajado; [`paper.pdf`](11/agile-optimization/report/paper.pdf).
+  - [x] Reproducir sus Tablas 1 y 2 (56 instancias): Heur/RTMeta/IntMeta `897.0`/`1003.1`/`1060.4` con dos fuentes (artículo `990.6`/`1043.9`/`1090.2`) y `1513.4`/`1614.6`/`1695.4` con tres (`1580.5`/`1655.8`/`1741.9`), conjunto vs separado `+20.4 %` y `+19.5 %` (artículo `+19.9 %` y `+20.3 %`); la referencia separada del artículo usa el `T_max` relajado; [`paper.pdf`](11/agile-optimization/report/paper.pdf).
 
 ---
 

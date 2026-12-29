@@ -110,7 +110,7 @@ def main() -> None:
     figures = EXERCISE_DIR / "figures"
     plot_fit_panels(data, fits, figures / "fits.png")
     plot_qq_panels(data, {n: f[0] for n, f in fits.items()}, figures / "qq_best.png")
-    render_console(text, figures / "console_fitting.png", "$ python 07/input-modeling/main.py")
+    render_console(text, figures / "console_fitting.png", "Console output: distribution fitting")
 
 
 if __name__ == "__main__":
