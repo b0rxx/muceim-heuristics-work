@@ -1,0 +1,13 @@
+{'problem': 'SPOP', 'sense': 'max', 'obd': 3377.73, 'obd_s': 3250.2, 'obs': 3314.62, 'gap_obd_s_vs_obd': 3.78, 'gap_obs_vs_obd': 1.87, 'obs_gain_vs_obd_s': 1.98}
+{'problem': 'STOP', 'sense': 'max', 'obd': 528.28, 'obd_s': 359.11, 'obs': 468.8, 'gap_obd_s_vs_obd': 32.02, 'gap_obs_vs_obd': 11.26, 'obs_gain_vs_obd_s': 30.54}
+{'problem': '2L-VRPST', 'sense': 'min', 'obd': 1549.28, 'obd_s': 1874.68, 'obs': 1825.65, 'gap_obd_s_vs_obd': 21.0, 'gap_obs_vs_obd': 17.84, 'obs_gain_vs_obd_s': 2.62}
+{'problem': 'ARPSD', 'sense': 'min', 'obd': 5412.75, 'obd_s': 6223.0, 'obs': 5669.25, 'gap_obd_s_vs_obd': 14.97, 'gap_obs_vs_obd': 4.74, 'obs_gain_vs_obd_s': 8.9}
+{'problem': 'CLRPSD', 'sense': 'min', 'obd': 98587.08, 'obd_s': 111545.99, 'obs': 111246.35, 'gap_obd_s_vs_obd': 13.14, 'gap_obs_vs_obd': 12.84, 'obs_gain_vs_obd_s': 0.27}
+{'problem': 'DPFSP', 'sense': 'min', 'obd': 4822.96, 'obd_s': 4964.81, 'obs': 4944.81, 'gap_obd_s_vs_obd': 2.94, 'gap_obs_vs_obd': 2.53, 'obs_gain_vs_obd_s': 0.4}
+{'problem': 'EVRPST', 'sense': 'min', 'obd': 16490.13, 'obd_s': 19995.73, 'obs': 19339.89, 'gap_obd_s_vs_obd': 21.26, 'gap_obs_vs_obd': 17.28, 'obs_gain_vs_obd_s': 3.28}
+{'problem': 'PFSPDP', 'sense': 'max', 'bks': 167.83, 'heuristic_gap': 2.45, 'bra_gap': 0.94, 'metaheuristic_gap': 0.54}
+{'problem': 'VRP', 'sense': 'min', 'bks': 966.31, 'heuristic_gap': 4.77, 'bra_gap': 1.97, 'metaheuristic_gap': 1.13}
+{'problem': 'PFSP', 'sense': 'min', 'bks': 7715.8, 'heuristic_gap': 2.18, 'bra_gap': 1.96, 'metaheuristic_gap': 0.55}
+{'problem': 'UFLP', 'sense': 'min', 'bks': 1200420.0, 'heuristic_gap': 4.02, 'bra_gap': 2.8, 'metaheuristic_gap': 0.26}
+{'problem': 'ARP', 'sense': 'min', 'bks': 3653.64, 'heuristic_gap': 7.41, 'bra_gap': 1.42, 'metaheuristic_gap': 1.06}
+mean OBS gain vs OBD-S: 6.86 | mean gaps heuristic/BRA/meta: [4.17, 1.82, 0.71]

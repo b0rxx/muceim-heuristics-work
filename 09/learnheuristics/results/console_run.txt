@@ -1,0 +1,18 @@
+{'instance': 'p2.3.g', 'ours_MH': 76.43, 'paper_MH': 115.34, 'ours_SH': 80.64, 'paper_SH': 137.71, 'ours_SLH': 83.01, 'paper_SLH': 165.61}
+{'instance': 'p2.3.k', 'ours_MH': 96.55, 'paper_MH': 146.76, 'ours_SH': 104.99, 'paper_SH': 179.94, 'ours_SLH': 125.9, 'paper_SLH': 237.98}
+{'instance': 'p1.3.k', 'ours_MH': 47.12, 'paper_MH': 104.0, 'ours_SH': 51.94, 'paper_SH': 101.5, 'ours_SLH': 58.98, 'paper_SLH': 134.66}
+{'instance': 'p1.4.b', 'ours_MH': 0.0, 'paper_MH': 0.0, 'ours_SH': 0.0, 'paper_SH': 0.0, 'ours_SLH': 0.0, 'paper_SLH': 1.55}
+{'instance': 'p3.2.i', 'ours_MH': 227.66, 'paper_MH': 357.87, 'ours_SH': 230.88, 'paper_SH': 382.76, 'ours_SLH': 270.3, 'paper_SLH': 403.8}
+{'instance': 'p3.2.j', 'ours_MH': 279.37, 'paper_MH': 393.39, 'ours_SH': 278.47, 'paper_SH': 393.86, 'ours_SLH': 304.68, 'paper_SLH': 427.88}
+{'instance': 'p6.4.a', 'ours_MH': 0.0, 'paper_MH': 0.0, 'ours_SH': 0.0, 'paper_SH': 0.0, 'ours_SLH': 0.0, 'paper_SLH': 0.0}
+{'instance': 'p6.4.n', 'ours_MH': 206.83, 'paper_MH': 460.76, 'ours_SH': 207.15, 'paper_SH': 540.72, 'ours_SLH': 254.92, 'paper_SLH': 593.06}
+{'instance': 'p4.3.r', 'ours_MH': 684.19, 'paper_MH': 394.31, 'ours_SH': 677.88, 'paper_SH': 655.97, 'ours_SLH': 769.58, 'paper_SLH': 683.6}
+{'instance': 'p4.3.i', 'ours_MH': 363.82, 'paper_MH': 306.14, 'ours_SH': 361.91, 'paper_SH': 411.74, 'ours_SLH': 370.39, 'paper_SLH': 447.7}
+{'instance': 'p7.2.j', 'ours_MH': 340.24, 'paper_MH': 305.9, 'ours_SH': 347.08, 'paper_SH': 379.94, 'ours_SLH': 388.58, 'paper_SLH': 414.6}
+{'instance': 'p7.3.j', 'ours_MH': 253.82, 'paper_MH': 287.94, 'ours_SH': 261.07, 'paper_SH': 349.0, 'ours_SLH': 288.47, 'paper_SLH': 390.48}
+{'instance': 'Averages', 'ours_MH': 214.67, 'paper_MH': 239.37, 'ours_SH': 216.83, 'paper_SH': 294.43, 'ours_SLH': 242.9, 'paper_SLH': 325.08}
+{'context': 'C1', 'true_multiplier': 1.0, 'predicted_multiplier': 0.9987, 'MH': 314.79, 'SH': 314.11, 'SLH': 424.58}
+{'context': 'C2', 'true_multiplier': 1.32, 'predicted_multiplier': 1.32, 'MH': 281.94, 'SH': 284.84, 'SLH': 284.82}
+{'context': 'C3', 'true_multiplier': 1.43, 'predicted_multiplier': 1.4305, 'MH': 246.47, 'SH': 251.43, 'SLH': 231.05}
+{'context': 'C4', 'true_multiplier': 1.716, 'predicted_multiplier': 1.7115, 'MH': 157.03, 'SH': 161.01, 'SLH': 177.84}
+{'context': 'C5', 'true_multiplier': 2.4024, 'predicted_multiplier': 2.4841, 'MH': 73.11, 'SH': 72.8, 'SLH': 96.21}

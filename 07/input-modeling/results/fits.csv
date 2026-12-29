@@ -1,0 +1,19 @@
+dataset,true_model,rank_aic,candidate,parameters,log_likelihood,aic,delta_aic,ks,ks_pvalue,ks_pvalue_naive,ad,ad_pvalue
+Normal,"normal(50, 10)",1,weibull,"shape=6.138, scale=55.830",-185.162,374.324,0.0,0.0611,0.916,0.987,0.1977,0.893
+Normal,"normal(50, 10)",2,normal,"mu=51.817, sigma=10.079",-186.471,376.941,2.617,0.0865,0.466,0.817,0.4033,0.362
+Normal,"normal(50, 10)",3,gamma,"shape=23.074, scale=2.246",-189.135,382.27,7.946,0.1161,0.086,0.476,0.8029,0.041
+Normal,"normal(50, 10)",4,lognormal,"mu_log=3.926, sigma_log=0.218",-191.11,386.22,11.896,0.131,0.025,0.329,1.0771,0.006
+Normal,"normal(50, 10)",5,uniform,"a=22.462, b=71.364",-194.49,392.98,18.656,0.2494,0.003,0.003,5.9326,0.002
+Normal,"normal(50, 10)",6,exponential,mean=51.817 (rate=0.0193),-247.386,496.772,122.448,0.452,0.0,0.0,14.9889,0.0
+Exponential,exponential(mean 4),1,weibull,"shape=1.183, scale=5.272",-129.236,262.471,0.0,0.1225,0.046,0.408,0.5465,0.158
+Exponential,exponential(mean 4),2,exponential,mean=4.982 (rate=0.2007),-130.291,262.583,0.112,0.122,0.185,0.413,0.8883,0.158
+Exponential,exponential(mean 4),3,gamma,"shape=1.285, scale=3.877",-129.384,262.767,0.296,0.1119,0.144,0.522,0.5048,0.222
+Exponential,exponential(mean 4),4,lognormal,"mu_log=1.169, sigma_log=1.161",-136.839,277.677,15.206,0.1284,0.046,0.352,1.1024,0.006
+Exponential,exponential(mean 4),5,uniform,"a=0.015, b=15.953",-138.435,280.871,18.4,0.3954,0.0,0.0,12.6377,0.0
+Exponential,exponential(mean 4),6,normal,"mu=4.982, sigma=4.140",-141.981,287.962,25.491,0.2319,0.0,0.008,2.6263,0.0
+Lognormal,"lognormal(2, 0.5)",1,lognormal,"mu_log=1.989, sigma_log=0.460",-131.598,267.196,0.0,0.0739,0.742,0.929,0.2915,0.642
+Lognormal,"lognormal(2, 0.5)",2,gamma,"shape=4.994, scale=1.624",-131.873,267.746,0.55,0.0804,0.59,0.877,0.3116,0.584
+Lognormal,"lognormal(2, 0.5)",3,weibull,"shape=2.335, scale=9.183",-133.686,271.372,4.176,0.1009,0.2,0.652,0.5234,0.196
+Lognormal,"lognormal(2, 0.5)",4,normal,"mu=8.107, sigma=3.712",-136.525,277.049,9.853,0.1139,0.104,0.5,0.9143,0.024
+Lognormal,"lognormal(2, 0.5)",5,uniform,"a=2.442, b=18.613",-139.159,282.319,15.123,0.3311,0.0,0.0,8.2759,0.001
+Lognormal,"lognormal(2, 0.5)",6,exponential,mean=8.107 (rate=0.1233),-154.639,311.278,44.082,0.3256,0.0,0.0,7.1444,0.0

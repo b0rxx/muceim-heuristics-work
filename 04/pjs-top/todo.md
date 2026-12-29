@@ -1,6 +1,6 @@
 # Spec & TODO — `04/pjs-top` (Actividad 11)
 
-- **Responsable:** Compañero A (`A2 — VRP / TOP / BRA`)
+- **Responsable:** Borja Albert Gramaje (A) (`A2 — VRP / TOP / BRA`)
 - **Tema / Diapositiva:** `04 GRASP and PJS Heuristic TOP` — Diapositiva 34
 - **Slides de referencia:** [04 GRASP and PJS Heuristic TOP.md](../../slides-md/04%20GRASP%20and%20PJS%20Heuristic%20TOP.md)
 - **Carga estimada:** `3 pts`

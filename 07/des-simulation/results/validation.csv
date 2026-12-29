@@ -1,0 +1,5 @@
+scenario,permutations,mismatches_simpy,max_abs_diff_simpy,max_abs_diff_closed_form
+single_no_loop,600,0,0.0,0.0
+multi_no_loop,600,0,0.0,
+single_loop,600,0,0.0,
+multi_loop,600,1,47.0,

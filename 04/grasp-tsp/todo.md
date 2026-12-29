@@ -1,6 +1,6 @@
 # Spec & TODO — `04/grasp-tsp` (Actividad 10)
 
-- **Responsable:** Compañero A (`A1 — TSP`)
+- **Responsable:** Borja Albert Gramaje (A) (`A1 — TSP`)
 - **Tema / Diapositiva:** `04 GRASP and PJS Heuristic TOP` — Diapositiva 22
 - **Slides de referencia:** [04 GRASP and PJS Heuristic TOP.md](../../slides-md/04%20GRASP%20and%20PJS%20Heuristic%20TOP.md)
 - **Carga estimada:** `2,5 pts`

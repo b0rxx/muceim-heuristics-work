@@ -1,0 +1,10 @@
+# tiny rpop-format fixture (2 assets)
+# optimal risk: 0.005
+# optimal sol:  0.5000, 0.5000
+# target_return:
+1.10
+# returns, r_i: 
+1.05, 1.15
+# covariance matrix, c_ij:
+0.01, 0.00
+0.00, 0.01

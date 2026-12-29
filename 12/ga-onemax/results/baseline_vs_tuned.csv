@@ -1,0 +1,3 @@
+config,pop_size,crossover_rate,mutation_rate,indpb,tourn_size,selection,num_generations,mean_best,success_rate,mean_gens_to_opt,std_gens_to_opt,mean_evals_to_opt,std_evals_to_opt,final_avg,mean_ms
+baseline,100,0.9,0.1,0.1,3,tournament,100,95.8,0.0,,,,,94.7943,135.421
+tuned,100,0.6,0.3,0.02,50,tournament,100,100.0,1.0,37.3,8.363,2784.3,612.3,99.404,367.621

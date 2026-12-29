@@ -1,0 +1,28 @@
+Loaded observations.xlsx: Normal n=50, Exponential n=50, Lognormal n=50
+
+Normal sample (true model normal(50, 10)); Excel mean 51.8169, Python mean 51.8169
+  rank candidate    parameters                              AIC     KS  p_KS     AD  p_AD
+  1    weibull      shape=6.138, scale=55.830            374.32  0.061  0.92  0.198  0.89
+  2    normal       mu=51.817, sigma=10.079              376.94  0.086  0.47  0.403  0.36
+  3    gamma        shape=23.074, scale=2.246            382.27  0.116  0.09  0.803  0.04
+  4    lognormal    mu_log=3.926, sigma_log=0.218        386.22  0.131  0.03  1.077  0.01
+  5    uniform      a=22.462, b=71.364                   392.98  0.249  0.00  5.933  0.00
+  6    exponential  mean=51.817 (rate=0.0193)            496.77  0.452  0.00 14.989  0.00
+
+Exponential sample (true model exponential(mean 4)); Excel mean 4.9820, Python mean 4.9820
+  rank candidate    parameters                              AIC     KS  p_KS     AD  p_AD
+  1    weibull      shape=1.183, scale=5.272             262.47  0.122  0.05  0.546  0.16
+  2    exponential  mean=4.982 (rate=0.2007)             262.58  0.122  0.18  0.888  0.16
+  3    gamma        shape=1.285, scale=3.877             262.77  0.112  0.14  0.505  0.22
+  4    lognormal    mu_log=1.169, sigma_log=1.161        277.68  0.128  0.05  1.102  0.01
+  5    uniform      a=0.015, b=15.953                    280.87  0.395  0.00 12.638  0.00
+  6    normal       mu=4.982, sigma=4.140                287.96  0.232  0.00  2.626  0.00
+
+Lognormal sample (true model lognormal(2, 0.5)); Excel mean 8.1074, Python mean 8.1074
+  rank candidate    parameters                              AIC     KS  p_KS     AD  p_AD
+  1    lognormal    mu_log=1.989, sigma_log=0.460        267.20  0.074  0.74  0.291  0.64
+  2    gamma        shape=4.994, scale=1.624             267.75  0.080  0.59  0.312  0.58
+  3    weibull      shape=2.335, scale=9.183             271.37  0.101  0.20  0.523  0.20
+  4    normal       mu=8.107, sigma=3.712                277.05  0.114  0.10  0.914  0.02
+  5    uniform      a=2.442, b=18.613                    282.32  0.331  0.00  8.276  0.00
+  6    exponential  mean=8.107 (rate=0.1233)             311.28  0.326  0.00  7.144  0.00

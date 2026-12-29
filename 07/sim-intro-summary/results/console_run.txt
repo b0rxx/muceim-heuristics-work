@@ -1,0 +1,30 @@
+Example    Quantity                          Paper       Ours
+--------------------------------------------------------------
+weights    normal_mean                      149.16    149.155
+weights    normal_sd                         25.97    25.9739
+weights    lognormal_mu                       4.99       4.99
+weights    lognormal_sigma                    0.18     0.1773
+weights    ad_normal                        0.1763     0.1763
+weights    ad_lognormal                     0.1871     0.1871
+weights    ad_normal_mle_sigma                         0.1907
+weights    ad_lognormal_mle_sigma                      0.2001
+weights    shapiro_wilk_p                              0.7743
+bootstrap  mean                              -6.79    -6.5105
+bootstrap  median                            -4.45      -4.45
+bootstrap  std                                7.51     7.5116
+bootstrap  min                              -18.32     -18.32
+bootstrap  max                                7.58       7.58
+bootstrap  std_error                          0.24     0.2375
+bootstrap  original_mean                               -6.631
+bootstrap  original_median                             -5.865
+bootstrap  original_std                                7.6986
+dice       table8_mean                       6.967      6.967
+dice       table8_std                      0.22992    0.22992
+dice       table8_ci_lower_z                6.8847     6.8847
+dice       table8_ci_upper_z                7.0493     7.0493
+dice       table8_ci_lower_t                           6.8811
+dice       table8_ci_upper_t                           7.0529
+dice       theoretical_std_of_average                 0.24152
+dice       own30_mean                                  7.0483
+dice       own30_ci_lower_t                            6.9614
+dice       own30_ci_upper_t                            7.1352

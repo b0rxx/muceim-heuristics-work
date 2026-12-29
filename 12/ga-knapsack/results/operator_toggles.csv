@@ -1,0 +1,45 @@
+instance,n,optimum,algorithm,best,mean,gap_pct,mean_gap_pct,hit_rate,time_ms,mean_gens_to_opt
+tourist,22,1030,tournament + two-point (slides),1030.0,1026.0667,0.0,0.3819,0.9,59.3531,68.7
+tourist,22,1030,tournament + one-point,1030.0,1025.0667,0.0,0.479,0.8667,76.0407,86.73
+tourist,22,1030,roulette + two-point,1030.0,1008.1333,0.0,2.123,0.6,65.8235,90.78
+tourist,22,1030,roulette + one-point,1030.0,1016.3,0.0,1.3301,0.6,63.5733,97.0
+f1,10,295,ga: tournament + two-point (slides),295.0,295.0,0.0,0.0,1.0,71.6707,7.93
+f1,10,295,ga: tournament + one-point,295.0,295.0,0.0,0.0,1.0,70.0079,8.1
+f1,10,295,ga: roulette + two-point,295.0,295.0,0.0,0.0,1.0,47.0897,8.0
+f1,10,295,ga: roulette + one-point,295.0,295.0,0.0,0.0,1.0,43.2194,6.83
+f2,20,1024,ga: tournament + two-point (slides),1024.0,1024.0,0.0,0.0,1.0,95.9757,35.0
+f2,20,1024,ga: tournament + one-point,1024.0,1024.0,0.0,0.0,1.0,91.0159,26.43
+f2,20,1024,ga: roulette + two-point,1024.0,1023.2,0.0,0.0781,0.8667,69.8216,82.27
+f2,20,1024,ga: roulette + one-point,1024.0,1022.5333,0.0,0.1432,0.8333,64.0094,71.96
+f3,4,35,ga: tournament + two-point (slides),35.0,35.0,0.0,0.0,1.0,62.4599,1.33
+f3,4,35,ga: tournament + one-point,35.0,35.0,0.0,0.0,1.0,59.3345,1.0
+f3,4,35,ga: roulette + two-point,35.0,35.0,0.0,0.0,1.0,35.2129,1.03
+f3,4,35,ga: roulette + one-point,35.0,35.0,0.0,0.0,1.0,32.5591,1.0
+f4,4,23,ga: tournament + two-point (slides),23.0,23.0,0.0,0.0,1.0,61.6264,1.0
+f4,4,23,ga: tournament + one-point,23.0,23.0,0.0,0.0,1.0,58.9051,1.0
+f4,4,23,ga: roulette + two-point,23.0,23.0,0.0,0.0,1.0,35.0342,1.0
+f4,4,23,ga: roulette + one-point,23.0,23.0,0.0,0.0,1.0,32.4861,1.0
+f5,15,481.069,ga: tournament + two-point (slides),481.0694,481.0694,0.0,0.0,1.0,79.7597,11.63
+f5,15,481.069,ga: tournament + one-point,481.0694,481.0694,0.0,0.0,1.0,75.7704,10.43
+f5,15,481.069,ga: roulette + two-point,481.0694,481.0694,0.0,0.0,1.0,54.557,23.43
+f5,15,481.069,ga: roulette + one-point,481.0694,481.0694,0.0,0.0,1.0,51.073,22.27
+f6,10,52,ga: tournament + two-point (slides),52.0,52.0,0.0,0.0,1.0,70.8936,4.33
+f6,10,52,ga: tournament + one-point,52.0,52.0,0.0,0.0,1.0,68.0784,2.87
+f6,10,52,ga: roulette + two-point,52.0,52.0,0.0,0.0,1.0,45.7929,3.4
+f6,10,52,ga: roulette + one-point,52.0,52.0,0.0,0.0,1.0,41.7684,2.87
+f7,7,107,ga: tournament + two-point (slides),107.0,106.9333,0.0,0.0623,0.9667,64.4766,31.86
+f7,7,107,ga: tournament + one-point,107.0,106.8667,0.0,0.1246,0.9333,62.7683,25.68
+f7,7,107,ga: roulette + two-point,107.0,107.0,0.0,0.0,1.0,39.9626,7.27
+f7,7,107,ga: roulette + one-point,107.0,107.0,0.0,0.0,1.0,36.781,4.57
+f8,23,9767,ga: tournament + two-point (slides),9767.0,9766.4667,0.0,0.0055,0.8,95.0924,87.71
+f8,23,9767,ga: tournament + one-point,9767.0,9766.4667,0.0,0.0055,0.7667,89.124,128.13
+f8,23,9767,ga: roulette + two-point,9767.0,9765.8,0.0,0.0123,0.5667,68.1567,121.47
+f8,23,9767,ga: roulette + one-point,9767.0,9764.7333,0.0,0.0232,0.4,63.9418,138.08
+f9,5,130,ga: tournament + two-point (slides),130.0,130.0,0.0,0.0,1.0,62.0397,1.03
+f9,5,130,ga: tournament + one-point,130.0,130.0,0.0,0.0,1.0,38.542,1.03
+f9,5,130,ga: roulette + two-point,130.0,130.0,0.0,0.0,1.0,23.5658,1.07
+f9,5,130,ga: roulette + one-point,130.0,130.0,0.0,0.0,1.0,21.3796,1.1
+f10,20,1025,ga: tournament + two-point (slides),1025.0,1025.0,0.0,0.0,1.0,58.298,29.03
+f10,20,1025,ga: tournament + one-point,1025.0,1025.0,0.0,0.0,1.0,57.1883,24.6
+f10,20,1025,ga: roulette + two-point,1025.0,1024.6,0.0,0.039,0.9333,43.0971,82.36
+f10,20,1025,ga: roulette + one-point,1025.0,1024.0,0.0,0.0976,0.8333,39.8952,75.92

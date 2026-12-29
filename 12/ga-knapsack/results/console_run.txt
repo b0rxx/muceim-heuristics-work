@@ -1,0 +1,278 @@
+Exact DP on the tourist instance (22 items, capacity 400): optimum 1030 at weight 396, 0.57 ms
+
+== Knapsack_GA.py (tourist, seed 0) ==
+Generation 1: Best value in gen = 755
+Generation 2: Best value in gen = 805
+Generation 3: Best value in gen = 905
+Generation 4: Best value in gen = 905
+Generation 5: Best value in gen = 930
+Generation 6: Best value in gen = 940
+Generation 7: Best value in gen = 940
+Generation 8: Best value in gen = 950
+Generation 9: Best value in gen = 950
+Generation 10: Best value in gen = 950
+Generation 11: Best value in gen = 950
+Generation 12: Best value in gen = 950
+Generation 13: Best value in gen = 950
+Generation 14: Best value in gen = 1002
+Generation 15: Best value in gen = 1002
+Generation 16: Best value in gen = 1002
+Generation 17: Best value in gen = 1002
+Generation 18: Best value in gen = 1002
+Generation 19: Best value in gen = 1002
+Generation 20: Best value in gen = 1002
+Generation 21: Best value in gen = 1002
+Generation 22: Best value in gen = 1002
+Generation 23: Best value in gen = 1002
+Generation 24: Best value in gen = 1002
+Generation 25: Best value in gen = 1002
+Generation 26: Best value in gen = 1002
+Generation 27: Best value in gen = 1002
+Generation 28: Best value in gen = 1002
+Generation 29: Best value in gen = 1002
+Generation 30: Best value in gen = 1002
+Generation 31: Best value in gen = 1002
+Generation 32: Best value in gen = 1002
+Generation 33: Best value in gen = 1002
+Generation 34: Best value in gen = 1002
+Generation 35: Best value in gen = 1002
+Generation 36: Best value in gen = 1002
+Generation 37: Best value in gen = 1002
+Generation 38: Best value in gen = 1002
+Generation 39: Best value in gen = 1002
+Generation 40: Best value in gen = 1002
+Generation 41: Best value in gen = 1002
+Generation 42: Best value in gen = 1002
+Generation 43: Best value in gen = 1002
+Generation 44: Best value in gen = 1002
+Generation 45: Best value in gen = 1002
+Generation 46: Best value in gen = 1002
+Generation 47: Best value in gen = 1002
+Generation 48: Best value in gen = 1002
+Generation 49: Best value in gen = 1002
+Generation 50: Best value in gen = 1002
+Generation 51: Best value in gen = 1002
+Generation 52: Best value in gen = 1002
+Generation 53: Best value in gen = 1002
+Generation 54: Best value in gen = 1002
+Generation 55: Best value in gen = 1002
+Generation 56: Best value in gen = 1002
+Generation 57: Best value in gen = 1002
+Generation 58: Best value in gen = 1002
+Generation 59: Best value in gen = 1002
+Generation 60: Best value in gen = 1002
+Generation 61: Best value in gen = 1002
+Generation 62: Best value in gen = 1002
+Generation 63: Best value in gen = 1002
+Generation 64: Best value in gen = 1002
+Generation 65: Best value in gen = 1030
+Generation 66: Best value in gen = 1030
+Generation 67: Best value in gen = 1030
+Generation 68: Best value in gen = 1030
+Generation 69: Best value in gen = 1030
+Generation 70: Best value in gen = 1030
+Generation 71: Best value in gen = 1030
+Generation 72: Best value in gen = 1030
+Generation 73: Best value in gen = 1030
+Generation 74: Best value in gen = 1030
+Generation 75: Best value in gen = 1030
+Generation 76: Best value in gen = 1030
+Generation 77: Best value in gen = 1030
+Generation 78: Best value in gen = 1030
+Generation 79: Best value in gen = 1030
+Generation 80: Best value in gen = 1030
+Generation 81: Best value in gen = 1030
+Generation 82: Best value in gen = 1030
+Generation 83: Best value in gen = 1030
+Generation 84: Best value in gen = 1030
+Generation 85: Best value in gen = 1030
+Generation 86: Best value in gen = 1030
+Generation 87: Best value in gen = 1030
+Generation 88: Best value in gen = 1030
+Generation 89: Best value in gen = 1030
+Generation 90: Best value in gen = 1030
+Generation 91: Best value in gen = 1030
+Generation 92: Best value in gen = 1030
+Generation 93: Best value in gen = 1030
+Generation 94: Best value in gen = 1030
+Generation 95: Best value in gen = 1030
+Generation 96: Best value in gen = 1030
+Generation 97: Best value in gen = 1030
+Generation 98: Best value in gen = 1030
+Generation 99: Best value in gen = 1030
+Generation 100: Best value in gen = 1030
+Generation 101: Best value in gen = 1030
+Generation 102: Best value in gen = 1030
+Generation 103: Best value in gen = 1030
+Generation 104: Best value in gen = 1030
+Generation 105: Best value in gen = 1030
+Generation 106: Best value in gen = 1030
+Generation 107: Best value in gen = 1030
+Generation 108: Best value in gen = 1030
+Generation 109: Best value in gen = 1030
+Generation 110: Best value in gen = 1030
+Generation 111: Best value in gen = 1030
+Generation 112: Best value in gen = 1030
+Generation 113: Best value in gen = 1030
+Generation 114: Best value in gen = 1030
+Generation 115: Best value in gen = 1030
+Generation 116: Best value in gen = 1030
+Generation 117: Best value in gen = 1030
+Generation 118: Best value in gen = 1030
+Generation 119: Best value in gen = 1030
+Generation 120: Best value in gen = 1030
+Generation 121: Best value in gen = 1030
+Generation 122: Best value in gen = 1030
+Generation 123: Best value in gen = 1030
+Generation 124: Best value in gen = 1030
+Generation 125: Best value in gen = 1030
+Generation 126: Best value in gen = 1030
+Generation 127: Best value in gen = 1030
+Generation 128: Best value in gen = 1030
+Generation 129: Best value in gen = 1030
+Generation 130: Best value in gen = 1030
+Generation 131: Best value in gen = 1030
+Generation 132: Best value in gen = 1030
+Generation 133: Best value in gen = 1030
+Generation 134: Best value in gen = 1030
+Generation 135: Best value in gen = 1030
+Generation 136: Best value in gen = 1030
+Generation 137: Best value in gen = 1030
+Generation 138: Best value in gen = 1030
+Generation 139: Best value in gen = 1030
+Generation 140: Best value in gen = 1030
+Generation 141: Best value in gen = 1030
+Generation 142: Best value in gen = 1030
+Generation 143: Best value in gen = 1030
+Generation 144: Best value in gen = 1030
+Generation 145: Best value in gen = 1030
+Generation 146: Best value in gen = 1030
+Generation 147: Best value in gen = 1030
+Generation 148: Best value in gen = 1030
+Generation 149: Best value in gen = 1030
+Generation 150: Best value in gen = 1030
+Generation 151: Best value in gen = 1030
+Generation 152: Best value in gen = 1030
+Generation 153: Best value in gen = 1030
+Generation 154: Best value in gen = 1030
+Generation 155: Best value in gen = 1030
+Generation 156: Best value in gen = 1030
+Generation 157: Best value in gen = 1030
+Generation 158: Best value in gen = 1030
+Generation 159: Best value in gen = 1030
+Generation 160: Best value in gen = 1030
+Generation 161: Best value in gen = 1030
+Generation 162: Best value in gen = 1030
+Generation 163: Best value in gen = 1030
+Generation 164: Best value in gen = 1030
+Generation 165: Best value in gen = 1030
+Generation 166: Best value in gen = 1030
+Generation 167: Best value in gen = 1030
+Generation 168: Best value in gen = 1030
+Generation 169: Best value in gen = 1030
+Generation 170: Best value in gen = 1030
+Generation 171: Best value in gen = 1030
+Generation 172: Best value in gen = 1030
+Generation 173: Best value in gen = 1030
+Generation 174: Best value in gen = 1030
+Generation 175: Best value in gen = 1030
+Generation 176: Best value in gen = 1030
+Generation 177: Best value in gen = 1030
+Generation 178: Best value in gen = 1030
+Generation 179: Best value in gen = 1030
+Generation 180: Best value in gen = 1030
+Generation 181: Best value in gen = 1030
+Generation 182: Best value in gen = 1030
+Generation 183: Best value in gen = 1030
+Generation 184: Best value in gen = 1030
+Generation 185: Best value in gen = 1030
+Generation 186: Best value in gen = 1030
+Generation 187: Best value in gen = 1030
+Generation 188: Best value in gen = 1030
+Generation 189: Best value in gen = 1030
+Generation 190: Best value in gen = 1030
+Generation 191: Best value in gen = 1030
+Generation 192: Best value in gen = 1030
+Generation 193: Best value in gen = 1030
+Generation 194: Best value in gen = 1030
+Generation 195: Best value in gen = 1030
+Generation 196: Best value in gen = 1030
+Generation 197: Best value in gen = 1030
+Generation 198: Best value in gen = 1030
+Generation 199: Best value in gen = 1030
+Generation 200: Best value in gen = 1030
+Best sol overall: [1, 1, 1, 1, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 1, 0]
+Best value overall: 1030
+
+== Tourist instance: 30 seeds per operator combination (pop 50, 200 generations, mutation 0.1) ==
+Operators                            Best     Mean   Hit  GensToOpt   ms/run
+tournament + two-point (slides)      1030  1026.07  0.90       68.7     59.4
+tournament + one-point               1030  1025.07  0.87       86.7     76.0
+roulette + two-point                 1030  1008.13  0.60       90.8     65.8
+roulette + one-point                 1030  1016.30  0.60       97.0     63.6
+
+== Pisinger f1-f10: GA vs. greedy and random search (30 seeds, 10,000 evaluations) ==
+Inst    n  Optimum Algorithm                              Best      Mean    Gap% MeanGap%   Hit       ms
+f1     10      295 greedy-ratio                         294.00    294.00   0.339    0.339  0.00     0.04
+f1     10      295 greedy-value                         288.00    288.00   2.373    2.373  0.00     0.03
+f1     10      295 random-search-10000                  295.00    295.00   0.000    0.000  1.00   113.51
+f1     10      295 random-search-10000-worst-ratio      295.00    295.00   0.000    0.000  1.00   132.05
+f1     10      295 ga                                   295.00    295.00   0.000    0.000  1.00    71.67
+f2     20     1024 greedy-ratio                        1018.00   1018.00   0.586    0.586  0.00     0.04
+f2     20     1024 greedy-value                        1024.00   1024.00   0.000    0.000  1.00     0.04
+f2     20     1024 random-search-10000                 1018.00    972.40   0.586    5.039  0.00    42.18
+f2     20     1024 random-search-10000-worst-ratio     1024.00    990.77   0.000    3.245  0.03    41.97
+f2     20     1024 ga                                  1024.00   1024.00   0.000    0.000  1.00    95.98
+f3      4       35 greedy-ratio                          35.00     35.00   0.000    0.000  1.00     0.02
+f3      4       35 greedy-value                          28.00     28.00  20.000   20.000  0.00     0.01
+f3      4       35 random-search-10000                   35.00     35.00   0.000    0.000  1.00    65.33
+f3      4       35 random-search-10000-worst-ratio       35.00     35.00   0.000    0.000  1.00    72.21
+f3      4       35 ga                                    35.00     35.00   0.000    0.000  1.00    62.46
+f4      4       23 greedy-ratio                          16.00     16.00  30.435   30.435  0.00     0.02
+f4      4       23 greedy-value                          23.00     23.00   0.000    0.000  1.00     0.01
+f4      4       23 random-search-10000                   23.00     23.00   0.000    0.000  1.00    90.64
+f4      4       23 random-search-10000-worst-ratio       23.00     23.00   0.000    0.000  1.00   102.57
+f4      4       23 ga                                    23.00     23.00   0.000    0.000  1.00    61.63
+f5     15  481.069 greedy-ratio                         481.07    481.07   0.000    0.000  1.00     0.04
+f5     15  481.069 greedy-value                         481.07    481.07   0.000    0.000  1.00     0.03
+f5     15  481.069 random-search-10000                  481.07    473.04   0.000    1.668  0.30   112.13
+f5     15  481.069 random-search-10000-worst-ratio      481.07    481.07   0.000    0.000  1.00   134.09
+f5     15  481.069 ga                                   481.07    481.07   0.000    0.000  1.00    79.76
+f6     10       52 greedy-ratio                          52.00     52.00   0.000    0.000  1.00     0.03
+f6     10       52 greedy-value                          43.00     43.00  17.308   17.308  0.00     0.03
+f6     10       52 random-search-10000                   52.00     52.00   0.000    0.000  1.00   120.13
+f6     10       52 random-search-10000-worst-ratio       52.00     52.00   0.000    0.000  1.00   142.77
+f6     10       52 ga                                    52.00     52.00   0.000    0.000  1.00    70.89
+f7      7      107 greedy-ratio                         102.00    102.00   4.673    4.673  0.00     0.03
+f7      7      107 greedy-value                         107.00    107.00   0.000    0.000  1.00     0.02
+f7      7      107 random-search-10000                  107.00    107.00   0.000    0.000  1.00   101.81
+f7      7      107 random-search-10000-worst-ratio      107.00    107.00   0.000    0.000  1.00   118.63
+f7      7      107 ga                                   107.00    106.93   0.000    0.062  0.97    64.48
+f8     23     9767 greedy-ratio                        9751.00   9751.00   0.164    0.164  0.00     0.04
+f8     23     9767 greedy-value                        9765.00   9765.00   0.021    0.021  0.00     0.04
+f8     23     9767 random-search-10000                 9767.00   9759.10   0.000    0.081  0.03   113.57
+f8     23     9767 random-search-10000-worst-ratio     9767.00   9766.47   0.000    0.005  0.73   142.51
+f8     23     9767 ga                                  9767.00   9766.47   0.000    0.005  0.80    95.09
+f9      5      130 greedy-ratio                         130.00    130.00   0.000    0.000  1.00     0.03
+f9      5      130 greedy-value                         130.00    130.00   0.000    0.000  1.00     0.03
+f9      5      130 random-search-10000                  130.00    130.00   0.000    0.000  1.00    47.08
+f9      5      130 random-search-10000-worst-ratio      130.00    130.00   0.000    0.000  1.00    50.24
+f9      5      130 ga                                   130.00    130.00   0.000    0.000  1.00    62.04
+f10    20     1025 greedy-ratio                        1019.00   1019.00   0.585    0.585  0.00     0.02
+f10    20     1025 greedy-value                        1025.00   1025.00   0.000    0.000  1.00     0.02
+f10    20     1025 random-search-10000                 1025.00    971.77   0.000    5.194  0.03    26.92
+f10    20     1025 random-search-10000-worst-ratio     1025.00    986.87   0.000    3.720  0.03    26.42
+f10    20     1025 ga                                  1025.00   1025.00   0.000    0.000  1.00    58.30
+
+Averages over f1-f10 (mean gap %, hit rate):
+  greedy-ratio                         3.678   0.40
+  greedy-value                         3.970   0.60
+  random-search-10000                  1.198   0.64
+  random-search-10000-worst-ratio      0.697   0.78
+  ga                                   0.007   0.98
+
+Averages over f1-f10 for the GA operator combinations (mean gap %, hit rate):
+  tournament + two-point (slides)      0.007   0.98
+  tournament + one-point               0.013   0.97
+  roulette + two-point                 0.013   0.94
+  roulette + one-point                 0.026   0.91

@@ -1,6 +1,6 @@
 # Spec & TODO — `01b/greedy-tsp` (Actividad 2)
 
-- **Responsable:** Compañero A (`A1 — TSP`)
+- **Responsable:** Borja Albert Gramaje (A) (`A1 — TSP`)
 - **Tema / Diapositiva:** `01b Metaheuristic Optimization` — Diapositiva 26
 - **Slides de referencia:** [01b Metaheuristic Optimization.md](../../slides-md/01b%20Metaheuristic%20Optimization.md)
 - **Carga estimada:** `2 pts`

@@ -1,0 +1,46 @@
+% One-slide presentation (16:9), Activity 8. Built with article + geometry (no beamer).
+\documentclass[10pt]{article}
+\usepackage[paperwidth=16cm,paperheight=9cm,margin=0.45cm,top=0.25cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{xcolor,booktabs}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\definecolor{slidebar}{RGB}{31,78,121}
+
+\begin{document}
+\noindent\colorbox{slidebar}{\parbox{\dimexpr\linewidth-2\fboxsep}{\color{white}\bfseries\small SHARP and RandSHARP for the Capacitated Arc Routing Problem \hfill {\footnotesize Gonz\'alez-Mart\'in et al., \emph{AI Commun.} 25 (2012) 173--189}}}
+
+\vspace{0.6em}
+\footnotesize
+\begin{minipage}[t]{0.52\linewidth}
+\textbf{Problem.} CARP: demands lie on the edges of a sparse road graph (waste collection, winter gritting, meter reading); vehicles of limited capacity leave and return to a depot.
+
+\medskip
+\textbf{Idea.} \emph{SHARP}: a Clarke--Wright-style savings heuristic for arcs (merge routes that serve edges, ranked by distance saving), instead of the classical Path Scanning heuristic (PSH).
+
+\medskip
+\textbf{Biased randomization.} \emph{RandSHARP} / \emph{RandPSH}: multi-start; the next merge/edge is drawn from the \emph{whole} sorted list with a \textbf{geometric} distribution: the top candidate is the most likely, but every run differs. One parameter, no local search.
+\end{minipage}
+\hfill\begin{minipage}[t]{0.45\linewidth}
+\textbf{Experiments.} 87 instances (gdb, val, egl, kshs), 10 replicas of 180~s, BEST10 and AVG10 gaps to the BKS.
+
+\medskip
+\begin{tabular}{lrr}
+\toprule
+Method & BEST10 & AVG10 \\
+\midrule
+PSH (deterministic) & \multicolumn{2}{c}{15.20\%} \\
+SHARP (deterministic) & \multicolumn{2}{c}{9.05\%} \\
+RandPSH & 4.62\% & 5.20\% \\
+\textbf{RandSHARP} & \textbf{1.10\%} & \textbf{1.78\%} \\
+\bottomrule
+\end{tabular}
+
+\medskip
+\textbf{Take-away.} A good constructive heuristic + skewed random sampling = a competitive, almost parameter-free algorithm; ANOVA confirms RandSHARP $>$ RandPSH.
+\end{minipage}
+
+\end{document}

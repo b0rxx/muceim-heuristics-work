@@ -1,0 +1,126 @@
+\documentclass[9.5pt]{article}
+\usepackage{../../../shared/paper/icso_paper}
+\seticsoauthor{Erik Chao}
+
+\begin{document}
+
+\icsoheader
+  {Activity 8 (03a) --- Block B3}
+  {Biased Randomization of Heuristics in the Literature: A Reproducible Bibliographic Search by Application Area and Two Commented Summaries with One-Slide Presentations}
+  {Biased-randomized algorithms (BRAs) turn a constructive heuristic into a probabilistic one by drawing the next element from the sorted candidate list with a skewed distribution. This paper reviews where the term ``biased randomization'' appears in the literature and summarizes two of the papers presented in the slides. The exercise suggests Scopus or Google Scholar; as a methodological choice we used OpenAlex, an open index of scholarly works with a reproducible API (its counts can differ from those of Scopus, which we did not query), through a script that downloads the matching records, filters them with an exact regular expression and assigns an application area with keyword rules. Of 1{,}174 records retrieved on 27 December 2026, \textbf{119} contain the exact term in the title or the abstract. Vehicle routing dominates with \textbf{50} papers (42.0\%), followed by production scheduling (12), facility location (8), team orienteering and drones (8), telecommunications and computing (7) and arc routing (7). We then summarize Gonz\'alez-Mart\'in et al.\ (2012), whose RandSHARP reaches an average gap of \textbf{1.10\%} on 87 arc routing instances, and Juan et al.\ (2011), whose SR-GCWS-CS matches or improves all 33 CVRP benchmarks tested, with one slide for each.}
+  {biased randomization; biased-randomized algorithms; literature review; bibliometrics; vehicle routing}
+
+\section{Introduction}
+
+Constructive heuristics such as the Clarke--Wright savings (CWS) or NEH build good solutions in milliseconds, but always the same one. Biased randomization keeps their logic while making them probabilistic: instead of always taking the best candidate, the candidate in position $k$ of the sorted list is chosen with a decreasing probability, typically geometric, $P(k)=\beta(1-\beta)^{k-1}$~\cite{grasas2017}. Our contributions are \emph{(i)} a reproducible search in an open index; \emph{(ii)} a table and a time series by application area; and \emph{(iii)} two commented summaries of papers of the slides, each with a one-slide presentation.
+
+\section{Search Methodology}
+
+\textbf{Source and query.} The exercise asks for Google Scholar or Scopus. Neither can be queried programmatically without a license, so we chose the OpenAlex API, which indexes about 250 million works and searches titles and abstracts. This choice makes the search reproducible, but it is a limitation: OpenAlex and Scopus index different sets of venues, so the counts below can differ from those of Scopus or Google Scholar, and we report no counts from them. The query was
+\texttt{("biased randomization" OR "biased randomisation" OR "biased-randomized" OR "biased-randomised") AND (heuristic OR heuristics OR metaheuristic OR metaheuristics OR algorithm OR optimization OR optimisation)}; the second clause removes most clinical-trial papers, where ``biased coin'' randomization is a different concept. OpenAlex stems words and ignores hyphens, so the 1{,}174 records returned include near matches; we keep only the 119 whose title or abstract matches the regular expression \texttt{biased[\textbackslash s-]*randomi[sz](ation|ed|ing)}, and remove duplicate titles.
+
+\textbf{Classification.} Each paper is assigned to the first area of an ordered list whose keywords start a word of its title or abstract. Two categories collect hits with another meaning of the words: \emph{BRIO} (biased randomized insertion order, an incremental construction in computational geometry) and causal inference in statistics. Uncertain cases were checked by hand, but a few remain imperfect, so shares are approximate. Two limitations apply: OpenAlex has no abstract for some records, so papers that use the term only in the full text are missed, and the counts for 2026 are incomplete.
+
+\begin{icsoalg}{Algorithm 1. Search and classification pipeline.}
+  \item \algkw{procedure} \algfn{Review}($Q, E, \mathcal{A}$) \algcmt{query $Q$, exact pattern $E$, ordered areas $\mathcal{A}$}
+  \item \quad $W \leftarrow$ OpenAlex works whose title or abstract match $Q$ (200 per page, pauses and back-off); store $W$ with the query date; \; $P \leftarrow \emptyset$
+  \item \quad \algkw{for each} $w \in W$ \algkw{do}
+  \item \quad\quad $\text{text} \leftarrow \text{title}(w)\ +$ abstract rebuilt from its inverted index
+  \item \quad\quad \algkw{if} $E$ matches text \algkw{and} the title is new \algkw{then}
+  \item \quad\quad\quad $a \leftarrow$ first area of $\mathcal{A}$ with a keyword that starts a word of text (else ``Other''); \; $P \leftarrow P \cup \{(w, a)\}$ \algkw{end if}
+  \item \quad \algkw{end for}
+  \item \quad \algkw{return} per area: papers, share, first year, most cited paper; papers per year
+  \item \algkw{end procedure}
+\end{icsoalg}
+
+\section{Our Implementation}
+
+The script caches the downloaded records with the query date, so the analysis can be repeated offline. Listing~1 shows the exact-term filter, the ordered area rules and the filtering loop.
+
+\begin{icsocode}[caption={Exact-term filter, ordered area rules and filtering loop of the search script.}]
+EXACT = re.compile(r"biased[\s-]*randomi[sz](?:ation|ed|ing)", re.IGNORECASE)
+AREAS = (  # checked in this order, first match wins
+    ("Arc routing", ("arc routing", "carp", "rural postman")),
+    ("Vehicle routing", ("vehicle routing", "vrp", "routing problem", "delivery", "fleet", "waste collection")),
+    # ...
+)
+def classify(text: str) -> str:
+    low = text.lower()
+    for area, keys in AREAS:
+        if any(re.search(r"\b" + re.escape(k), low) for k in keys):
+            return area
+    return "Other / methodological"
+for w in raw["works"]:
+    title = w.get("title") or ""
+    text = f"{title} {abstract_text(w.get('abstract_inverted_index'))}"
+    if not EXACT.search(text) or title.lower() in seen:
+        continue
+    seen.add(title.lower())
+    papers.append({"year": w.get("publication_year"), "title": title, "area": classify(text)})
+\end{icsocode}
+
+\section{Results: Table by Application Area}
+
+\begin{table}[H]
+\centering
+\caption{Papers with the exact term ``biased randomization/randomized'' in OpenAlex (27 December 2026), by application area.}
+\label{tab:areas}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrp{8.6cm}}
+\toprule
+\textbf{Application area} & \textbf{Papers} & \textbf{Share} & \textbf{Since} & \textbf{Most cited paper of the area} \\
+\midrule
+Vehicle routing & 50 & 42.0\% & 2011 & Horizontal cooperation in integrated routing and facility location (2017, 113 cit.) \\
+Production scheduling & 12 & 10.1\% & 2012 & BR simheuristic for the distributed assembly PFSP (2017, 147 cit.) \\
+Location and network design & 8 & 6.7\% & 2018 & BR algorithm for capacitated facility location with soft constraints (2019) \\
+Team orienteering / drones & 8 & 6.7\% & 2019 & Routing drones in smart cities: BR algorithm for the TOP in real time (2020) \\
+Telecommunications and computing & 7 & 5.9\% & 2016 & Mobile cloud computing in smart cities via randomized algorithms (2016) \\
+Arc routing & 7 & 5.9\% & 2012 & Simheuristic for the arc routing problem with stochastic demands (2017, 85 cit.) \\
+Finance and insurance & 6 & 5.0\% & 2019 & BR iterated local search for rich portfolio optimization (2019, 50 cit.) \\
+Methodology and surveys & 4 & 3.4\% & 2011 & BR of heuristics using skewed distributions: a survey (2017, 137 cit.) \\
+Robotics, marketing, health, supply chain & 7 & 5.9\% & 2016 & Mobile-robot route planning with BRRT and A* (2024, 25 cit.) \\
+Other optimization & 4 & 3.4\% & 2005 & Value-biased randomization of heuristics (2005, 67 cit.) \\
+Other meanings (BRIO, statistics) & 6 & 5.0\% & 2003 & Incremental constructions con BRIO (2003, 131 cit.) \\
+\midrule
+\textbf{Total} & \textbf{119} & 100\% & 2003 & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:areas} and Figure~\ref{fig:years} (left) show a field born in routing: the first optimization uses with the term appear in 2011--2012 (CVRP and arc routing), the volume grows to a peak of 13--14 papers a year in 2019--2020, and the applications spread to scheduling, location, orienteering with drones, finance and telecommunications. Routing still accounts for almost half of the papers if arc routing and orienteering are added (65 of 119). The most cited works confirm two trends of the course: BRAs are frequently the core of simheuristics (DAPFSP, stochastic ARP) and they are applied to real-time problems (drones, mobile cloud computing).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.45\linewidth]{../figures/papers_per_year.png}\hfill
+  \includegraphics[width=0.53\linewidth]{../figures/slide_gonzalez2012.png}
+  \caption{Left: papers per year and area (five largest areas). Right: one-slide presentation of Gonz\'alez-Mart\'in et al.\ (2012).}
+  \label{fig:years}
+\end{figure}
+
+\section{Summary of Gonz\'alez-Mart\'in et al.\ (2012): SHARP and RandSHARP for the Arc Routing Problem}
+
+In the capacitated arc routing problem (CARP), demands lie on the edges of a sparse road graph, as in waste collection, winter gritting or meter reading. The paper proposes SHARP, a savings heuristic for arcs inspired by CWS, and compares it with the classical Path Scanning heuristic (PSH). Both are then turned into multi-start BRAs, RandSHARP and RandPSH, by drawing the next element from the sorted list with a geometric distribution; there is a single parameter and no local search. On 87 instances of the gdb, val, egl and kshs sets, with 10 replicas of 180~s, the average gaps to the best-known solutions are 15.20\% for PSH and 9.05\% for SHARP, and the BEST10 (AVG10) gaps are 4.62\% (5.20\%) for RandPSH and 1.10\% (1.78\%) for RandSHARP~\cite{gonzalez2012}. ANOVA tests confirm the differences. \emph{Comment.} The paper is a clear demonstration that the quality of the base heuristic matters as much as the randomization: the same BR mechanism gives a gap four times smaller on SHARP than on PSH. Its limitations are the absence of a local search (acknowledged by the authors) and of a comparison with state-of-the-art CARP metaheuristics under the same time.
+
+\section{Summary of Juan et al.\ (2011): Monte Carlo, Cache and Splitting for the CVRP}
+
+SR-GCWS-CS randomizes the CWS heuristic for the capacitated vehicle routing problem: at each merge, the edge is drawn from the savings list with a geometric distribution whose parameter is itself drawn from $U(a,b)$. Two techniques accelerate the search: a cache (hash table) that keeps the best order found for each set of customers served by one route and reuses it in new solutions, and 56 geometric splitting policies that divide the best solution into regions solved again as smaller VRPs~\cite{juan2011}. On 33 classical benchmarks (sets A, B, E, F, M and P, 63 nodes on average), a multi-threaded C implementation matches or improves the best-known solution in all of them when distances are not rounded (mean gap $-0.54\%$) in 29~s on average. \emph{Comment.} The algorithm shows how far a simple constructive heuristic can go with BR, memory and decomposition, with almost no tuning; on the other hand, the comparison uses real-valued distances while most BKS are reported with rounded ones, which the authors discuss, and the 56 splitting policies are a hand-crafted component. Figure~\ref{fig:slide2} gives its one-slide presentation.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.62\linewidth]{../figures/slide_juan2011.png}
+  \caption{One-slide presentation of Juan et al.\ (2011).}
+  \label{fig:slide2}
+\end{figure}
+
+\section{Conclusions}
+
+A reproducible search in an open index finds 119 papers that use the term ``biased randomization'' in their title or abstract; they started in vehicle and arc routing in 2011--2012 and now cover scheduling, location, orienteering with drones, finance, telecommunications and other areas, with a peak around 2019--2021. The two summarized papers illustrate the two ingredients of the method: a good constructive heuristic (SHARP versus PSH) and complementary techniques that make the randomized search efficient (cache and splitting). Activities 14, 19 and 22a of this block reuse the same idea in flow shops and project scheduling.
+
+\begin{icsorefs}
+  \bibitem{grasas2017} Grasas, A.; Juan, A.A.; Faulin, J.; de Armas, J.; Ramalhinho, H. Biased randomization of heuristics using skewed probability distributions: a survey and some applications. \textit{Comput.\ Ind.\ Eng.} \textbf{2017}, \textit{110}, 216--228.
+  \bibitem{gonzalez2012} Gonz\'alez-Mart\'in, S.; Juan, A.A.; Riera, D.; Castell\`a, Q.; Mu\~noz, R.; P\'erez, A. Development and assessment of the SHARP and RandSHARP algorithms for the arc routing problem. \textit{AI Commun.} \textbf{2012}, \textit{25}, 173--189.
+  \bibitem{juan2011} Juan, A.A.; Faulin, J.; Jorba, J.; Riera, D.; Masip, D.; Barrios, B. On the use of Monte Carlo simulation, cache and splitting techniques to improve the Clarke and Wright savings heuristics. \textit{J.\ Oper.\ Res.\ Soc.} \textbf{2011}, \textit{62}(6), 1085--1097.
+\end{icsorefs}
+
+\end{document}

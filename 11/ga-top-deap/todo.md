@@ -1,6 +1,6 @@
 # Spec & TODO — `11/ga-top-deap` (Actividad 28 — Extensión Opcional / Drive Diap. 51)
 
-- **Responsable:** Compañero A (`A3 — GA Rutas`)
+- **Responsable:** Borja Albert Gramaje (A) (`A3 — GA Rutas`)
 - **Tema / Diapositiva:** `13 Genetic Algorithms II` — Diapositiva 51 (*"Using DEAP, write a 3-page paper on any TOP, CDP, PFSP, POP, or ARP variant"*)
 - **Slides de referencia:** [13 Genetic Algorithms II.md](../../slides-md/13%20Genetic%20Algorithms%20II.md)
 - **Entregables:** Algoritmo Genético con DEAP (versión pura y versión memética con búsqueda local TOP) + artículo de 3 páginas en PDF.

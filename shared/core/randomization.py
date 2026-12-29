@@ -93,3 +93,24 @@ class UniformSampler:
         if n <= 0:
             raise ValueError("Candidate list length n must be positive.")
         return int(rng.integers(0, n))
+
+
+@dataclass(frozen=True)
+class TriangularSampler:
+    """Parameter-free decreasing triangular sampler (Juan et al., 2014, RandNEH).
+
+    Index x = floor(n (1 - sqrt(u))) has density proportional to (n - x): the top candidate is the
+    most likely and the probability decreases linearly to the last one.
+    """
+
+    @property
+    def name(self) -> str:
+        return "triangular"
+
+    def sample_index(self, n: int, rng: np.random.Generator) -> int:
+        if n <= 0:
+            raise ValueError("Candidate list length n must be positive.")
+        if n == 1:
+            return 0
+        idx = int(n * (1.0 - math.sqrt(float(rng.random()))))
+        return min(idx, n - 1)

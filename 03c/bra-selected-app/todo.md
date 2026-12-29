@@ -1,6 +1,6 @@
 # Spec & TODO — `03c/bra-selected-app` (Actividad 9)
 
-- **Responsable:** Compañero A (`A2 — VRP / TOP / BRA`)
+- **Responsable:** Borja Albert Gramaje (A) (`A2 — VRP / TOP / BRA`)
 - **Tema / Diapositiva:** `03c BRAs Selected Applications` — Diapositiva 28
 - **Slides de referencia:** [03c BRAs Selected Applications.md](../../slides-md/03c%20BRAs%20Selected%20Applications.md)
 - **Carga estimada:** `3 pts`

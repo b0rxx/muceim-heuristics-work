@@ -1,0 +1,16 @@
+dataset,statistic,excel,python
+Normal,Mean,51.8169,51.8169
+Normal,Std. dev.,10.1815,10.1815
+Normal,Minimum,22.4623,22.4623
+Normal,Maximum,71.3635,71.3635
+Normal,Skewness,-0.5429,-0.5429
+Exponential,Mean,4.982,4.982
+Exponential,Std. dev.,4.182,4.182
+Exponential,Minimum,0.0147,0.0147
+Exponential,Maximum,15.9527,15.9527
+Exponential,Skewness,1.1205,1.1205
+Lognormal,Mean,8.1074,8.1074
+Lognormal,Std. dev.,3.7496,3.7496
+Lognormal,Minimum,2.4423,2.4423
+Lognormal,Maximum,18.6127,18.6127
+Lognormal,Skewness,0.8781,0.8781

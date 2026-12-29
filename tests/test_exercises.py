@@ -1,4 +1,4 @@
-"""End-to-end unit tests verifying every Compañero A solver (Blocks A1, A2, A3)."""
+"""End-to-end unit tests verifying every Borja Albert Gramaje (A) solver (Blocks A1, A2, A3)."""
 
 from __future__ import annotations
 

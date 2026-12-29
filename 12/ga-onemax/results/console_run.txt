@@ -1,0 +1,136 @@
+== One-Max_GA.py (slide GA, 20 bits, seed 0) ==
+New best value: 16
+New best value: 17
+New best value: 18
+New best value: 19
+New best value: 20
+Best sol: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+First optimum at generation 16; average fitness at generation 100: 19.29
+
+== DEAP eaSimple + HallOfFame (slide GA, 20 bits, seed 0) ==
+gen	nevals	avg  	std    	min	max
+0  	100   	10.01	2.03713	3  	14 
+1  	88    	11.72	1.38622	8  	15 
+2  	85    	12.86	1.44236	9  	16 
+3  	97    	13.87	1.47414	9  	18 
+4  	89    	14.94	1.44097	11 	19 
+5  	91    	16.47	1.30733	12 	19 
+6  	92    	17.35	1.11692	13 	20 
+7  	86    	17.99	1.14451	14 	20 
+8  	96    	18.84	0.80895	16 	20 
+9  	92    	19.27	0.858545	15 	20 
+10 	90    	19.63	0.658103	17 	20 
+11 	93    	19.64	0.806474	17 	20 
+12 	94    	19.82	0.669029	16 	20 
+13 	94    	19.87	0.50309 	17 	20 
+14 	89    	19.92	0.462169	16 	20 
+15 	94    	19.82	0.653911	16 	20 
+16 	93    	19.77	0.798185	15 	20 
+17 	97    	19.82	0.804736	14 	20 
+18 	91    	19.74	0.729657	17 	20 
+19 	94    	19.69	0.913181	15 	20 
+20 	93    	19.66	1.0317  	16 	20 
+21 	90    	19.73	0.834925	16 	20 
+22 	86    	19.76	0.763151	17 	20 
+23 	86    	19.88	0.552811	16 	20 
+24 	85    	19.73	0.846818	16 	20 
+25 	97    	19.9 	0.458258	17 	20 
+26 	94    	19.88	0.552811	16 	20 
+27 	93    	19.87	0.559553	16 	20 
+28 	89    	19.86	0.600333	16 	20 
+29 	85    	19.78	0.672012	16 	20 
+30 	87    	19.87	0.50309 	16 	20 
+31 	93    	19.8 	0.663325	16 	20 
+32 	92    	19.74	0.91236 	14 	20 
+33 	87    	19.75	0.852936	14 	20 
+34 	91    	19.82	0.74    	14 	20 
+35 	98    	19.85	0.497494	17 	20 
+36 	91    	19.62	1.01764 	15 	20 
+37 	94    	19.82	0.653911	16 	20 
+38 	94    	19.86	0.616766	15 	20 
+39 	84    	19.84	0.595315	16 	20 
+40 	92    	19.9 	0.458258	17 	20 
+41 	87    	19.88	0.587878	15 	20 
+42 	87    	19.89	0.44486 	17 	20 
+43 	86    	19.84	0.628013	17 	20 
+44 	85    	19.79	0.682569	17 	20 
+45 	86    	19.71	0.851998	16 	20 
+46 	93    	19.89	0.527162	17 	20 
+47 	93    	19.75	0.753326	16 	20 
+48 	85    	19.82	0.683813	16 	20 
+49 	92    	19.81	0.688404	15 	20 
+50 	94    	19.82	0.74    	15 	20 
+Best individual: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]  fitness=20
+
+== Fine tuning (100 bits, 30 seeds per value) ==
+pop_size                25  success=0.00  best= 87.07  evals_to_opt=  n/a  ms=  22.7
+pop_size                50  success=0.00  best= 91.43  evals_to_opt=  n/a  ms=  41.3
+pop_size               100  success=0.00  best= 95.77  evals_to_opt=  n/a  ms=  80.9
+pop_size               200  success=0.57  best= 99.40  evals_to_opt=   6823  ms= 157.6
+pop_size               400  success=0.97  best= 99.97  evals_to_opt=   8915  ms= 323.5
+crossover_rate         0.0  success=0.00  best= 84.20  evals_to_opt=  n/a  ms=  68.1
+crossover_rate         0.3  success=0.00  best= 91.40  evals_to_opt=  n/a  ms=  74.7
+crossover_rate         0.6  success=0.00  best= 94.03  evals_to_opt=  n/a  ms=  78.1
+crossover_rate         0.9  success=0.00  best= 95.77  evals_to_opt=  n/a  ms=  82.6
+crossover_rate         1.0  success=0.00  best= 96.57  evals_to_opt=  n/a  ms=  93.0
+indpb                0.005  success=0.73  best= 99.60  evals_to_opt=   7160  ms=  82.7
+indpb                 0.01  success=0.87  best= 99.87  evals_to_opt=   5475  ms=  82.6
+indpb                 0.02  success=0.97  best= 99.97  evals_to_opt=   5654  ms=  79.3
+indpb                 0.05  success=0.20  best= 98.73  evals_to_opt=   6086  ms=  81.0
+indpb                  0.1  success=0.00  best= 95.77  evals_to_opt=  n/a  ms=  81.4
+indpb                  0.2  success=0.00  best= 94.30  evals_to_opt=  n/a  ms=  85.3
+mutation_rate         0.05  success=0.00  best= 95.53  evals_to_opt=  n/a  ms=  78.2
+mutation_rate          0.1  success=0.00  best= 95.77  evals_to_opt=  n/a  ms=  82.9
+mutation_rate          0.3  success=0.47  best= 99.23  evals_to_opt=   6535  ms= 107.9
+mutation_rate          0.6  success=0.00  best= 95.20  evals_to_opt=  n/a  ms= 166.0
+mutation_rate          1.0  success=0.00  best= 79.63  evals_to_opt=  n/a  ms= 206.8
+tourn_size               2  success=0.13  best= 97.70  evals_to_opt=   6097  ms= 130.1
+tourn_size               3  success=0.00  best= 95.77  evals_to_opt=  n/a  ms= 134.5
+tourn_size               5  success=0.00  best= 94.70  evals_to_opt=  n/a  ms= 147.8
+tourn_size              10  success=0.00  best= 92.33  evals_to_opt=  n/a  ms= 167.0
+tourn_size              20  success=0.00  best= 91.60  evals_to_opt=  n/a  ms= 219.7
+tourn_size              50  success=0.00  best= 91.93  evals_to_opt=  n/a  ms= 364.5
+tourn_size             100  success=0.00  best= 90.93  evals_to_opt=  n/a  ms= 604.9
+selection       tournament  success=0.00  best= 95.77  evals_to_opt=  n/a  ms= 134.9
+selection         roulette  success=0.00  best= 78.07  evals_to_opt=  n/a  ms= 328.5
+
+Combined one-factor optima: OneMaxConfig(pop_size=400, num_generations=100, crossover_rate=1.0, mutation_rate=0.3, indpb=0.02, string_length=100, tourn_size=2, hof_size=5, selection='tournament')
+
+== Refinement pass (coordinate descent from the combined configuration) ==
+pop_size                25  success=0.13  best= 98.03  evals_to_opt=   2237  ms=  39.7
+pop_size                50  success=0.97  best= 99.97  evals_to_opt=   3971  ms=  74.2
+pop_size               100  success=1.00  best=100.00  evals_to_opt=   4653  ms= 150.3
+pop_size               200  success=1.00  best=100.00  evals_to_opt=   7613  ms= 278.8
+pop_size               400  success=1.00  best=100.00  evals_to_opt=  13520  ms= 556.6
+crossover_rate         0.0  success=0.00  best= 92.73  evals_to_opt=  n/a  ms= 124.5
+crossover_rate         0.3  success=0.90  best= 99.90  evals_to_opt=   4432  ms= 128.9
+crossover_rate         0.6  success=1.00  best=100.00  evals_to_opt=   4575  ms= 136.0
+crossover_rate         0.9  success=1.00  best=100.00  evals_to_opt=   4958  ms= 137.6
+crossover_rate         1.0  success=1.00  best=100.00  evals_to_opt=   4653  ms= 130.7
+indpb                0.005  success=1.00  best=100.00  evals_to_opt=   5171  ms=  82.5
+indpb                 0.01  success=0.97  best= 99.97  evals_to_opt=   4812  ms=  87.0
+indpb                 0.02  success=1.00  best=100.00  evals_to_opt=   4575  ms=  81.2
+indpb                 0.05  success=0.93  best= 99.93  evals_to_opt=   5288  ms=  82.4
+indpb                  0.1  success=0.30  best= 98.77  evals_to_opt=   6276  ms=  87.3
+indpb                  0.2  success=0.00  best= 95.70  evals_to_opt=  n/a  ms= 128.3
+mutation_rate         0.05  success=0.17  best= 98.23  evals_to_opt=   5021  ms= 113.2
+mutation_rate          0.1  success=0.73  best= 99.60  evals_to_opt=   4921  ms= 119.7
+mutation_rate          0.3  success=1.00  best=100.00  evals_to_opt=   4575  ms= 133.4
+mutation_rate          0.6  success=0.93  best= 99.93  evals_to_opt=   6650  ms= 153.5
+mutation_rate          1.0  success=0.00  best= 93.90  evals_to_opt=  n/a  ms= 182.8
+tourn_size               2  success=1.00  best=100.00  evals_to_opt=   4575  ms= 130.4
+tourn_size               3  success=1.00  best=100.00  evals_to_opt=   3543  ms= 138.1
+tourn_size               5  success=1.00  best=100.00  evals_to_opt=   3273  ms= 151.1
+tourn_size              10  success=1.00  best=100.00  evals_to_opt=   2979  ms= 171.8
+tourn_size              20  success=1.00  best=100.00  evals_to_opt=   2978  ms= 225.8
+tourn_size              50  success=1.00  best=100.00  evals_to_opt=   2766  ms= 368.8
+tourn_size             100  success=1.00  best=100.00  evals_to_opt=   2847  ms= 612.0
+selection       tournament  success=1.00  best=100.00  evals_to_opt=   2766  ms= 369.5
+selection         roulette  success=0.00  best= 78.73  evals_to_opt=  n/a  ms= 328.9
+
+== Baseline vs tuned (100 bits, 30 fresh seeds) ==
+Config        Best  Success    Gens     Evals  FinalAvg   ms/run
+baseline     95.80     0.00     n/a       n/a     94.79    135.4
+tuned       100.00     1.00    37.3      2784     99.40    367.6
+Tuned parameters: OneMaxConfig(pop_size=100, num_generations=100, crossover_rate=0.6, mutation_rate=0.3, indpb=0.02, string_length=100, tourn_size=50, hof_size=5, selection='tournament')
+Matches TUNED_CONFIG: True

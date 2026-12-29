@@ -1,0 +1,22 @@
+max |profit_python - profit_excel| (same RAND numbers)                                       0.0
+max |demand_python - demand_excel|                                                           0.0
+Excel mean profit (Q=200)                                                                    197.375
+Python mean profit (Q=200, same numbers)                                                     197.375
+Excel std. dev. of profit                                                                    328.3162
+Excel 95% CI lower                                                                           177.0258
+Excel 95% CI upper                                                                           217.7242
+Python 95% CI lower (z)                                                                      177.0261
+Python 95% CI upper (z)                                                                      217.7239
+Exact expected profit (Q=200)                                                                200.0
+Mean demand                                                                                  172.5
+Critical ratio c_u/(c_u+c_o)                                                                 0.3333
+Optimal order quantity (newsvendor)                                                          150.0
+Std. dev. of [mean(150) - mean(200)] with common random numbers (2000 runs)                  5.9631
+Std. dev. of [mean(150) - mean(200)] with independent numbers (2000 runs)                    11.7758
+Fraction of spreadsheet runs in which Q=150 has the best simulated mean                      0.9915
+
+{'order_quantity': 100, 'exact_expected_profit': 250.0, 'excel_mean': 250.0, 'excel_std': 0.0, 'excel_ci_lower': 250.0, 'excel_ci_upper': 250.0, 'excel_exact_formula': 250.0, 'python_mean_of_run_means': 250.0, 'ci_coverage_pct': 100.0}
+{'order_quantity': 150, 'exact_expected_profit': 262.5, 'excel_mean': 260.625, 'excel_std': 172.739, 'excel_ci_lower': 249.919, 'excel_ci_upper': 271.331, 'excel_exact_formula': 262.5, 'python_mean_of_run_means': 262.471, 'ci_coverage_pct': 95.35}
+{'order_quantity': 200, 'exact_expected_profit': 200.0, 'excel_mean': 197.375, 'excel_std': 328.316, 'excel_ci_lower': 177.026, 'excel_ci_upper': 217.724, 'excel_exact_formula': 200.0, 'python_mean_of_run_means': 199.988, 'ci_coverage_pct': 95.3}
+{'order_quantity': 250, 'exact_expected_profit': 25.0, 'excel_mean': 22.375, 'excel_std': 419.229, 'excel_ci_lower': -3.609, 'excel_ci_upper': 48.359, 'excel_exact_formula': 25.0, 'python_mean_of_run_means': 24.978, 'ci_coverage_pct': 95.35}
+{'order_quantity': 300, 'exact_expected_profit': -206.25, 'excel_mean': -208.125, 'excel_std': 454.113, 'excel_ci_lower': -236.271, 'excel_ci_upper': -179.979, 'excel_exact_formula': -206.25, 'python_mean_of_run_means': -206.353, 'ci_coverage_pct': 95.5}

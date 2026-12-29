@@ -17,6 +17,7 @@ LEGACY_VRP_DATA_DIR = PROJECT_ROOT / "presentations" / "learnh-vrp-dyn" / "data"
 PORTFOLIO_DATA_DIR = DATA_ROOT / "portfolio"
 KNAPSACK_DATA_DIR = DATA_ROOT / "knapsack"
 PFSP_DATA_DIR = DATA_ROOT / "pfsp"
+RCPSP_DATA_DIR = DATA_ROOT / "rcpsp"
 
 
 def ensure_dir(path: Path) -> Path:

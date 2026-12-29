@@ -1,4 +1,4 @@
-"""Domain-specific benchmark dataset fetchers for Team Member A and Team Member B.
+"""Domain-specific benchmark dataset fetchers for Borja Albert Gramaje (A) and Erik Chao (B).
 
 Each fetcher downloads canonical public benchmarks into ``data/<domain>/`` (which is
 git-ignored) with idempotent local caching and fallback mirrors where available.
@@ -15,6 +15,7 @@ from shared.core.io import (
     KNAPSACK_DATA_DIR,
     PFSP_DATA_DIR,
     PORTFOLIO_DATA_DIR,
+    RCPSP_DATA_DIR,
     TOP_DATA_DIR,
     TSP_DATA_DIR,
     VRP_DATA_DIR,
@@ -358,6 +359,52 @@ class TaillardPFSPFetcher:
         return FetchReport(self.domain, self._target_dir, tuple(downloaded), tuple(skipped))
 
 
+@dataclass(frozen=True)
+class PSPLIBRCPSPFetcher:
+    """Fetches PSPLIB single-mode RCPSP instances (j30, j60, j120) into ``data/rcpsp/`` for Activity 22a.
+
+    The official PSPLIB server is mirrored by the ``ptal/kobe-scheduling`` repository, which also ships the
+    optimal makespans of j30 (``optimum.csv``). Names are ``<set>/<instance>``, e.g. ``j30/j301_1``.
+    """
+
+    _target_dir: Path = RCPSP_DATA_DIR
+    RAW_BASE = "https://raw.githubusercontent.com/ptal/kobe-scheduling/master/data/rcpsp"
+    PARAMETERS = {"j30": 48, "j60": 48, "j120": 60}
+
+    @property
+    def domain(self) -> str:
+        return "rcpsp"
+
+    @property
+    def target_dir(self) -> Path:
+        return self._target_dir
+
+    @property
+    def default_instances(self) -> tuple[str, ...]:
+        return self.set_instances("j30") + ("j30/optimum",)
+
+    @classmethod
+    def set_instances(cls, set_name: str) -> tuple[str, ...]:
+        """All instance names of one PSPLIB set (parameter combinations x 10 instances)."""
+        return tuple(f"{set_name}/{set_name}{p}_{k}" for p in range(1, cls.PARAMETERS[set_name] + 1) for k in range(1, 11))
+
+    def fetch(self, names: list[str] | None = None, *, force: bool = False) -> FetchReport:
+        selected = names or list(self.default_instances)
+        downloaded: list[str] = []
+        skipped: list[str] = []
+        for name in selected:
+            set_name, stem = name.split("/")
+            if stem == "optimum":
+                url, dest = f"{self.RAW_BASE}/{set_name}.sm/optimum/optimum.csv", self._target_dir / set_name / "optimum.csv"
+            else:
+                url, dest = f"{self.RAW_BASE}/{set_name}.sm/{stem}.sm", self._target_dir / set_name / f"{stem}.sm"
+            if download_with_mirrors([url], dest, force=force):
+                downloaded.append(name)
+            else:
+                skipped.append(name)
+        return FetchReport(self.domain, self._target_dir, tuple(downloaded), tuple(skipped))
+
+
 FETCHERS: dict[str, DatasetFetcher] = {
     "tsp": TSPLIBFetcher(),
     "vrp": CVRPLIBFetcher(),
@@ -365,6 +412,7 @@ FETCHERS: dict[str, DatasetFetcher] = {
     "portfolio": ORLibraryPortfolioFetcher(),
     "knapsack": PisingerKnapsackFetcher(),
     "pfsp": TaillardPFSPFetcher(),
+    "rcpsp": PSPLIBRCPSPFetcher(),
 }
 
 

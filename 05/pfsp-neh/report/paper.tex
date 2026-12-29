@@ -1,0 +1,132 @@
+\documentclass[9.5pt]{article}
+\usepackage{../../../shared/paper/icso_paper}
+\seticsoauthor{Erik Chao}
+
+\begin{document}
+
+\icsoheader
+  {Activity 14 (05) --- Block B2 (incl.\ Optional Activities)}
+  {Reproducing the Parameter-Free ILS-ESP of Juan et al.\ (2014) for the Permutation Flow Shop Problem: Biased-Randomized NEH, Parallel Agents and a Numba Implementation}
+  {The permutation flow shop problem (PFSP) asks for the job sequence that minimizes the makespan on a line of machines. We reproduce the ILS-ESP algorithm of Juan et al.\ (2014), an iterated local search with no parameter to tune: a randomized NEH start drawn with a decreasing triangular distribution, an insertion local search, an ``enhanced swap'' perturbation and a Demon-like acceptance criterion. Following the paper, we compare it with the iterated greedy IG-D4T04 and its randomized version RandIG on the first nine Taillard sets (90 instances), with 10 replicas of $0.01\,nm$ seconds each, implemented in Python with reusable, injectable components and Taillard's accelerations. Measured against the current best-known solutions, ILS-ESP reaches average gaps of \textbf{0.23\%} (best of 10) and \textbf{0.35\%} (average of 10), slightly better than the 0.27\% and 0.44\% published for the same sets; RandIG is again the best method (0.20\% and 0.31\%). As optional activities, we show that the biased-randomized start gives a small advantage over a deterministic NEH start (0.835\% vs.\ 0.859\% on the 50$\times$20 set, and 0.353\% vs.\ 0.386\% with 30 parallel agents) while most of the gain with more agents comes from the parallel search itself, and that compiling the kernels with Numba makes NEH \textbf{122--329} times faster than plain Python.}
+  {permutation flow shop; iterated local search; NEH heuristic; biased randomization; iterated greedy; Numba}
+
+\section{Introduction}
+
+The PFSP is the reference scheduling problem of manufacturing: $n$ jobs must be processed on $m$ machines in the same order, and the sequence determines when the last job leaves the line. It is NP-hard for $m\ge3$, and the NEH heuristic and the iterated greedy (IG) of Ruiz and St\"utzle~\cite{ruiz2007} are the classical references. Juan et al.~\cite{juan2014} argue that a competitive algorithm does not need fine-tuned parameters and propose ILS-ESP (efficient, simple and parallelizable), whose components use only ``natural'' values. The activity asks to solve one of the PFSP papers of the course and, optionally, to use biased randomization and PyPy or Numba. We chose this paper because it combines both. Our contributions are: \emph{(i)} a SOLID re-implementation of ILS-ESP, IG and RandIG in one ILS framework with injected constructor, perturbation and acceptance strategies; \emph{(ii)} a reproduction of the BEST10 and AVG10 experiments on 90 Taillard instances; and \emph{(iii)} two optional studies, on the value of the biased-randomized start for parallel agents and on Numba.
+
+\section{Problem Description}
+
+Let $p_{ij}$ be the processing time of job $j$ on machine $i$ and $\pi=(\pi_1,\dots,\pi_n)$ a permutation of the jobs. The completion times follow the recursion
+\begin{equation}
+  C_{i,\pi_k} = \max\{C_{i-1,\pi_k},\,C_{i,\pi_{k-1}}\} + p_{i\pi_k},\qquad C_{0,\cdot}=C_{\cdot,\pi_0}=0, \label{eq:cmax}
+\end{equation}
+and the objective is $\min_\pi C_{\max}(\pi)=C_{m,\pi_n}$ ($Fm|prmu|C_{\max}$). We use the 120-instance benchmark of Taillard~\cite{taillard1993}; for each instance the best-known solution (BKS) is taken from the version of February 2026 of the Taillard upper bounds compiled by Brunner~\cite{brunner2026}, which is tighter than the 2013 values used in the paper. The gap of a makespan $C$ is $100(C-\mathrm{BKS})/\mathrm{BKS}$.
+
+\section{Proposed Methodology: ILS-ESP and Its Competitors}
+
+\textbf{Taillard accelerations.} Inserting a job in all $k+1$ positions of a partial sequence costs $O(km)$ with heads $e$, tails $q$ and relative completions $f$~\cite{taillard1990}: the makespan of position $h$ is $\max_i(f_{ih}+q_{ih})$. This kernel (\texttt{best\_insertion}) is the basis of NEH, of the local search and of both perturbations.
+
+\textbf{Components.} \emph{RandNEH} sorts the jobs by decreasing total processing time, as NEH, but draws the whole insertion order from that list with a decreasing triangular distribution, $k=\lfloor n(1-\sqrt{U})\rfloor$, which has no parameter (\texttt{TriangularSampler}). The \emph{local search} removes each job, in a random order, and reinserts it at its best position until a full pass brings no improvement. The \emph{enhanced swap} exchanges two random jobs and then moves each of them, left to right, to its best position within the prefix that ends at it (a ``shift to the left''). The \emph{Demon} acceptance accepts every improvement and remembers its size as a credit; a worse solution is accepted only if the deterioration does not exceed the credit and the previous move was not also a deterioration (we also accept ties). Algorithm~1 assembles them; IG-D4T04 replaces the start by NEH, the perturbation by the destruction--construction of $d=4$ jobs and the acceptance by the simulated-annealing-like rule with constant temperature $T\sum p_{ij}/(10nm)$, $T=0.4$; RandIG uses the RandNEH start. All are instances of the same \texttt{Iterated\-Local\-Search\-Solver} with injected strategies.
+
+\begin{icsoalg}{Algorithm 1. ILS-ESP (Juan et al., 2014).}
+  \item \algkw{procedure} \textsc{ILS-ESP}($p$, $t_{\max}=0.01\,nm$, \texttt{rng})
+  \item \quad $\pi\leftarrow$ \textsc{LocalSearch}(\textsc{RandNEH}($p$, triangular)); $\pi^*\leftarrow\pi$; credit $\leftarrow 0$
+  \item \quad \algkw{while} elapsed $<t_{\max}$ \algkw{do}
+  \item \quad\quad $\pi'\leftarrow$ \textsc{LocalSearch}(\textsc{EnhancedSwap}($\pi$)) \algcmt{swap two jobs, shift both to the left}
+  \item \quad\quad $\Delta\leftarrow C_{\max}(\pi')-C_{\max}(\pi)$
+  \item \quad\quad \algkw{if} $\Delta<0$ \algkw{then} credit $\leftarrow-\Delta$; $\pi\leftarrow\pi'$ \algcmt{improvement}
+  \item \quad\quad \algkw{else if} $\Delta=0$ \algkw{or} $0<\Delta\le$ credit \algkw{then} $\pi\leftarrow\pi'$; \algkw{if} $\Delta>0$ \algkw{then} credit $\leftarrow 0$
+  \item \quad\quad \algkw{if} $C_{\max}(\pi)<C_{\max}(\pi^*)$ \algkw{then} $\pi^*\leftarrow\pi$
+  \item \quad \algkw{return} $\pi^*$ \algcmt{validated permutation}
+  \item \algkw{end procedure}
+\end{icsoalg}
+
+\section{Our Implementation}
+
+In our code, ILS-ESP is one assembly of injected strategies in \texttt{IteratedLocalSearchSolver}: a \texttt{NEHSolver} with a \texttt{TriangularSampler}, \texttt{EnhancedSwapPerturbation} and \texttt{DemonAcceptance}. The ablation ILS-ESP(NEH) only drops the sampler, and IG uses another perturbation and acceptance. Listing~1 shows the assembly, the main loop and the Demon rule.
+
+\begin{icsocode}[caption={ILS-ESP assembly, main loop of \texttt{IteratedLocalSearchSolver} and Demon acceptance.}]
+IteratedLocalSearchSolver("ILS-ESP", NEHSolver(TriangularSampler()), EnhancedSwapPerturbation(), DemonAcceptance())
+
+# IteratedLocalSearchSolver.solve: main loop
+while time.perf_counter() - start < t_max:
+    candidate = self.local_search.improve(instance, self.perturbation.perturb(instance, base, rng), rng)
+    if state.accept(base[1], candidate[1], rng):
+        base = candidate
+
+# _DemonState.accept(base, candidate, rng)
+if candidate < base:
+    self.credit = base - candidate  # remember the last improvement
+    return True
+if candidate == base:
+    return True  # neutral move on a plateau
+if 0 < candidate - base <= self.credit:
+    self.credit = 0  # no two consecutive deteriorations
+    return True
+return False
+\end{icsocode}
+
+\section{Computational Experiments and Analysis of Results}
+
+As in Section~5 of the paper, each algorithm was run 10 times per instance with seeds 0--9 and a time limit of $0.01\,nm$ seconds (1~s for 20$\times$5, 20~s for 100$\times$20), on eight worker processes, one per physical core of an AMD Ryzen 7 7800X3D. We report BEST10 (best of the 10 runs) and AVG10 (their mean), averaged over the 10 instances of each set. We used the nine sets up to 100$\times$20; the three largest sets (200 and 500 jobs) would multiply the computing time by six. Table~\ref{tab:sets} compares our results with Tables~1 and~2 of the paper, and Figure~\ref{fig:pfsp} (left) shows the AVG10 gaps.
+
+\begin{table}[H]
+\centering
+\caption{Mean gaps (\%) to the BKS per Taillard set: ours (BKS of 2026) and the paper (Java, Xeon 2.0~GHz, BKS of 2013). B = BEST10, A = AVG10.}
+\label{tab:sets}
+\footnotesize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{lrrrrrrrrrrrrrr}
+\toprule
+& & & \multicolumn{4}{c}{\textbf{ILS-ESP}} & \multicolumn{4}{c}{\textbf{IG-D4T04}} & \multicolumn{4}{c}{\textbf{RandIG-D4T04}} \\
+\cmidrule(lr){4-7}\cmidrule(lr){8-11}\cmidrule(lr){12-15}
+& & & \multicolumn{2}{c}{Ours} & \multicolumn{2}{c}{Paper} & \multicolumn{2}{c}{Ours} & \multicolumn{2}{c}{Paper} & \multicolumn{2}{c}{Ours} & \multicolumn{2}{c}{Paper} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}\cmidrule(lr){12-13}\cmidrule(lr){14-15}
+\textbf{Set} & $t_{\max}$ (s) & \textbf{NEH} & B & A & B & A & B & A & B & A & B & A & B & A \\
+\midrule
+20$\times$5   & 1.0  & 3.30 & 0.00 & 0.02 & 0.00 & 0.05 & 0.00 & 0.02 & 0.04 & 0.04 & 0.00 & 0.02 & 0.00 & 0.04 \\
+20$\times$10  & 2.0  & 4.60 & 0.00 & 0.02 & 0.00 & 0.06 & 0.00 & 0.00 & 0.00 & 0.05 & 0.00 & 0.00 & 0.00 & 0.05 \\
+20$\times$20  & 4.0  & 3.73 & 0.00 & 0.02 & 0.00 & 0.06 & 0.00 & 0.02 & 0.01 & 0.05 & 0.00 & 0.02 & 0.00 & 0.04 \\
+50$\times$5   & 2.5  & 0.73 & 0.00 & 0.00 & 0.00 & 0.01 & 0.00 & 0.00 & 0.00 & 0.01 & 0.00 & 0.00 & 0.00 & 0.00 \\
+50$\times$10  & 5.0  & 5.07 & 0.32 & 0.48 & 0.47 & 0.78 & 0.28 & 0.43 & 0.48 & 0.69 & 0.28 & 0.41 & 0.38 & 0.71 \\
+50$\times$20  & 10.0 & 6.70 & 0.43 & 0.83 & 0.71 & 1.08 & 0.50 & 0.73 & 0.66 & 1.04 & 0.38 & 0.70 & 0.62 & 1.02 \\
+100$\times$5  & 5.0  & 0.53 & 0.00 & 0.00 & 0.00 & 0.02 & 0.00 & 0.00 & 0.01 & 0.01 & 0.00 & 0.00 & 0.00 & 0.02 \\
+100$\times$10 & 10.0 & 2.21 & 0.05 & 0.13 & 0.10 & 0.32 & 0.03 & 0.13 & 0.07 & 0.27 & 0.04 & 0.14 & 0.10 & 0.28 \\
+100$\times$20 & 20.0 & 5.81 & 1.26 & 1.62 & 1.13 & 1.55 & 1.20 & 1.54 & 1.04 & 1.47 & 1.14 & 1.51 & 0.94 & 1.46 \\
+\midrule
+\textbf{Averages} & --- & \textbf{3.63} & \textbf{0.23} & \textbf{0.35} & 0.27 & 0.44 & \textbf{0.22} & \textbf{0.32} & 0.26 & 0.40 & \textbf{0.20} & \textbf{0.31} & 0.23 & 0.40 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Analysis.} The reproduction confirms the three findings of the paper. First, the parameter-free ILS-ESP is as good as the tuned IG: their averages differ by 0.01 (BEST10) and 0.03 (AVG10) percentage points. Second, randomizing the start of IG improves it, and RandIG is the best method in both metrics, as in the original study. Third, all three methods turn NEH (3.63\%) into solutions within a few tenths of a percent of the BKS in seconds; all 20- and 50$\times$5-job instances are solved to the BKS in at least one replica. Our AVG10 gaps for ILS-ESP are lower than the published ones on eight of the nine sets (BEST10 gaps are equal or lower on eight) even though our reference is tighter, which we attribute to a faster machine (ILS-ESP performs about 9{,}300 iterations per 10-second run on 50$\times$20). The exception is 100$\times$20, where the BKS has improved most since 2013 and where Python iterations are most expensive (about 4{,}000 per run). A finer point: on the hard sets ILS-ESP has slightly higher AVG10 gaps than IG (0.83\% vs.\ 0.73\% on 50$\times$20), i.e.\ it is more variable between runs, which is precisely what makes it profit more from running several agents.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.49\linewidth]{../figures/gap_by_set.png}\hfill
+  \includegraphics[width=0.49\linewidth]{../figures/agents_50x20.png}
+  \caption{Left: AVG10 gap of NEH and of the three ILS algorithms per Taillard set (symmetric log scale). Right: Optional Activity 1, mean gap of the best of the first $n$ runs (parallel agents) on the 10 instances of the 50$\times$20 set, 30 seeds.}
+  \label{fig:pfsp}
+\end{figure}
+
+\subsection{Optional Activity 1: Biased Randomization and Parallel Agents}
+
+ILS-ESP already contains biased randomization, so we measured its contribution with an ablation, ILS-ESP(NEH), identical except for its deterministic NEH start, and with the parallel-agents experiment of Section~6.1 of the paper: 30 independent runs per instance on the 50$\times$20 set, and the gap of the best of the first $n$ runs (Figure~\ref{fig:pfsp}, right). Averaged over the 30 seeds and 10 instances, a single ILS-ESP run reaches a gap of 0.835\% against 0.859\% for ILS-ESP(NEH), so the biased start gives a small advantage. With 10 agents the gaps are 0.42\% and 0.48\%, and with 30 agents 0.353\% and 0.386\%. Most of the improvement with more agents therefore comes from the parallel search itself: ILS-ESP(NEH) also falls from 0.859\% to 0.386\%, and IG, which starts from NEH, falls to 0.37\%. RandIG improves on IG by a similar small margin (0.32\% vs.\ 0.37\% with 30 agents). The paper reports 0.45\% for ILS-ESP with 80 agents.
+
+\subsection{Optional Activity 2: Speeding Up the Code with Numba}
+
+All kernels (makespan, best insertion, local search, perturbations) are compiled with the \texttt{njit} decorator of Numba, with on-disk caching, and their interpreted bodies remain available for comparison. On the first instance of each set, the NEH heuristic takes 1.23--102.75~ms in plain Python and 0.010--0.43~ms with Numba, a speed-up of 122$\times$ (20$\times$5) to 329$\times$ (100$\times$10), in line with the gains that the slides report for PyPy. Without compilation, a 1-second budget would allow only a few dozen iterations on the smallest instances and the reproduction would not be meaningful.
+
+\section{Conclusions}
+
+A Python implementation of ILS-ESP, accelerated with Taillard's technique and Numba, reproduces the conclusions of Juan et al.\ (2014) on 90 Taillard instances: a parameter-free ILS matches the tuned iterated greedy (0.23\% vs.\ 0.22\% BEST10 gap), a biased-randomized start improves IG (RandIG, 0.20\%), and a randomized start gives parallel replicas a small additional edge. The main deviations are the tighter reference values of 2026 and the larger sets that we did not run. Natural extensions are the 200- and 500-job sets and the stochastic version of the problem, which Activity 20 addresses with a simheuristic built on this code.
+
+\begin{icsorefs}
+  \bibitem{juan2014} Juan, A.A.; Louren\c{c}o, H.R.; Mateo, M.; Luo, R.; Castella, Q. Using iterated local search for solving the flow-shop problem: parallelization, parametrization, and randomization issues. \textit{Int.\ Trans.\ Oper.\ Res.} \textbf{2014}, \textit{21}(1), 103--126.
+  \bibitem{ruiz2007} Ruiz, R.; St\"utzle, T. A simple and effective iterated greedy algorithm for the permutation flowshop scheduling problem. \textit{Eur.\ J.\ Oper.\ Res.} \textbf{2007}, \textit{177}(3), 2033--2049.
+  \bibitem{taillard1993} Taillard, E. Benchmarks for basic scheduling problems. \textit{Eur.\ J.\ Oper.\ Res.} \textbf{1993}, \textit{64}(2), 278--285.
+  \bibitem{taillard1990} Taillard, E. Some efficient heuristic methods for the flow shop sequencing problem. \textit{Eur.\ J.\ Oper.\ Res.} \textbf{1990}, \textit{47}(1), 65--74.
+  \bibitem{brunner2026} Brunner, O. Permutation flow-shop: Taillard and VFR benchmarks best known solutions, version 9. Zenodo, 2026. Available online: https://zenodo.org/records/18514248.
+\end{icsorefs}
+
+\end{document}

@@ -1,0 +1,7 @@
+check,model,paper,p_fail_within_1y,exact,monte_carlo
+biller_nelson_contract,exponential(mean 2),-967.0,0.3935,-967.35,-969.19
+biller_nelson_contract,"uniform(0, 4)",-3500.0,0.25,-250.0,-255.64
+biller_nelson_contract,constant 2 (mean only),1000.0,0.0,1000.0,1000.0
+law_queue,M/M/1 analytical,98.0,,98.01,
+law_queue,"M/M/1 simulated (10 x 2,000,000 customers)",98.0,,"[87.93, 108.11]",98.022
+law_queue,D/D/1 (means only),0.0,,0.0,0.0

@@ -1,6 +1,6 @@
 # Spec & TODO — `11/ga-cvrp-custom` (Actividad 28)
 
-- **Responsable:** Compañero A (`A3 — GA Rutas`)
+- **Responsable:** Borja Albert Gramaje (A) (`A3 — GA Rutas`)
 - **Tema / Diapositiva:** `11 Genetic Algorithms II` (en Drive: `13 Genetic Algorithms II`) — Diapositiva 51
 - **Slides de referencia:** [13 Genetic Algorithms II.md](../../slides-md/13%20Genetic%20Algorithms%20II.md)
 - **Carga estimada:** `2,5 pts`

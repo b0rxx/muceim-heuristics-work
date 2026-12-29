@@ -1,0 +1,123 @@
+\documentclass[9.5pt]{article}
+\usepackage{../../../shared/paper/icso_paper}
+\seticsoauthor{Erik Chao}
+
+\begin{document}
+
+\icsoheader
+  {Activity 1 (01a) --- Block B1}
+  {Markowitz Portfolio Optimization as a Quadratic Program: A Tutorial with OSQP and HiGHS on the OR-Library Benchmarks}
+  {Portfolio optimization asks how to split a budget among risky assets so that risk is minimized for a desired expected return. In its basic Markowitz form, with full investment and no short selling, the problem is a convex quadratic program (QP) that can be solved to proven optimality in milliseconds. This tutorial formulates the model, explains why it is convex, and solves the five OR-Library instances \texttt{port1}--\texttt{port5} (31 to 225 assets: Hang Seng, DAX, FTSE, S\&P, Nikkei) with two open-source solvers, OSQP and HiGHS, each computing a 100-point efficient frontier (99 QPs plus the analytic max-return vertex). Both solvers agree to within $1.3\times10^{-10}$ in portfolio variance, and our unconstrained frontiers reproduce the benchmark \texttt{portf1}--\texttt{portf5} points with a maximum relative variance deviation of $2.7\times10^{-3}\%$. A whole frontier takes 14.8--3,394.0~ms with OSQP (832.1~ms on average) and 29.2--275.0~ms with HiGHS (108.6~ms on average). We discuss why HiGHS is faster on these dense problems, why we still keep OSQP as the primary solver, and how the same code serves a single-target-return query.}
+  {portfolio optimization; Markowitz model; quadratic programming; efficient frontier; OSQP; HiGHS}
+
+\section{Introduction}
+
+Deciding how much capital to allocate to each asset is the core problem of quantitative finance. Markowitz showed that investors should reason about the trade-off between expected return and risk (variance) of the whole portfolio, not of single assets~\cite{markowitz1952}. The set of portfolios that minimize risk for each attainable return is the \emph{efficient frontier}. Beasley's tutorial~\cite{beasley2013} reviews the model and its extensions (cardinality constraints, index tracking, enhanced indexation); the basic version studied here is the foundation of all of them and, unlike its extensions, is solvable exactly by convex optimization. The main contributions of this paper are: \emph{(i)} a self-contained statement of the Markowitz QP in its risk-minimization and $\lambda$-weighted forms; \emph{(ii)} a reusable Python implementation with injectable QP back-ends; and \emph{(iii)} a computational study on the OR-Library benchmarks~\cite{beasley1990,chang2000}, with timings and a comparison against the published frontier points.
+
+\section{Problem Description}
+
+Let $N$ assets have expected returns $\mu\in\mathbb{R}^N$ and covariance matrix $\Sigma\in\mathbb{R}^{N\times N}$, with $\Sigma_{ij}=\rho_{ij}s_is_j$ built from the standard deviations $s_i$ and correlations $\rho_{ij}$ supplied in the instance data. A portfolio is a vector $x$ of budget fractions. For a required return $R$, the \emph{risk-minimization form} is
+\begin{align}
+  \min_{x}\quad & x^{\top}\Sigma x \label{eq:obj}\\
+  \text{s.t.}\quad & \mu^{\top}x \ge R, \qquad \mathbf{1}^{\top}x = 1, \qquad x \ge 0. \label{eq:cons}
+\end{align}
+Equivalently, the \emph{$\lambda$-weighted form} minimizes $\lambda\,x^{\top}\Sigma x-(1-\lambda)\,\mu^{\top}x$ over the simplex $\{x\ge0,\mathbf{1}^{\top}x=1\}$, and each $\lambda\in(0,1]$ yields one frontier point. Since $\Sigma$ is a covariance matrix it is positive semidefinite, so $x^{\top}\Sigma x$ is a convex function; the feasible set is a polyhedron. Problem \eqref{eq:obj}--\eqref{eq:cons} is therefore a convex QP: every local optimum is global and interior-point, active-set or first-order methods converge to it. Setting $\mu^{\top}x=R$ with equality for $R$ between the return of the minimum-variance portfolio and $\max_i\mu_i$ traces the whole \emph{unconstrained} frontier, a convex curve in the (variance, return) plane.
+
+\section{Proposed Methodology: Solver Choice and Frontier Sweep}
+
+\textbf{Solver choice.} Gurobi and CPLEX are excellent but require commercial or academic licenses; we therefore use open-source solvers behind a common \texttt{QPBackend} protocol (dependency inversion). \emph{OSQP}~\cite{stellato2020} is an ADMM-based solver for convex QPs; it factorizes the KKT matrix once per instance, allows cheap data updates and warm starts, which suits a sweep of $\approx$100 related QPs, and is our primary solver (tolerances $\varepsilon_{abs}=\varepsilon_{rel}=10^{-9}$, solution polishing on). \emph{HiGHS} (open-source suite whose LP core is described in~\cite{huangfu2018}; called through \texttt{highspy}) solves convex QPs with its own active-set QP solver and serves as an independent cross-check. Both are driven through \texttt{OSQPBackend} and \texttt{HiGHSBackend}, exposing \texttt{solve(instance, target\_return)} for a single query and \texttt{solve\_tradeoff} for the weighted form.
+
+\textbf{Numerical details.} Raw covariances are of order $10^{-3}$, which stalled HiGHS's active-set method (no convergence in 60~s on \texttt{port1}) and slowed ADMM; both back-ends therefore normalize the objective by the mean variance, and OSQP centers and scales the return row. In addition, an equality return constraint with OSQP did not converge (100{,}000 iterations) for targets close to $\max_i\mu_i$, where the feasible set shrinks to a vertex. We therefore sweep the frontier with the weighted form $\min x^{\top}\Sigma x-w\,\mu^{\top}x$ (no return row), which OSQP solves in a few hundred iterations. The weight $w^{*}$ above which the single best asset $i^{*}$ is optimal follows from the KKT conditions at the vertex $e_{i^{*}}$: $w^{*}=\max_{j:\mu_j<\mu_{i^{*}}}2(\Sigma_{i^{*}i^{*}}-\Sigma_{i^{*}j})/(\mu_{i^{*}}-\mu_j)$.
+
+\begin{icsoalg}{Algorithm 1. Efficient-frontier sweep with an injected QP back-end.}
+  \item \algkw{procedure} \textsc{Frontier}($\mu, \Sigma, m$, \texttt{backend})
+  \item \quad $(e_{i^*}, w^*) \leftarrow$ max-return vertex and its threshold weight \algcmt{KKT, closed form}
+  \item \quad $W \leftarrow \{0\} \cup \{w^*\, r_k : r_k$ geometric in $[10^{-3}, 0.95],\ k=1..m{-}2\}$
+  \item \quad \algkw{for each} $w \in W$ \algkw{do}
+  \item \quad\quad $x_w \leftarrow$ \texttt{backend.solve\_tradeoff}$(w)$ \algcmt{OSQP: warm-started update; HiGHS: cost update}
+  \item \quad\quad validate $\mathbf{1}^\top x_w = 1,\ x_w \ge 0$
+  \item \quad \algkw{end for}
+  \item \quad \algkw{return} $\{x_w\} \cup \{e_{i^*}\}$ with points $(\mu^\top x, x^\top\Sigma x)$
+  \item \algkw{end procedure}
+\end{icsoalg}
+
+$w=0$ gives the global minimum-variance portfolio and the single-asset vertex closes the frontier at $\max_i\mu_i$, so the sweep spans the full range. A single risk-minimization query \eqref{eq:obj}--\eqref{eq:cons} for one $R$ is answered by the \texttt{solve\_target} method of the frontier solver. Each solver output is clipped, renormalized and validated (sum to one, non-negative weights).
+
+\section{Our Implementation}
+
+Our \texttt{MarkowitzFrontierSolver} receives the \texttt{QPBackend} by injection and sweeps the return weight geometrically. The max-return vertex is added analytically and the whole frontier is validated. \texttt{OSQPBackend} keeps one factorized problem per instance and only updates the cost vector and bounds between solves, so every QP is warm-started. Listing~1 shows the sweep and the OSQP update.
+
+\begin{icsocode}[caption={Frontier sweep of \texttt{MarkowitzFrontierSolver} and warm-started update of \texttt{OSQPBackend}.}]
+# MarkowitzFrontierSolver.solve: geometric sweep of the return weight w
+vertex, w_vertex = max_return_vertex_weight(instance)
+weights = np.concatenate([[0.0], w_vertex * np.geomspace(self._min_weight_ratio, 0.95, self._n_points - 2)])
+results = [self._backend.solve_tradeoff(instance, float(w)) for w in weights]
+portfolios = [r.portfolio for r in results] + [vertex]
+frontier = EfficientFrontier(tuple(portfolios))
+frontier.validate(instance)
+
+# OSQPBackend._run: reuse the factorization, update the cost and bounds only
+problem.update(
+    q=self._obj_scale * q,
+    l=np.concatenate([[1.0, low], np.zeros(n)]),
+    u=np.concatenate([[1.0, up], np.full(n, _INF)]),
+)
+res = problem.solve(raise_error=False)
+\end{icsocode}
+
+\section{Computational Experiments and Analysis of Results}
+
+For every instance we computed $m=100$ frontier points (99 QPs, as the max-return vertex is analytic) with each back-end, repeating the whole sweep five times with a fresh back-end (so model set-up is included) on a Windows laptop; Table~\ref{tab:qp_results} reports mean times. The deviation column compares our frontier with the 2{,}000 \texttt{portf} points: the benchmark variance is linearly interpolated at each of our returns inside the common return range and the relative difference (\%) is computed.
+
+\begin{table}[H]
+\centering
+\caption{Frontier computation per instance (99 QPs plus the analytic vertex): time with OSQP and HiGHS, maximum relative variance deviation from the \texttt{portf} benchmark, and maximum OSQP--HiGHS variance difference.}
+\label{tab:qp_results}
+\footnotesize
+\begin{tabular}{lrrrrrrr}
+\toprule
+\textbf{Instance} & \textbf{$N$} & \textbf{OSQP (ms)} & \textbf{OSQP ms/QP} & \textbf{HiGHS (ms)} & \textbf{HiGHS ms/QP} & \textbf{Max dev.\ (\%)} & \textbf{$|\Delta_{\text{OSQP--HiGHS}}|$} \\
+\midrule
+\texttt{port1} (Hang Seng) &  31 &    14.8 &  0.150 &  29.2 & 0.295 & $5.7\times10^{-5}$ & $1.3\times10^{-10}$ \\
+\texttt{port2} (DAX)       &  85 &   316.5 &  3.197 &  70.2 & 0.709 & $1.5\times10^{-3}$ & $8.5\times10^{-11}$ \\
+\texttt{port3} (FTSE)      &  89 &   126.9 &  1.281 &  81.6 & 0.824 & $1.8\times10^{-4}$ & $5.6\times10^{-11}$ \\
+\texttt{port4} (S\&P)      &  98 &   308.2 &  3.113 &  86.8 & 0.877 & $2.7\times10^{-3}$ & $5.9\times10^{-11}$ \\
+\texttt{port5} (Nikkei)    & 225 & 3,394.0 & 34.283 & 275.0 & 2.777 & $2.0\times10^{-3}$ & $1.2\times10^{-10}$ \\
+\midrule
+\textbf{Averages}          & --- &   \textbf{832.1} & \textbf{8.405} & \textbf{108.6} & \textbf{1.096} & $\mathbf{1.3\times10^{-3}}$ & $\mathbf{8.9\times10^{-11}}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Accuracy.} The two independent solvers return the same frontier to $1.3\times10^{-10}$ in variance, and both reproduce the OR-Library frontier: the maximum relative deviation is $2.7\times10^{-3}\%$ (\texttt{port4}) and the mean deviation is between $1.5\times10^{-5}\%$ and $3.1\times10^{-4}\%$; the residual is consistent with the linear-interpolation error of the benchmark between its points. Figure~\ref{fig:frontiers} shows the computed frontier (line) and the \texttt{portf} points (markers) in the (standard deviation, return) plane; the curves coincide visually. The frontier starts at the minimum-variance portfolio (e.g.\ \texttt{port1}: return 0.278\%, standard deviation 2.53\%) and ends at the best single asset (return 1.0865\%, standard deviation 6.91\%).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.66\linewidth]{../figures/frontiers_all.png}
+  \caption{Unconstrained efficient frontiers of \texttt{port1}--\texttt{port5} (line, 100 frontier points) against the OR-Library \texttt{portf} points (markers, one of every 33 plotted).}
+  \label{fig:frontiers}
+\end{figure}
+
+\textbf{Time and solver choice.} A full frontier takes between 14.8 and 3,394.0~ms with OSQP and between 29.2 and 275.0~ms with HiGHS, i.e.\ at most 34.3~ms and 2.8~ms per QP. OSQP is faster only on the smallest instance; for 85 or more dense assets, HiGHS's active-set method is 1.6 to 12.3 times faster, because the optimal portfolios are sparse and ADMM needs thousands of iterations for 10$^{-9}$ accuracy on ill-conditioned dense covariances (Figure~\ref{fig:times}). We still report OSQP as the primary solver because it exposes warm starts and data updates, and it is the method we need to scale to large separable problems; if only speed on small dense instances matters, HiGHS is the better pick.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.55\linewidth]{../figures/solver_times.png}
+  \caption{Computation time per instance and solver (log scale): left, total time of a 100-point frontier; right, mean time per QP.}
+  \label{fig:times}
+\end{figure}
+
+\section{Conclusions}
+
+The basic Markowitz portfolio problem is a convex QP and is solved reliably by open-source solvers: both OSQP and HiGHS produced frontiers that agree to $10^{-10}$ with each other and match the OR-Library benchmark to $<3\times10^{-3}\%$, in 15 ms to 3.4 s per frontier. Practical lessons are that raw covariance data must be normalized and that ADMM needs a well-posed formulation (the weighted form) near the extreme-return end of the frontier. The \texttt{QPBackend} abstraction and single-target-return query make the module reusable, e.g.\ as an exact reference for metaheuristics on the same instances in later activities.
+
+\begin{icsorefs}
+  \bibitem{markowitz1952} Markowitz, H. Portfolio selection. \textit{J.\ Finance} \textbf{1952}, \textit{7}(1), 77--91.
+  \bibitem{beasley2013} Beasley, J.E. Portfolio optimisation: Models and solution approaches. In \textit{INFORMS TutORials in Operations Research}; INFORMS, 2013; pp.\ 201--221.
+  \bibitem{beasley1990} Beasley, J.E. OR-Library: Distributing test problems by electronic mail. \textit{J.\ Oper.\ Res.\ Soc.} \textbf{1990}, \textit{41}(11), 1069--1072.
+  \bibitem{chang2000} Chang, T.-J.; Meade, N.; Beasley, J.E.; Sharaiha, Y.M. Heuristics for cardinality constrained portfolio optimisation. \textit{Comput.\ Oper.\ Res.} \textbf{2000}, \textit{27}(13), 1271--1302.
+  \bibitem{stellato2020} Stellato, B.; Banjac, G.; Goulart, P.; Bemporad, A.; Boyd, S. OSQP: An operator splitting solver for quadratic programs. \textit{Math.\ Program.\ Comput.} \textbf{2020}, \textit{12}(4), 637--672.
+  \bibitem{huangfu2018} Huangfu, Q.; Hall, J.A.J. Parallelizing the dual revised simplex method. \textit{Math.\ Program.\ Comput.} \textbf{2018}, \textit{10}(1), 119--142.
+\end{icsorefs}
+
+\end{document}

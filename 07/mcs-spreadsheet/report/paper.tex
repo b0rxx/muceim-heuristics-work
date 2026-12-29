@@ -1,0 +1,122 @@
+\documentclass[9.5pt]{article}
+\usepackage{../../../shared/paper/icso_paper}
+\seticsoauthor{Erik Chao}
+
+\begin{document}
+
+\icsoheader
+  {Activity 18 (07) --- Block B2}
+  {Monte Carlo Simulation in a Spreadsheet: Rebuilding the Bookstore Order Model, Explaining Its Formulas and Validating It Against the Exact Expected Profit}
+  {Spreadsheets are the most widespread tool for Monte Carlo simulation (MCS) of static models. This report rebuilds the bookstore model of the course: a book is ordered at 7.50 Eur, sold at 10 Eur, unsold copies are refunded at 2.50 Eur, and the demand follows a discrete distribution on $\{100,\dots,300\}$. The workbook was built in Microsoft Excel through its COM interface, and every formula is explained: \texttt{RAND()} and \texttt{VLOOKUP} implement the inverse transform of the demand, followed by the profit, its summary measures and a 95\% confidence interval. With 1{,}000 replicas and an order of 200 books, the simulated mean profit is \textbf{197.38 Eur} with interval [177.03, 217.72], which contains the exact expected profit of 200 Eur. A Python re-implementation fed with the same random numbers reproduces every replica exactly, and 2{,}000 independent copies of the spreadsheet show that the interval covers the true value 95.3\% of the time. A second sheet evaluates five order quantities on the same demands (common random numbers): the best order is \textbf{150 books} (expected profit 262.50 Eur), as predicted by the newsvendor critical ratio of 1/3, not the 200 books of the slide.}
+  {Monte Carlo simulation; spreadsheet; newsvendor; inverse transform; confidence interval; common random numbers}
+
+\section{Introduction}
+
+Monte Carlo simulation propagates the uncertainty of the inputs of a static model by sampling them many times and analyzing the outputs~\cite{raychaudhuri2008}. For a short chain of formulas a spreadsheet is enough: each row is one replica built from \texttt{RAND()}, and summary formulas turn the rows into estimates. The course illustrates this with a bookstore that must decide how many copies of a book to order. The activity asks to rebuild the spreadsheet and explain its formulas. We also \emph{(i)} validate the workbook against an independent Python implementation and the exact expected profit, \emph{(ii)} check the coverage of its confidence interval, and \emph{(iii)} find the best order quantity using common random numbers (CRN)~\cite{law2015}.
+
+\section{The Model}
+
+Let $Q$ be the order quantity, $D$ the random demand, $c=7.5$ the unit cost, $p=10$ the unit price and $r=2.5$ the unit refund for unsold copies. The profit of one period is
+\begin{equation}
+  \Pi(Q,D) = p\,\min(D,Q) + r\,\max(Q-D,0) - c\,Q, \label{eq:profit}
+\end{equation}
+and $D$ takes the values 100, 150, 200, 250 and 300 with probabilities 0.30, 0.20, 0.30, 0.15 and 0.05 (mean 172.5). Because $D$ is discrete, $E[\Pi(Q,D)]=\sum_d P(D=d)\,\Pi(Q,d)$ is exact, which makes the model an ideal test of the simulation. It is the classical newsvendor problem: with underage cost $c_u=p-c=2.5$ and overage cost $c_o=c-r=5$, the optimal $Q$ is the smallest value with $P(D\le Q)\ge c_u/(c_u+c_o)=1/3$~\cite{silver1998}.
+
+\section{Spreadsheet Implementation}
+
+Figure~\ref{fig:formulas} shows the sheet \emph{Model} in formula view, and Figure~\ref{fig:values} (left) with values. Excel is installed in Spanish, so \texttt{RAND}, \texttt{VLOOKUP}, \texttt{AVERAGE}, \texttt{STDEV} and \texttt{SQRT} appear as \texttt{ALEATORIO}, \texttt{BUSCARV}, \texttt{PROMEDIO}, \texttt{DESVEST} and \texttt{RAIZ}, and the argument separator is the semicolon.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\linewidth]{../figures/excel_model_formulas.png}
+  \caption{Sheet \emph{Model} in formula view (first 7 of 1{,}000 replicas). Yellow: inputs; red: decision variable.}
+  \label{fig:formulas}
+\end{figure}
+
+\textbf{Inputs (yellow) and decision (red).} \texttt{B2:B4} hold $c$, $p$ and $r$; \texttt{E3:F7} the demand values and probabilities; \texttt{B9} the order quantity $Q$. \textbf{Cumulative probabilities.} \texttt{D3} is 0 and \texttt{D4=D3+F3}, \dots, \texttt{D7=D6+F6}: each cell holds the probability that the demand is \emph{smaller} than the value beside it, i.e.\ the left end of the intervals [0, 0.3), [0.3, 0.5), \dots, [0.95, 1). \textbf{Replicas (rows 19--1018).} Column A numbers the replica (\texttt{=ROW()-18}); column B draws $U\sim U(0,1)$ with \texttt{=RAND()}; column C turns it into a demand with \texttt{=VLOOKUP(B19,\$D\$3:\$F\$7,2)}, whose approximate match returns the row of the largest cumulative probability not above $U$, i.e.\ the inverse transform of the discrete distribution. Columns D, E and F compute the three terms of Equation~\eqref{eq:profit}: revenue \texttt{=\$B\$3*MIN(C19,\$B\$9)}, cost \texttt{=\$B\$2*\$B\$9} and refund \texttt{=\$B\$4*MAX(\$B\$9-C19,0)}; column G is the profit \texttt{=D19+F19-E19}. \textbf{Summary measures.} \texttt{B12:B15} are the mean, standard deviation, minimum and maximum of \texttt{G19:G1018}, and \texttt{E13:E14} the 95\% interval $\bar\Pi\pm1.96\,s/\sqrt{1000}$.
+
+A script writes these formulas through Excel's COM interface, calculates once and saves the workbook in manual calculation mode, so that stored values and screenshots coincide; F9 draws 1{,}000 new replicas. A second sheet, \emph{Compare} (Figure~\ref{fig:values}, right), copies the 1{,}000 demands and evaluates $Q=100,150,\dots,300$ on them, with the same summary measures and the exact expected profit as a \texttt{SUMPRODUCT}.
+
+\begin{icsoalg}{Algorithm 1. Spreadsheet Monte Carlo simulation of the bookstore.}
+  \item \algkw{for} $i = 1$ \algkw{to} 1000 \algkw{do}
+  \item \quad $U_i \leftarrow \text{RAND}()$; \; $D_i \leftarrow$ value whose interval $[\text{cum}_{k}, \text{cum}_{k+1})$ contains $U_i$ \algcmt{VLOOKUP, inverse transform}
+  \item \quad $\Pi_i \leftarrow p\min(D_i,Q) + r\max(Q-D_i,0) - cQ$
+  \item \algkw{end for}; \; $\bar\Pi, s \leftarrow$ mean and standard deviation of $\Pi_i$; \; interval $\bar\Pi \pm 1.96\,s/\sqrt{1000}$
+  \item \algkw{for} each $Q \in \{100,150,\dots,300\}$ \algkw{do} repeat the profit and summary steps on the same $D_i$ (common random numbers) \algkw{end for}
+\end{icsoalg}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.46\linewidth]{../figures/excel_model_values.png}\hfill
+  \includegraphics[width=0.46\linewidth]{../figures/excel_compare.png}
+  \caption{Left: sheet \emph{Model} with the values of the run reported here. Right: sheet \emph{Compare}, five order quantities on the same simulated demands and their exact expected profit.}
+  \label{fig:values}
+\end{figure}
+
+\section{Our Implementation}
+
+Besides the workbook, we implemented the model in Python: a discrete distribution sampled by inverse transform, the counterpart of \texttt{VLOOKUP}, and a newsvendor profit as in Equation~\eqref{eq:profit} (Listing~1). It is the reference for the validation.
+
+\begin{icsocode}[caption={Inverse transform of the discrete demand and profit of the newsvendor model.}]
+class DiscreteDistribution:
+    @property
+    def lower_cumulative(self) -> np.ndarray:
+        return np.concatenate(([0.0], np.cumsum(self.probabilities)[:-1]))
+
+    def inverse_cdf(self, u: np.ndarray) -> np.ndarray:
+        idx = np.searchsorted(self.lower_cumulative, np.asarray(u, dtype=float), side="right") - 1
+        return np.asarray(self.values, dtype=float)[idx]
+
+class NewsvendorModel:
+    def profit(self, order_quantity: float, demand: np.ndarray) -> np.ndarray:
+        d = np.asarray(demand, dtype=float)
+        revenue = self.unit_price * np.minimum(d, order_quantity)
+        refund = self.unit_refund * np.maximum(order_quantity - d, 0.0)
+        return revenue + refund - self.unit_cost * order_quantity
+\end{icsocode}
+
+\section{Results and Validation}
+
+\textbf{The run of the slide model.} With $Q=200$ the 1{,}000 replicas give a mean profit of 197.38 Eur, a standard deviation of 328.32 Eur and an interval of [177.03, 217.72] Eur; profits take only three values, $-250$, 125 and 500 Eur, observed in 305, 197 and 498 replicas against exact probabilities of 0.30, 0.20 and 0.50 (Figure~\ref{fig:results}, left). They are of the same size as the slide's (197.00 Eur, standard deviation 325.17), as expected from independent random numbers. The exact expected profit is $0.3(-250)+0.2(125)+0.5(500)=200$ Eur, inside the interval.
+
+\textbf{Validation.} Fed with the 1{,}000 \texttt{RAND()} values of the workbook, it reproduces every demand and profit with zero difference; its interval differs only in the fourth decimal because it uses the exact quantile 1.95996. Over 2{,}000 independent copies of the 1{,}000-replica spreadsheet the interval contains the true value in 95.3\% of them for $Q=200$, and in 95.35\% to 95.5\% for $Q=150$, 250 and 300 ($Q=100$ has no variance: all 100 copies are always sold).
+
+\textbf{Which order quantity is best?} Table~\ref{tab:q} and Figure~\ref{fig:results} (right) compare the five order quantities. The expected profit is maximal at $Q=150$ (262.50 Eur) and then falls because each unsold copy loses 5 Eur; the slide value $Q=200$ gives 62.50 Eur less. This is the newsvendor solution: $P(D\le100)=0.3<1/3\le P(D\le150)=0.5$. In the spreadsheet run, $Q=150$ also has the highest mean (260.63 Eur), and it is chosen in 99.15\% of 2{,}000 independent spreadsheets. Using the same demands for all quantities matters: the standard deviation of the estimated difference between $Q=150$ and $Q=200$ is 5.96 Eur with CRN and 11.78 Eur with independent numbers, a variance reduction by a factor of 3.9.
+
+\begin{table}[H]
+\centering
+\caption{Order quantities on the same 1{,}000 demands (sheet \emph{Compare}) versus the exact expected profit; coverage of the 95\% interval over 2{,}000 spreadsheets.}
+\label{tab:q}
+\footnotesize
+\begin{tabular}{rrrrrr}
+\toprule
+\textbf{Order $Q$} & \textbf{Exact $E[\Pi]$} & \textbf{Excel mean} & \textbf{Excel std.\ dev.} & \textbf{Excel 95\% CI} & \textbf{Coverage (\%)} \\
+\midrule
+100 & 250.00    & 250.00    & 0.00   & [250.00, 250.00]   & 100.00 \\
+150 & \textbf{262.50} & \textbf{260.63} & 172.74 & [249.92, 271.33]   & 95.35 \\
+200 & 200.00    & 197.38    & 328.32 & [177.03, 217.72]   & 95.30 \\
+250 & 25.00     & 22.38     & 419.23 & [$-3.61$, 48.36]   & 95.35 \\
+300 & $-206.25$ & $-208.13$ & 454.11 & [$-236.27$, $-179.98$] & 95.50 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.41\linewidth]{../figures/profit_distribution.png}\hfill
+  \includegraphics[width=0.41\linewidth]{../figures/order_quantity.png}
+  \caption{Left: relative frequency of the three possible profits for $Q=200$ in the Excel run versus their exact probabilities. Right: exact expected profit and Excel estimates with 95\% intervals for each order quantity (common random numbers).}
+  \label{fig:results}
+\end{figure}
+
+\section{Conclusions}
+
+The bookstore spreadsheet is a complete MCS in seven columns: \texttt{RAND()} generates uniforms, \texttt{VLOOKUP} turns them into demands by inverse transform, three formulas compute the profit, and summary formulas and a confidence interval turn 1{,}000 rows into an estimate. Checking it against Python and the exact expected profit confirms the implementation and the nominal coverage of its interval. The model also answers what the slide leaves open: the best order is 150 copies, not 200, and common random numbers halve the standard deviation of the comparison.
+
+\begin{icsorefs}
+  \bibitem{raychaudhuri2008} Raychaudhuri, S. Introduction to Monte Carlo simulation. In \textit{Proceedings of the 2008 Winter Simulation Conference}; IEEE: Piscataway, NJ, USA, 2008; pp.\ 91--100.
+  \bibitem{silver1998} Silver, E.A.; Pyke, D.F.; Peterson, R. \textit{Inventory Management and Production Planning and Scheduling}, 3rd ed.; Wiley: New York, NY, USA, 1998.
+  \bibitem{law2015} Law, A.M. \textit{Simulation Modeling and Analysis}, 5th ed.; McGraw-Hill: New York, NY, USA, 2015.
+\end{icsorefs}
+
+\end{document}

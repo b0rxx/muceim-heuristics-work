@@ -1,0 +1,17 @@
+check,value
+max |profit_python - profit_excel| (same RAND numbers),0.0
+max |demand_python - demand_excel|,0.0
+Excel mean profit (Q=200),197.375
+"Python mean profit (Q=200, same numbers)",197.375
+Excel std. dev. of profit,328.3162
+Excel 95% CI lower,177.0258
+Excel 95% CI upper,217.7242
+Python 95% CI lower (z),177.0261
+Python 95% CI upper (z),217.7239
+Exact expected profit (Q=200),200.0
+Mean demand,172.5
+Critical ratio c_u/(c_u+c_o),0.3333
+Optimal order quantity (newsvendor),150.0
+Std. dev. of [mean(150) - mean(200)] with common random numbers (2000 runs),5.9631
+Std. dev. of [mean(150) - mean(200)] with independent numbers (2000 runs),11.7758
+Fraction of spreadsheet runs in which Q=150 has the best simulated mean,0.9915

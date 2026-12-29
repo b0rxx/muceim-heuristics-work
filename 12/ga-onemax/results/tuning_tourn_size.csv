@@ -1,0 +1,8 @@
+parameter,value,success_rate,mean_best,mean_gens_to_opt,mean_evals_to_opt,mean_ms
+tourn_size,2,0.1333,97.7,65.75,6097.0,130.114
+tourn_size,3,0.0,95.7667,,,134.481
+tourn_size,5,0.0,94.7,,,147.752
+tourn_size,10,0.0,92.3333,,,167.0
+tourn_size,20,0.0,91.6,,,219.692
+tourn_size,50,0.0,91.9333,,,364.513
+tourn_size,100,0.0,90.9333,,,604.938

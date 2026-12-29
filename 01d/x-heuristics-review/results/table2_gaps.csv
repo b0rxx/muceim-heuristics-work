@@ -1,0 +1,6 @@
+problem,sense,bks,heuristic_gap,bra_gap,metaheuristic_gap
+PFSPDP,max,167.83,2.45,0.94,0.54
+VRP,min,966.31,4.77,1.97,1.13
+PFSP,min,7715.8,2.18,1.96,0.55
+UFLP,min,1200420.0,4.02,2.8,0.26
+ARP,min,3653.64,7.41,1.42,1.06

@@ -1,6 +1,6 @@
 # Spec & TODO — `05/ts-tsp` (Actividad 13)
 
-- **Responsable:** Compañero A (`A1 — TSP`)
+- **Responsable:** Borja Albert Gramaje (A) (`A1 — TSP`)
 - **Tema / Diapositiva:** `05 ILS, TS and NEH Heuristic PFSP` — Diapositiva 37
 - **Slides de referencia:** [05 ILS, TS and NEH Heuristic PFSP.md](../../slides-md/05%20ILS,%20TS%20and%20NEH%20Heuristic%20PFSP.md)
 - **Carga estimada:** `2,5 pts`

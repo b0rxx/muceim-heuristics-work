@@ -1,0 +1,174 @@
+\documentclass[9.5pt]{article}
+\usepackage{../../../shared/paper/icso_paper}
+\seticsoauthor{Erik Chao}
+
+\begin{document}
+
+\icsoheader
+  {Activity 24 (12) --- Block B1}
+  {A Genetic Algorithm for the 0-1 Knapsack Problem: Reproduction of the Course Code, Operator Comparison and Applications}
+  {The 0-1 knapsack problem (KP) selects the subset of items with maximum value whose weight fits a capacity. We reproduce the knapsack script of the course, a genetic algorithm (GA) with binary encoding, death-penalty fitness, elitism, tournament or roulette selection and one- or two-point crossover, on the tourist backpack of the slides (22 items, capacity 400~dag). An exact dynamic program confirms the optimum, 1030 at weight 396. With the slide parameters the GA finds it in 27 of 30 seeds (hit rate 0.90); roulette selection lowers the hit rate to 0.60 and one-point crossover is slightly worse than two-point. On Pisinger's ten low-dimensional instances the GA, with the same $10^4$ evaluations as a random search, reaches a mean gap of 0.007\% (hit rate 0.98) against 1.20\% for random search and 3.68\% for the ratio greedy. We also survey six application fields (capital budgeting, cutting stock, container loading, cryptography, advertising, revenue management) and discuss how the model and the GA change in each.}
+  {knapsack problem; genetic algorithm; tournament selection; exact dynamic programming; applications}
+
+\section{Introduction}
+
+The KP is a classical NP-hard problem~\cite{kellerer2004} and the standard first example of a GA for constrained binary problems: the encoding is natural (one bit per item) but not every bit string is feasible. We reproduce the code of the slides with screenshots of our own runs, (i) verify the optimum with an exact method, (ii) measure the GA's reliability over 30 seeds, (iii) test the two operator switches (\texttt{isRoulette}, \texttt{isOnePoint}), (iv) compare the GA with the greedy and random-search baselines of Activity~4 on Pisinger's instances~\cite{pisinger2005}, and (v) survey applications of the KP in different fields and what each implies for a GA (Section~6).
+
+\section{Problem Description}
+
+Given $n$ items with value $v_i$, weight $w_i$ and a capacity $C$, the 0-1 KP is $\max\sum_i v_ix_i$ subject to $\sum_i w_ix_i\le C$ and $x\in\{0,1\}^n$. In the tourist example (slide 38) there are 22 items (from a map of weight 9~dag and value 150 to water, 153 and 200), the capacity is 400~dag, and there are $2^{22}=4{,}194{,}304$ solutions. The slides distinguish the \emph{genotype}, 22 bits, from the \emph{phenotype}, the packed items: not every genotype is feasible, and the slide proposes to ignore the 1s after the capacity is reached (a \emph{repair} mapping). The code of the slides does not repair: it assigns fitness 0 to infeasible genotypes (death penalty).
+
+\section{Proposed Methodology}
+
+\textbf{Fixes.} We changed only what fails or is non-reproducible: roulette selection with all-zero fitness uses a uniform choice, an odd number of parents is rounded up, the tournament size is clamped to $N$ and a seeded generator replaces the global one. A \texttt{KnapsackGASolver} adapter runs the same operators on the shared instances of Activity~4 (including the real-valued \texttt{f5}) and validates every solution; an exact \texttt{DynamicProgrammingSolver} reproduces the known optimum of all ten Pisinger instances.
+
+\begin{icsoalg}{Algorithm 1. GA of the course script (elitism $E=2$, population $N=50$, $G=200$ generations).}
+  \item \algkw{procedure} \textsc{KnapsackGA}($N, G, p_m, k, E$)
+  \item \quad $P\leftarrow N$ random bit vectors;\ $f(x)\leftarrow\sum v_ix_i$ if $\sum w_ix_i\le C$, else $0$;\ $x^{*}\leftarrow\emptyset$
+  \item \quad \algkw{for} $g=1$ \algkw{to} $G$ \algkw{do}
+  \item \quad\quad $P'\leftarrow$ the $E$ best of $P$;\ $\mathrm{Par}\leftarrow P'\,+\,(N-E)$ parents by tournament (size $k$) or roulette
+  \item \quad\quad \algkw{for} each pair of $\mathrm{Par}$ \algkw{do} crossover, then mutate both children (prob.\ $p_m$ per gene) into $P'$
+  \item \quad\quad $P\leftarrow P'$;\ evaluate $P$;\ \algkw{if} $\max f>f(x^{*})$ \algkw{then} $x^{*}\leftarrow\arg\max f$;\ record $\bar f$ and $f(x^{*})$
+  \item \quad \algkw{end for}
+  \item \quad \algkw{return} $x^{*}$ \algcmt{validated: binary, weight $\le C$, value consistent}
+  \item \algkw{end procedure}
+\end{icsoalg}
+
+\section{Our Implementation}
+
+Our GA follows the course script (population 50, 200 generations, mutation probability 0.1 \emph{per gene}, tournament size 3, two-point crossover, $\lfloor0.05\cdot50\rfloor=2$ elite solutions) but makes selection and crossover injectable strategies. Listing~1 shows the fitness and one generation of Algorithm~1.
+
+\begin{icsocode}[caption={Death-penalty fitness and one generation of the loop, with injected selection and crossover.}]
+def fitness_of(sol: Sequence[int], items: Sequence[Item], max_capacity: int) -> int:
+    return 0 if total_weight(sol, items) > max_capacity else total_value(sol, items)
+
+# ... inside evolve(), one generation (selection and crossover are injected):
+parents = elite_solutions + selection(population, fitness_values, n_parents, rnd)
+children = list(elite_solutions)  # preserve elite solutions
+for i in range(0, n_parents, 2):
+    child1, child2 = crossover(parents[i], parents[i + 1], rnd)
+    children.append(mutate(child1, config.mutation_rate, rnd))
+    children.append(mutate(child2, config.mutation_rate, rnd))
+population = children[: config.population_size]
+fitness_values = [fitness_of(sol, items, config.max_capacity) for sol in population]
+\end{icsocode}
+
+\section{Computational Experiments and Analysis of Results}
+
+\textbf{Reproduction.} The dynamic program gives an optimum of 1030 at weight 396, the best solution of the slides, and the GA with seed 0 finds it too. Figure~\ref{fig:console} shows our run: the console output (left) and the evolution of the average and best values (right), as in the slide. The best value climbs to 1002 (generation 14) and reaches 1030 at generation 65, while the average oscillates around 500. The cause is the \emph{death penalty} with a high mutation rate: a child differs from its parent in $22\cdot0.1=2.2$ genes on average, which often overloads the backpack (fitness 0), so only elitism keeps the best value.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.56\linewidth]{../figures/console_knapsack.png}\hfill
+  \includegraphics[width=0.33\linewidth]{../figures/reproduction_convergence.png}
+  \caption{Left: console output of our runner (rendered from the captured stdout; cf.\ slide 43). Right: average and best value per generation (seed 0).}
+  \label{fig:console}
+\end{figure}
+
+\textbf{Reliability and operator switches.} Table~\ref{tab:toggles} runs the four combinations of the switches over seeds $0,\dots,29$ (Figure~\ref{fig:both}, top). The slide configuration finds 1030 in 27 of 30 runs; the failing seeds end at 965, 1002 and 1005. Tournament selection is clearly better than roulette (hit rate 0.90/0.87 versus 0.60/0.60, mean best 1026.1 versus 1008.1): roulette probabilities depend on raw values, which differ little among feasible individuals, so the pressure is weak, whereas a tournament only compares ranks. Two-point crossover is slightly ahead of one-point (68.7 versus 86.7 generations to the optimum), but one success in 30 seeds (0.90 versus 0.87) is within noise.
+
+\textbf{GA versus baselines.} Table~\ref{tab:baselines} and Figure~\ref{fig:both} (bottom) compare the slide GA (30 seeds, $50\times201\approx10^4$ evaluations) with the ratio greedy and the random search of Activity~4, with the same seeds and $10^4$ samples. The GA reaches the optimum at least once on all ten instances and its mean gap is 0.007\%: it misses it in some runs only on \texttt{f7} (one seed in 30) and \texttt{f8} (hit rate 0.80, the strongly correlated instance), with mean gaps of at most 0.06\%. Random search degrades with $n$ (5.04\% on \texttt{f2} and 5.19\% on \texttt{f10}, 20 items) while the GA reaches 0.00\% on both at a comparable cost (72~ms per run against 54--83~ms).
+
+\begin{figure}[!htb]
+\begin{minipage}[t]{0.615\linewidth}
+  \vspace{0pt}\centering\footnotesize
+  \captionof{table}{Operator switches: tourist instance (30 seeds; Gens: generations to the optimum) and Pisinger \texttt{f1}--\texttt{f10} (Gap and Hit).}\label{tab:toggles}
+  \setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+\textbf{Selection + crossover} & \textbf{Hit} & \textbf{Mean best} & \textbf{Gens} & \textbf{ms/run} & \textbf{Gap (\%)} & \textbf{Hit} \\
+\midrule
+Tournament + two-point (slides) & 0.90 & 1026.07 & 68.7 & 59.4 & 0.007 & 0.98 \\
+Tournament + one-point          & 0.87 & 1025.07 & 86.7 & 76.0 & 0.013 & 0.97 \\
+Roulette + two-point            & 0.60 & 1008.13 & 90.8 & 65.8 & 0.013 & 0.94 \\
+Roulette + one-point            & 0.60 & 1016.30 & 97.0 & 63.6 & 0.026 & 0.91 \\
+\midrule
+\textbf{Averages}               & \textbf{0.74} & \textbf{1018.89} & \textbf{85.8} & \textbf{66.2} & \textbf{0.015} & \textbf{0.95} \\
+\bottomrule
+\end{tabular}
+
+  \vspace{6pt}
+  \captionof{table}{Mean gap (\%) on Pisinger's instances and hit rates. RS: random search; RS-wr: worst-ratio repair.}\label{tab:baselines}
+  \setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+\textbf{Inst.} & $n$ & \textbf{Optimum} & \textbf{Greedy} & \textbf{RS} & \textbf{RS-wr} & \textbf{GA} & \textbf{GA hit} & \textbf{RS hit} \\
+\midrule
+\texttt{f1}  & 10 & 295     & 0.34  & 0.00 & 0.00 & 0.00 & 1.00 & 1.00 \\
+\texttt{f2}  & 20 & 1024    & 0.59  & 5.04 & 3.25 & 0.00 & 1.00 & 0.00 \\
+\texttt{f3}  & 4  & 35      & 0.00  & 0.00 & 0.00 & 0.00 & 1.00 & 1.00 \\
+\texttt{f4}  & 4  & 23      & 30.43 & 0.00 & 0.00 & 0.00 & 1.00 & 1.00 \\
+\texttt{f5}  & 15 & 481.07  & 0.00  & 1.67 & 0.00 & 0.00 & 1.00 & 0.30 \\
+\texttt{f6}  & 10 & 52      & 0.00  & 0.00 & 0.00 & 0.00 & 1.00 & 1.00 \\
+\texttt{f7}  & 7  & 107     & 4.67  & 0.00 & 0.00 & 0.06 & 0.97 & 1.00 \\
+\texttt{f8}  & 23 & 9767    & 0.16  & 0.08 & 0.01 & 0.01 & 0.80 & 0.03 \\
+\texttt{f9}  & 5  & 130     & 0.00  & 0.00 & 0.00 & 0.00 & 1.00 & 1.00 \\
+\texttt{f10} & 20 & 1025    & 0.59  & 5.19 & 3.72 & 0.00 & 1.00 & 0.03 \\
+\midrule
+\textbf{Averages} & --- & --- & \textbf{3.68} & \textbf{1.20} & \textbf{0.70} & \textbf{0.007} & \textbf{0.98} & \textbf{0.64} \\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.365\linewidth}
+  \vspace{0pt}\centering
+  \includegraphics[width=0.88\linewidth]{../figures/toggle_convergence.png}\\[2pt]
+  \includegraphics[width=0.88\linewidth]{../figures/gap_per_instance.png}
+  \captionof{figure}{Top: mean best-so-far value of the four operator combinations (tourist, 30 seeds; band: min--max). Bottom: mean gap per Pisinger instance.}\label{fig:both}
+\end{minipage}
+\end{figure}
+
+
+\section{Applications of the Knapsack Problem}
+
+The KP appears whenever a limited resource is allocated to indivisible alternatives~\cite{kellerer2004,martello1990}. Table~\ref{tab:apps} maps six fields onto the model of Section~2: items and capacity keep their roles, but constraints, coefficients or information change, and with them what a GA has to do.
+
+\begin{table}[!htb]
+\centering
+\caption{Applications of the KP: decision and mapping to items (value $v_i$, weight $w_i$) and capacity $C$. NPV: net present value.}
+\label{tab:apps}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{1.5cm}}
+\toprule
+\textbf{Field} & \textbf{Decision} & \textbf{Items; value; weight} & \textbf{Capacity and extras} & \textbf{Ref.} \\
+\midrule
+Capital budgeting & Projects to fund & Proposal; NPV; cost & Budget per period (multi-dim.) & \cite{lorie1955,chu1998} \\
+Cutting stock & Pieces per cutting pattern & Piece type; dual price; length & Roll width; integer counts & \cite{gilmore1961} \\
+Container loading & Boxes to load & Box; profit; weight & Weight limit; volume, stability & \cite{bortfeldt2013,bortfeldt2001} \\
+Cryptography & Public weights to add & Message bit; none; public weight & Sum equals the ciphertext & \cite{merkle1978,shamir1984} \\
+Advertising & Keywords to bid on & Keyword; clicks; cost & Advertising budget & \cite{feldman2007} \\
+Revenue management & Which requests to accept & Request; reward; demand & Remaining resource; random arrivals & \cite{kleywegt1998} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Capital budgeting.} Choosing proposals with a net present value and a cost under a budget is a 0-1 KP; Lorie and Savage studied several budgets, one per period, which gives a multidimensional KP~\cite{lorie1955}. One capacity check becomes one per budget, so a death penalty rejects most random strings; Chu and Beasley obtained high-quality solutions with a GA that adds a problem-specific repair operator~\cite{chu1998}, as the slides suggest.
+
+\textbf{Cutting stock.} In column generation, the pricing problem that finds the next cutting pattern is a KP over the piece types, with dual prices as values and lengths as weights~\cite{gilmore1961}. The coefficients are real, items may repeat (integer genes, not bits) and the problem is solved many times, so an exact dynamic program is the natural tool.
+
+\textbf{Container loading.} Weight is one constraint among several: practical models add volume, stability, weight distribution and the shipment of complete groups of items~\cite{bortfeldt2013}. Feasibility is then not additive, so GAs encode a loading order and decode it with a constructive placement~\cite{bortfeldt2001}, the genotype--phenotype mapping of the slides.
+
+\textbf{Cryptography.} The Merkle--Hellman scheme hides an easy (superincreasing) subset-sum instance behind a modular transformation, so that encryption is a sum of public weights~\cite{merkle1978}; Shamir broke the basic scheme in polynomial time~\cite{shamir1984}. The constraint is an equality, so the death penalty gives no gradient: a GA would need a fitness based on the distance to the target sum.
+
+\textbf{Advertising and revenue management.} An advertiser chooses keywords to maximize clicks under a budget, and most variants are NP-hard~\cite{feldman2007}. In revenue management the items are not known in advance: requests with random reward and demand arrive over time and are accepted or rejected~\cite{kleywegt1998}. The solution is then a policy, not a subset; in our reading, a GA could only tune the parameters of an acceptance rule by simulation.
+
+\section{Conclusions}
+
+We reproduced the knapsack GA of the course. The exact dynamic program confirms the tourist optimum of 1030 (weight 396), found by the slide GA in 27 of 30 seeds, and that tournament selection with two-point crossover is the best combination. On Pisinger's ten instances the GA reaches a mean gap of 0.007\% with $10^4$ evaluations, against 1.20\% for random search and 3.68\% for greedy. Its limitation is the death penalty with a high mutation rate; the applications suggest repair when constraints multiply.
+
+\begin{icsorefs}
+  \bibitem{kellerer2004} Kellerer, H.; Pferschy, U.; Pisinger, D. \textit{Knapsack Problems}; Springer: Berlin, Germany, 2004.
+  \bibitem{martello1990} Martello, S.; Toth, P. \textit{Knapsack Problems: Algorithms and Computer Implementations}; Wiley: Chichester, UK, 1990.
+  \bibitem{pisinger2005} Pisinger, D. Where are the hard knapsack problems? \textit{Comput.\ Oper.\ Res.} \textbf{2005}, \textit{32}(9), 2271--2284.
+  \bibitem{lorie1955} Lorie, J.H.; Savage, L.J. Three problems in rationing capital. \textit{J.\ Bus.} \textbf{1955}, \textit{28}(4), 229--239.
+  \bibitem{gilmore1961} Gilmore, P.C.; Gomory, R.E. A linear programming approach to the cutting-stock problem. \textit{Oper.\ Res.} \textbf{1961}, \textit{9}(6), 849--859.
+  \bibitem{merkle1978} Merkle, R.C.; Hellman, M.E. Hiding information and signatures in trapdoor knapsacks. \textit{IEEE Trans.\ Inf.\ Theory} \textbf{1978}, \textit{24}(5), 525--530.
+  \bibitem{shamir1984} Shamir, A. A polynomial-time algorithm for breaking the basic Merkle--Hellman cryptosystem. \textit{IEEE Trans.\ Inf.\ Theory} \textbf{1984}, \textit{30}(5), 699--704.
+  \bibitem{chu1998} Chu, P.C.; Beasley, J.E. A genetic algorithm for the multidimensional knapsack problem. \textit{J.\ Heuristics} \textbf{1998}, \textit{4}(1), 63--86.
+  \bibitem{bortfeldt2013} Bortfeldt, A.; W\"ascher, G. Constraints in container loading: A state-of-the-art review. \textit{Eur.\ J.\ Oper.\ Res.} \textbf{2013}, \textit{229}(1), 1--20.
+  \bibitem{bortfeldt2001} Bortfeldt, A.; Gehring, H. A hybrid genetic algorithm for the container loading problem. \textit{Eur.\ J.\ Oper.\ Res.} \textbf{2001}, \textit{131}(1), 143--161.
+  \bibitem{feldman2007} Feldman, J.; Muthukrishnan, S.; Pal, M.; Stein, C. Budget optimization in search-based advertising auctions. In \textit{Proceedings of the 8th ACM Conference on Electronic Commerce}; ACM, 2007; pp.\ 40--49.
+  \bibitem{kleywegt1998} Kleywegt, A.J.; Papastavrou, J.D. The dynamic and stochastic knapsack problem. \textit{Oper.\ Res.} \textbf{1998}, \textit{46}(1), 17--35.
+\end{icsorefs}
+
+\end{document}

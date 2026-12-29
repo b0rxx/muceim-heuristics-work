@@ -1,0 +1,137 @@
+\documentclass[9.5pt]{article}
+\usepackage{../../../shared/paper/icso_paper}
+\seticsoauthor{Erik Chao}
+
+\begin{document}
+
+\icsoheader
+  {Activity 23 (12) --- Block B1}
+  {A Genetic Algorithm for the One-Max Problem: Reproduction of the Course Code with DEAP and a One-Factor Fine-Tuning Analysis}
+  {The One-Max problem (OMP) asks for the binary string of a given length with the maximum number of ones. Although trivial for an exact method, it is the standard test bed to understand the components of a genetic algorithm (GA). We reproduce the two GA versions of the course, a hand-written GA with roulette-wheel selection and the DEAP version based on \texttt{eaSimple} with statistics and a hall of fame, and then fine-tune the DEAP version on strings of 100 bits: population size, crossover probability, mutation probabilities, tournament size and selection operator are first swept one at a time (30 seeds per value) and then refined by one pass of coordinate descent. The non-tuned configuration of the slides never reaches the optimum in 100 generations (mean best fitness 95.80 of 100, success rate 0.00). The tuned configuration (population 100, crossover 0.6, individual mutation probability 0.3, bit-flip probability 0.02, tournament size 50) reaches it in 30 of 30 fresh seeds, after 37.3 generations and 2{,}784 evaluations on average, at 367.6~ms per run instead of 135.4~ms. Roulette-wheel selection is clearly inferior to tournament selection.}
+  {genetic algorithm; One-Max; DEAP; parameter tuning; tournament selection}
+
+\section{Introduction}
+
+Genetic algorithms are population-based metaheuristics inspired by natural selection~\cite{goldberg1989}: a population of candidate solutions evolves through selection of the fittest, recombination and random mutation. We reproduce and tune the GA that the course uses as its first example, One-Max, with two goals: \emph{(i)} to document every component of the code (encoding, fitness, selection, crossover, mutation, elitism and the DEAP toolbox~\cite{fortin2012}) with screenshots of our own runs; and \emph{(ii)} to answer how much a fine-tuned GA outperforms the non-tuned one, and why.
+
+\section{Problem Description}
+
+Given a length $L$, the One-Max problem is
+\begin{equation}
+  \max_{x\in\{0,1\}^{L}} f(x)=\sum_{i=1}^{L}x_i ,
+\end{equation}
+whose unique optimum is the all-ones string with $f^{*}=L$. The search space has $2^{L}$ points ($2^{20}\approx10^6$ for the slides' $L=20$ and $2^{100}\approx1.3\cdot10^{30}$ for the tuning experiments, as in the 100-bit plots of the tuning slides). A random string has expected fitness $L/2$, so the initial populations start near 10 and 50 and the task is to propagate the correct bits without destroying them by mutation. The problem is separable and unimodal, so its difficulty depends only on $L$ and on the balance between selection pressure and mutation, a clean laboratory for parameter tuning.
+
+\section{Proposed Methodology}
+
+\textbf{GA components.} \emph{Encoding:} a solution is a list of $L$ bits. \emph{Fitness:} the number of ones. \emph{Selection:} the first script uses roulette-wheel selection; the DEAP script uses tournament selection of size $k$, with roulette as an alternative. \emph{Crossover:} one-point crossover applied to every pair (first script) or two-point crossover (\texttt{cxTwoPoint}) applied with probability $p_c$ (DEAP). \emph{Mutation:} each bit of the offspring is flipped independently with probability $\mathrm{indpb}$; in DEAP an individual is first chosen for mutation with probability $p_m$ and then each of its bits is flipped with probability $\mathrm{indpb}$ (\texttt{mutFlipBit}). \emph{Elitism:} the \texttt{HallOfFame} keeps the best individuals ever seen. In \texttt{eaSimple} it only \emph{records} them, because the offspring replace the whole population.
+
+\begin{icsoalg}{Algorithm 1. DEAP \texttt{eaSimple} for One-Max with statistics and hall of fame.}
+  \item \algkw{procedure} \textsc{EaSimple}($N, G, p_c, p_m,\mathrm{indpb},k$)
+  \item \quad $P\leftarrow N$ random bit strings of length $L$;\ evaluate $P$;\ \texttt{hof}$\leftarrow$ best 5 of $P$
+  \item \quad \algkw{for} $g=1$ \algkw{to} $G$ \algkw{do}
+  \item \quad\quad $O\leftarrow N$ individuals chosen by tournaments of size $k$ \algcmt{selection with replacement}
+  \item \quad\quad \algkw{for} each consecutive pair in $O$ \algkw{do} two-point crossover with prob.\ $p_c$
+  \item \quad\quad \algkw{for} each individual in $O$ \algkw{do} with prob.\ $p_m$ flip each bit with prob.\ $\mathrm{indpb}$
+  \item \quad\quad evaluate only the modified individuals;\ $P\leftarrow O$;\ update \texttt{hof} and the logbook
+  \item \quad \algkw{end for}
+  \item \quad \algkw{return} $P$, \texttt{hof}[0], logbook \algcmt{validated: length $L$, binary}
+  \item \algkw{end procedure}
+\end{icsoalg}
+
+\textbf{Fine-tuning protocol.} The baseline is the DEAP script of the slides ($N=100$, $p_c=0.9$, $p_m=0.1$, $\mathrm{indpb}=0.1$, $k=3$, hall of fame of 5, tournament selection) applied to $L=100$ with $G=100$ generations. Since larger populations or tournaments are trivially stronger but more expensive, a configuration is ranked by (i) its success rate (fraction of runs reaching $f=L$), (ii) the mean number of fitness evaluations needed to reach the optimum, and (iii) the mean best fitness. The tuning proceeds in two stages on seeds $0,\dots,29$: a one-factor-at-a-time (OFAT) sweep of each parameter around the baseline (as in slides 30--34), followed by one pass of coordinate descent that re-sweeps each parameter around the combination of the OFAT winners, because parameters interact. The final comparison uses 30 \emph{different} seeds ($100,\dots,129$), so the tuned values are not evaluated on the data used to choose them.
+
+\section{Our Implementation}
+
+Our DEAP version registers the operators in a toolbox and calls \texttt{eaSimple}, which runs Algorithm~1 and returns the final population and a \texttt{Logbook}. Selection is injected from a registry of strategies, the configuration is an immutable dataclass, every run is seeded and each result is validated (Listing~1).
+
+\begin{icsocode}[caption={DEAP toolbox for One-Max with an injected selection strategy, and the \texttt{eaSimple} call.}]
+SELECTIONS = {  # selection strategies are injected through this registry
+    "tournament": lambda cfg: partial(tools.selTournament, tournsize=cfg.tourn_size),
+    "roulette": lambda cfg: tools.selRoulette,
+}
+def eval_one_max(individual):
+    return (sum(individual),)
+def build_toolbox(config):
+    toolbox = base.Toolbox()
+    toolbox.register("attr_bool", random.randint, 0, 1)
+    toolbox.register("evaluate", eval_one_max)
+    toolbox.register("mate", tools.cxTwoPoint)
+    toolbox.register("mutate", tools.mutFlipBit, indpb=config.indpb)
+    toolbox.register("select", SELECTIONS[config.selection](config))
+    # ... individual and population via tools.initRepeat
+    return toolbox
+pop, log = algorithms.eaSimple(
+    pop, toolbox, cxpb=config.crossover_rate, mutpb=config.mutation_rate,
+    ngen=config.num_generations, stats=stats, halloffame=hof, verbose=verbose)
+\end{icsocode}
+
+\section{Computational Experiments and Analysis of Results}
+
+\textbf{Reproduction.} Figure~\ref{fig:console} is produced by our code (convergence curves of both reproductions). With the slide parameters (population 100, mutation 0.001, 20 bits), the roulette GA finds a string with 20 ones at generation 16 (seed 0) while its population average is still only 19.3 at generation 100: roulette selection exerts a weak pressure, because the weights $f$ vary only between 10 and 20, and mutation is too rare to restore diversity. The DEAP version reaches 20 at generation 6, and the average exceeds 19.8 at generation 12, as in the slide log; the screenshot of Figure~\ref{fig:console} shows the \texttt{Logbook} printed by \texttt{eaSimple}, followed by the final comparison.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\linewidth]{../figures/console_onemax.png}
+  \caption{Console output of our runner (rendered from the captured stdout): DEAP logbook (first 14 generations) and the final comparison.}
+  \label{fig:console}
+\end{figure}
+
+\textbf{Fine tuning.} Table~\ref{tab:tuning} and Figure~\ref{fig:both} (left) summarize the OFAT sweeps. Population size is the strongest lever in the OFAT stage: with the baseline mutation, 25, 50 and 100 individuals never reach 100 while 400 does in 96.7\% of the runs, but at four times the cost per run (323.5 versus 80.9~ms). The bit-flip probability is the most sensitive parameter: it works best around $1/L$ to $2/L$ ($\mathrm{indpb}=0.02$: success 0.97; $0.005$: 0.73), whereas the baseline 0.1 flips about 10 bits per child and destroys good building blocks (0.00), as the mutation slide warns. The individual mutation probability has an optimum at 0.3 (success 0.47 with the baseline $\mathrm{indpb}$); more crossover raises the best fitness monotonically from 84.20 (no crossover) to 96.57 ($p_c=1$), and tournament selection is far better than roulette (95.77 versus 78.07 mean best fitness). In the OFAT stage the tournament size shows the opposite trend to the slides: with $\mathrm{indpb}=0.1$ a larger $k$ lowers the mean best fitness from 97.70 ($k=2$) to 90.93 ($k=100$), because high selection pressure loses diversity against heavy mutation. This is an interaction: after reducing mutation, the refinement pass shows it becomes beneficial, reducing the generations to the optimum from 62.2 ($k=2$) to 37.0 ($k=50$), and the evaluations to optimum from 4{,}575 to 2{,}766 (as in the slides). OFAT therefore selects a poor combination (population 400, $p_c=1$, $k=2$), and the second pass is necessary.
+
+\begin{table}[!ht]
+\centering
+\caption{OFAT sweeps on 100-bit strings (30 seeds, baseline elsewhere). Success: fraction of runs reaching 100; Best: mean best fitness. The last column is the value after the refinement pass.}
+\label{tab:tuning}
+\footnotesize
+\begin{tabular}{llrrrrr}
+\toprule
+\textbf{Parameter} & \textbf{Values tested} & \textbf{Baseline} & \textbf{OFAT best} & \textbf{Best} & \textbf{Success} & \textbf{Final} \\
+\midrule
+Population $N$       & 25, 50, 100, 200, 400            & 100      & 400        & 99.97 & 0.97 & 100 \\
+Crossover $p_c$      & 0, 0.3, 0.6, 0.9, 1              & 0.9      & 1.0        & 96.57 & 0.00 & 0.6 \\
+Bit flip indpb       & 0.005, 0.01, 0.02, 0.05, 0.1, 0.2 & 0.1     & 0.02       & 99.97 & 0.97 & 0.02 \\
+Mutation $p_m$       & 0.05, 0.1, 0.3, 0.6, 1           & 0.1      & 0.3        & 99.23 & 0.47 & 0.3 \\
+Tournament $k$       & 2, 3, 5, 10, 20, 50, 100         & 3        & 2          & 97.70 & 0.13 & 50 \\
+Selection            & tournament, roulette             & tourn.   & tourn.     & 95.77 & 0.00 & tourn. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Baseline versus tuned.} The refinement pass moves from the OFAT combination to $N=100$, $p_c=0.6$, $p_m=0.3$, $\mathrm{indpb}=0.02$, $k=50$ with tournament selection. A population of 100 is enough once mutation is tuned (success 1.00, 4{,}653 evaluations to the optimum versus 13{,}520 for $N=400$), and $p_c$ between 0.6 and 1 is equivalent in success rate. Table~\ref{tab:final} compares this configuration with the baseline on the 30 fresh seeds, and Figure~\ref{fig:both} (right) shows the convergence curves.
+
+\begin{table}[H]
+\centering
+\caption{Baseline versus tuned configuration on 100-bit strings, 100 generations, seeds $100,\dots,129$. Generations and evaluations are means $\pm$ standard deviation over the successful runs.}
+\label{tab:final}
+\footnotesize
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Configuration} & \textbf{Mean best} & \textbf{Success} & \textbf{Generations to opt.} & \textbf{Evaluations to opt.} & \textbf{Time (ms/run)} \\
+\midrule
+Baseline (slides)   & 95.80  & 0.00 & ---           & ---              & 135.4  \\
+Tuned               & 100.00 & 1.00 & $37.3\pm8.4$  & $2{,}784\pm612$  & 367.6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.55\linewidth]{../figures/tuning_sweeps.png}\hfill
+  \includegraphics[width=0.43\linewidth]{../figures/convergence_baseline_vs_tuned.png}
+  \caption{Left: success rate (bars) and mean best fitness (line) for each swept value (OFAT stage). Right: mean best (solid) and average (dashed) fitness per generation of the baseline and tuned GA over 30 fresh seeds; the band is the min--max of the best fitness.}
+  \label{fig:both}
+\end{figure}
+
+The tuned algorithm outperforms the baseline in three ways: it finds the optimum in 100\% of the runs (baseline: stagnates at 95.80 with all runs below 100), its final population average is 99.4 against 94.8, and it needs on average only 37.3 generations. It is not free: the tournament of size 50 makes each run 2.7 times slower (367.6 versus 135.4~ms), negligible here, but for expensive fitness functions the evaluation count is what matters. With 30 seeds, small differences between neighbouring values (e.g.\ $p_c=0.6$ versus 0.9) are within noise.
+
+\section{Conclusions}
+
+We reproduced the roulette GA and the DEAP \texttt{eaSimple} GA of the course. The slide configuration, adequate for 20 bits, is mis-tuned for 100 bits: the bit-flip probability should be of order $1/L$ rather than $0.1$, a mutation probability of 0.3 and a high selection pressure ($k=50$) pay off once mutation is small, and tournament selection beats roulette-wheel selection. The best-found values are $N=100$, $p_c=0.6$, $p_m=0.3$, $\mathrm{indpb}=0.02$, $k=50$, tournament selection, with which the GA solves 30 of 30 fresh runs in 37.3 generations on average, while the non-tuned version solves none. Parameters interact, so a one-factor-at-a-time sweep must be followed by a joint refinement. Fixes to the course script: seeded generators and a guard for an all-zero roulette population.
+
+\begin{icsorefs}
+  \bibitem{goldberg1989} Goldberg, D.E. \textit{Genetic Algorithms in Search, Optimization, and Machine Learning}; Addison-Wesley: Reading, MA, USA, 1989.
+  \bibitem{fortin2012} Fortin, F.-A.; De Rainville, F.-M.; Gardner, M.-A.; Parizeau, M.; Gagn\'e, C. DEAP: Evolutionary algorithms made easy. \textit{J.\ Mach.\ Learn.\ Res.} \textbf{2012}, \textit{13}, 2171--2175.
+\end{icsorefs}
+
+\end{document}

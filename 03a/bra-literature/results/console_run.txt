@@ -1,0 +1,16 @@
+Query date 2026-12-27: 1174 works retrieved, 119 match the exact term
+Vehicle routing                    50  42.0% first 2011
+Production scheduling              12  10.1% first 2012
+Location and network design         8   6.7% first 2018
+Team orienteering / drones          8   6.7% first 2019
+Telecommunications and computing    7   5.9% first 2016
+Arc routing                         7   5.9% first 2012
+Finance and insurance               6   5.0% first 2019
+Computational geometry (BRIO, other meaning)    4   3.4% first 2003
+Methodology and surveys             4   3.4% first 2011
+Other / methodological              4   3.4% first 2005
+Robotics                            3   2.5% first 2016
+Statistics and trials (other meaning)    2   1.7% first 2024
+Marketing and retail                2   1.7% first 2019
+Health care                         1   0.8% first 2024
+Supply chain and logistics          1   0.8% first 2022

@@ -1,0 +1,146 @@
+\documentclass[9.5pt]{article}
+\usepackage{../../../shared/paper/icso_paper}
+\seticsoauthor{Erik Chao}
+
+\begin{document}
+
+\icsoheader
+  {Activity 4 (02a) --- Block B1}
+  {Random Search and Greedy Heuristics for the 0-1 Knapsack Problem: A Comparison with the Optimal Solutions of Pisinger's Low-Dimensional Instances}
+  {The 0-1 knapsack problem (KP) asks which items to pack so that the total value is maximal without exceeding a weight capacity. We implement and compare the two simplest approaches to it: a random search (RS) that samples random item subsets and repairs infeasible ones, and a greedy heuristic that packs items by non-increasing value-to-weight ratio, including the classical variant with a guaranteed half of the optimum. Both are evaluated on the ten classical low-dimensional instances of Pisinger ($4\le n\le 23$ items) against their known optima. The ratio greedy runs in 0.020~ms and is optimal on 4 of 10 instances, with an average gap of 3.68\% but a worst case of 30.43\% (\texttt{f4}). RS with 10{,}000 samples (30 seeds) has an average gap of 1.20\%, hits the optimum in 63.7\% of the runs, and finds it in at least one seed on 9 of 10 instances, at about 54~ms per run. A problem-aware repair operator reaches the optimum on all 10 instances and lowers the average gap to 0.70\%. The two heuristics are complementary: greedy is instant but can be systematically misled, whereas RS is unbiased but needs a large budget as $2^n$ grows.}
+  {knapsack problem; greedy heuristic; random search; Pisinger instances; optimality gap}
+
+\section{Introduction}
+
+The 0-1 knapsack problem is one of the classical NP-hard combinatorial problems~\cite{kellerer2004}: it models budgeting, cargo loading and resource allocation, and appears as a sub-problem in many routing and scheduling models. Although it is only weakly NP-hard and pseudo-polynomial dynamic programming solves it exactly~\cite{pisinger2005}, it is the standard test bed for introducing heuristics, because the optimum is known and the quality of a heuristic can be measured exactly. This paper studies the two baselines taught at the start of the course: \emph{random search}, the simplest metaheuristic and the reference any smarter algorithm must beat~\cite{bergstra2012}, and a \emph{greedy constructive heuristic} based on item efficiency~\cite{dantzig1957}. Our contributions are: \emph{(i)} a reusable Python knapsack module with injectable item-ordering and repair strategies; \emph{(ii)} a full comparison on the ten Pisinger low-dimensional instances, with sample budgets of 100, 1{,}000 and 10{,}000 and 30 seeds; and \emph{(iii)} an analysis of when each baseline fails.
+
+\section{Problem Description}
+
+Given $n$ items with values $v_i>0$ and weights $w_i>0$, and a capacity $C$, the 0-1 KP is
+\begin{align}
+  \max_{x\in\{0,1\}^n}\quad & \sum_{i=1}^{n} v_i x_i \label{eq:kp_obj}\\
+  \text{s.t.}\quad & \sum_{i=1}^{n} w_i x_i \le C, \label{eq:kp_cap}
+\end{align}
+where $x_i=1$ if item $i$ is packed. The search space has $2^n$ points, from $2^4=16$ for \texttt{f3} and \texttt{f4} up to $2^{23}=8{,}388{,}608$ for \texttt{f8}. We use the ten low-dimensional instances \texttt{f1}--\texttt{f10} of Pisinger's benchmark~\cite{pisinger2005}, whose optima are distributed with the instances. Item values and weights are integers except in \texttt{f5}, which has real coefficients (optimum 481.0694). Instances differ in structure: \texttt{f8} is a strongly correlated instance with $w_i\approx v_i$ and $C=10{,}000$, so most items have nearly the same efficiency, while \texttt{f4} and \texttt{f7} are tiny but contain ``traps'' for ratio-based reasoning.
+
+\section{Proposed Methodology}
+
+\textbf{Greedy.} The efficiency of an item is $r_i=v_i/w_i$. The classical heuristic sorts items by non-increasing $r_i$ and scans the list, packing each item that still fits~\cite{dantzig1957}. Ordering is an injected strategy (\texttt{ItemOrdering}), so the same solver also runs the \emph{value} order (most valuable first) and the \emph{lightest} order (smallest weight first). The \emph{best-of} variant returns the better of the ratio greedy and the most valuable single item that fits; it is a $\tfrac12$-approximation, i.e.\ it always achieves at least $\mathrm{OPT}/2$: the sum of the greedy prefix and the first item that does not fit is an upper bound on OPT (LP relaxation), so either the prefix or that single item is worth at least $\mathrm{OPT}/2$. Sorting dominates the cost, $O(n\log n)$.
+
+\textbf{Random search.} RS draws $x\in\{0,1\}^n$ uniformly, repairs it if $\sum_i w_ix_i>C$, evaluates it, and keeps the best-so-far (Algorithm~1). Uniform samples are infeasible often, and discarding them would waste most of the budget; the repair is an injected strategy (\texttt{RepairStrategy}). Our default, \emph{drop-random}, removes randomly chosen packed items until the weight fits. We choose it because it adds no problem knowledge and so keeps RS a pure baseline; the alternative, \emph{drop-worst-ratio}, removes the least efficient packed items first and is evaluated as an ablation.
+
+\begin{icsoalg}{Algorithm 1. Random search with feasibility repair.}
+  \item \algkw{procedure} \textsc{RandomSearch}($v, w, C, N$, \texttt{repair}, \texttt{rng})
+  \item \quad $x^{*}\leftarrow \mathbf{0}$;\ $f^{*}\leftarrow 0$ \algcmt{empty knapsack is feasible}
+  \item \quad \algkw{for} $k=1$ \algkw{to} $N$ \algkw{do}
+  \item \quad\quad $x\leftarrow$ \texttt{rng.integers}$(0,2,n)$ \algcmt{each item packed with probability 1/2}
+  \item \quad\quad \algkw{if} $w^{\top}x>C$ \algkw{then} $x\leftarrow$ \texttt{repair}$(x)$ \algcmt{drop items until feasible}
+  \item \quad\quad \algkw{if} $v^{\top}x>f^{*}$ \algkw{then} $(x^{*},f^{*})\leftarrow(x,v^{\top}x)$ \algcmt{record improvement}
+  \item \quad \algkw{end for}
+  \item \quad \algkw{return} $x^{*}$ \algcmt{validated: $w^{\top}x^{*}\le C$}
+  \item \algkw{end procedure}
+\end{icsoalg}
+
+\noindent Both solvers validate their solution (binary, consistent value/weight, capacity respected) before returning it. RS costs $O(Nn)$ and uses an explicit \texttt{numpy} generator per seed, so every run is reproducible.
+
+\section{Our Implementation}
+
+\texttt{RandomSearchSolver} draws all samples at once and delegates infeasible ones to an injected \texttt{RepairStrategy}. \texttt{DropRandomRepair} and \texttt{DropWorstRatioRepair} share one helper that removes items along a given order with a single cumulative sum and a binary search, so a repair costs no per-item loop. Listing~1 shows the helper and the main loop.
+
+\begin{icsocode}[caption={Repair helper and main loop of \texttt{RandomSearchSolver}.}]
+# _drop_in_order: remove items along drop_order until the weight fits the capacity
+excess = float(instance.weights @ bits) - instance.capacity
+removed = np.cumsum(instance.weights[drop_order])
+k = int(np.searchsorted(removed, excess - 1e-12, side="left")) + 1
+repaired = bits.copy()
+repaired[drop_order[:k]] = 0
+
+# DropRandomRepair.repair: random drop order over the packed items
+return _drop_in_order(instance, bits, rng.permutation(np.flatnonzero(bits)))
+
+# RandomSearchSolver.solve: main loop
+samples = rng.integers(0, 2, size=(self.n_samples, instance.n_items))
+for k, bits in enumerate(samples, start=1):
+    if weights @ bits > instance.capacity:
+        bits = self.repair.repair(instance, bits, rng)
+    value = float(values @ bits)
+    if value > best_value:
+        best_value, best_bits = value, bits
+\end{icsocode}
+
+\section{Computational Experiments and Analysis of Results}
+
+All algorithms ran on a Windows laptop in Python with \texttt{numpy}. Greedy is deterministic (its time is averaged over 30 repetitions); RS was run with budgets $N\in\{100,1000,10000\}$ and seeds $0,\dots,29$. We report the gap $100\,(\mathrm{OPT}-f)/\mathrm{OPT}$ and the hit rate (fraction of seeds reaching the optimum). Table~\ref{tab:kp} shows the ratio greedy and RS (drop-random); Table~\ref{tab:kp_avg} summarizes all variants over the ten instances.
+
+\begin{table}[H]
+\centering
+\caption{Results per instance. Greedy: ratio order. RS: gap of the mean over 30 seeds for $N=100$ and $N=1000$; best value, mean gap and hit rate for $N=10000$.}
+\label{tab:kp}
+\footnotesize
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+& & & \multicolumn{2}{c}{\textbf{Greedy (ratio)}} & \multicolumn{2}{c}{\textbf{RS mean gap (\%)}} & \multicolumn{3}{c}{\textbf{RS, $N=10000$}} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-10}
+\textbf{Inst.} & $n$ & \textbf{Optimum} & \textbf{Value} & \textbf{Gap (\%)} & $N{=}100$ & $N{=}1000$ & \textbf{Best} & \textbf{Gap (\%)} & \textbf{Hit} \\
+\midrule
+\texttt{f1}  & 10 & 295    & 294    & 0.34  & 2.61  & 0.07  & 295    & 0.00 & 1.00 \\
+\texttt{f2}  & 20 & 1024   & 1018   & 0.59  & 17.90 & 8.63  & 1018   & 5.04 & 0.00 \\
+\texttt{f3}  & 4  & 35     & 35     & 0.00  & 0.00  & 0.00  & 35     & 0.00 & 1.00 \\
+\texttt{f4}  & 4  & 23     & 16     & 30.43 & 0.00  & 0.00  & 23     & 0.00 & 1.00 \\
+\texttt{f5}  & 15 & 481.07 & 481.07 & 0.00  & 13.96 & 6.29  & 481.07 & 1.67 & 0.30 \\
+\texttt{f6}  & 10 & 52     & 52     & 0.00  & 0.90  & 0.00  & 52     & 0.00 & 1.00 \\
+\texttt{f7}  & 7  & 107    & 102    & 4.67  & 0.06  & 0.00  & 107    & 0.00 & 1.00 \\
+\texttt{f8}  & 23 & 9767   & 9751   & 0.16  & 0.30  & 0.16  & 9767   & 0.08 & 0.03 \\
+\texttt{f9}  & 5  & 130    & 130    & 0.00  & 0.62  & 0.00  & 130    & 0.00 & 1.00 \\
+\texttt{f10} & 20 & 1025   & 1019   & 0.59  & 17.35 & 10.44 & 1025   & 5.19 & 0.03 \\
+\midrule
+\textbf{Averages} & --- & --- & --- & \textbf{3.68} & \textbf{5.37} & \textbf{2.56} & --- & \textbf{1.20} & \textbf{0.64} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Averages over the ten instances. Gap$_{\text{mean}}$: gap of the mean value (RS: mean over 30 seeds); Gap$_{\text{best}}$: gap of the best of 30 seeds; Opt.: instances with the optimum found (by the best seed for RS); Hit: mean hit rate.}
+\label{tab:kp_avg}
+\footnotesize
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Algorithm} & \textbf{Gap$_{\text{mean}}$ (\%)} & \textbf{Gap$_{\text{best}}$ (\%)} & \textbf{Opt.} & \textbf{Hit} & \textbf{Time (ms)} \\
+\midrule
+Greedy, ratio order          & 3.68  & 3.68  & 4/10  & 0.40 & 0.020 \\
+Greedy, value order          & 3.97  & 3.97  & 6/10  & 0.60 & 0.017 \\
+Greedy, lightest order       & 13.22 & 13.22 & 2/10  & 0.20 & 0.017 \\
+Greedy ratio + best item     & 3.68  & 3.68  & 4/10  & 0.40 & 0.036 \\
+RS, $N=100$                  & 5.37  & 2.07  & 6/10  & 0.46 & 0.607 \\
+RS, $N=1000$                 & 2.56  & 0.90  & 7/10  & 0.59 & 5.623 \\
+RS, $N=10000$                & 1.20  & 0.06  & 9/10  & 0.64 & 53.957 \\
+RS, $N=10000$, worst-ratio repair & 0.70 & 0.00 & 10/10 & 0.78 & 62.904 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Greedy.} The ratio greedy is optimal on \texttt{f3}, \texttt{f5}, \texttt{f6} and \texttt{f9}, and within 0.6\% on \texttt{f1}, \texttt{f2}, \texttt{f8} and \texttt{f10}, in a few hundredths of a millisecond. Its failures are structural: on \texttt{f4} it packs the most efficient items but then cannot fill the remaining capacity and ends at 16 instead of 23 (30.43\% gap), and on \texttt{f7} it loses 4.67\%. The best-item variant does not change any result here (identical averages), because the best single item is never better than the greedy packing, so the $\tfrac12$ guarantee is loose in practice: all gaps are far below the 50\% bound. On \texttt{f8}, whose items have almost equal ratios, the ratio order is only marginally informative: the ratio greedy loses 16 units (0.16\%), whereas the value order loses two units (9{,}765, 0.02\%). Value ordering is on average slightly worse (3.97\%) but optimal on six instances, and weight ordering is clearly the worst (13.22\%).
+
+\textbf{Random search.} RS needs far more evaluations on larger spaces. With $N=100$ it matches the optimum in the 4--5-item cases but has 17.9\% and 17.4\% mean gaps on \texttt{f2} and \texttt{f10} ($n=20$, $2^{20}\approx10^6$ points). Each tenfold increase in budget roughly halves the average gap (5.37\%, 2.56\%, 1.20\%) and time grows linearly (0.61, 5.6 and 54.0~ms). Because a given optimal subset has probability only $2^{-n}$ per uniform sample (before repair), the hit rate stays low on \texttt{f8} (0.03) and \texttt{f10} (0.03) even with 10{,}000 samples, and \texttt{f2} was never solved (best of 30 seeds: 1{,}018); the hardest instance for RS is \texttt{f10} (5.19\% mean gap). Figure~\ref{fig:both} (left) compares the gaps; the right panel shows that for \texttt{f10} the mean best-so-far value grows slowly with the number of samples, and stays below the greedy value (1{,}019) on average. Replacing the drop-random repair by drop-worst-ratio, which injects the efficiency idea of greedy, reduces the average mean gap from 1.20\% to 0.70\% and solves every instance in at least one seed, at 17\% more time. Hence the two baselines are complementary: greedy supplies the right bias, RS the unbiased exploration.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.49\linewidth]{../figures/gap_per_instance.png}\hfill
+  \includegraphics[width=0.49\linewidth]{../figures/rs_convergence.png}
+  \caption{Left: gap to the optimum per instance (greedy; RS mean of 30 seeds). Right: mean best-so-far value of RS on \texttt{f10} against the number of samples, with the min--max band over 30 seeds; dashed: optimum, dotted: ratio greedy.}
+  \label{fig:both}
+\end{figure}
+
+\section{Conclusions}
+
+On Pisinger's low-dimensional instances, the ratio greedy is an excellent first baseline: it is nearly free, optimal on 4 of 10 instances and within 0.6\% on four more, but it can fail by 30\% (\texttt{f4}) when the ratio order wastes capacity, and the half-optimum variant adds a theoretical guarantee yet no practical gain here. Random search is unbiased and eventually finds the optimum on 9 of 10 instances with 10{,}000 samples (all 10 with problem-aware repair), but its hit rate decays quickly with $n$ and its average gap, 1.20\%, is still above the greedy gap on several of the larger instances. These results motivate improvement methods that combine both ideas, such as randomized greedy construction, local search and the genetic algorithm of the next activities.
+
+\begin{icsorefs}
+  \bibitem{kellerer2004} Kellerer, H.; Pferschy, U.; Pisinger, D. \textit{Knapsack Problems}; Springer: Berlin, Germany, 2004.
+  \bibitem{pisinger2005} Pisinger, D. Where are the hard knapsack problems? \textit{Comput.\ Oper.\ Res.} \textbf{2005}, \textit{32}(9), 2271--2284.
+  \bibitem{dantzig1957} Dantzig, G.B. Discrete-variable extremum problems. \textit{Oper.\ Res.} \textbf{1957}, \textit{5}(2), 266--288.
+  \bibitem{bergstra2012} Bergstra, J.; Bengio, Y. Random search for hyper-parameter optimization. \textit{J.\ Mach.\ Learn.\ Res.} \textbf{2012}, \textit{13}, 281--305.
+\end{icsorefs}
+
+\end{document}

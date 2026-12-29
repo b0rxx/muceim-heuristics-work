@@ -1,6 +1,6 @@
 # Spec & TODO — `02b/cws-vrp` (Actividad 5)
 
-- **Responsable:** Compañero A (`A2 — VRP / TOP / BRA`)
+- **Responsable:** Borja Albert Gramaje (A) (`A2 — VRP / TOP / BRA`)
 - **Tema / Diapositiva:** `02b VRP and CWS Heuristic` — Diapositiva 25
 - **Slides de referencia:** [02b VRP and CWS Heuristic.md](../../slides-md/02b%20VRP%20and%20CWS%20Heuristic.md)
 - **Carga estimada:** `3 pts`
