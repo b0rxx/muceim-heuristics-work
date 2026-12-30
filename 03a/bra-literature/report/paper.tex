@@ -1,11 +1,10 @@
 \documentclass[9.5pt]{article}
 \usepackage{../../../shared/paper/icso_paper}
-\seticsoauthor{Erik Chao}
 
 \begin{document}
 
 \icsoheader
-  {Activity 8 (03a) --- Block B3}
+  {Activity 8 (03a) --- Biased Randomization Literature Review}
   {Biased Randomization of Heuristics in the Literature: A Reproducible Bibliographic Search by Application Area and Two Commented Summaries with One-Slide Presentations}
   {A biased-randomized algorithm (BRA) turns a constructive heuristic into a probabilistic one by drawing the next element from the sorted list with a skewed distribution. We review where the term ``biased randomization'' appears in the literature and summarize two of the papers presented in the slides. Instead of the Scopus or Google Scholar suggested in the exercise we used OpenAlex, an open index with a reproducible API, so our counts can differ from those of Scopus, which we did not query. A script downloads the matching records, filters them with an exact regular expression, and assigns an application area with keyword rules. Of the 1{,}174 records retrieved on 27 December 2026, 119 contain the exact term in the title or the abstract. Vehicle routing dominates with 50 papers (42.0\%), followed by production scheduling with 12 and by facility location, team orienteering and drones, telecommunications and computing, and arc routing with 7 or 8 each. Two papers are summarized with one slide each. Gonz\'alez-Mart\'in et al.\ (2012) present RandSHARP, with an average gap of 1.10\% on 87 arc routing instances. Juan et al.\ (2011) present SR-GCWS-CS, which matches or improves all 33 CVRP benchmarks tested.}
   {biased randomization; biased-randomized algorithms; literature review; bibliometrics; vehicle routing}
@@ -93,7 +92,7 @@ Table~\ref{tab:areas} and Figure~\ref{fig:years} (left) show that, two 2005 pape
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.45\linewidth]{../figures/papers_per_year.png}\hfill
-  \includegraphics[width=0.53\linewidth]{../figures/slide_gonzalez2012.png}
+  {\setlength{\fboxsep}{0pt}\color{rulegray}\fbox{\includegraphics[width=0.52\linewidth]{slide_gonzalez2012.pdf}}}
   \caption{Left: papers per year and area (five largest areas). Right: one-slide presentation of Gonz\'alez-Mart\'in et al.\ (2012).}
   \label{fig:years}
 \end{figure}
@@ -108,14 +107,14 @@ SR-GCWS-CS randomizes the CWS heuristic for the capacitated vehicle routing prob
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.62\linewidth]{../figures/slide_juan2011.png}
+  {\setlength{\fboxsep}{0pt}\color{rulegray}\fbox{\includegraphics[width=0.62\linewidth]{slide_juan2011.pdf}}}
   \caption{One-slide presentation of Juan et al.\ (2011).}
   \label{fig:slide2}
 \end{figure}
 
 \section{Conclusions}
 
-All our counts come from a single index, so they describe the shape of the field better than its exact size. Within OpenAlex, 119 papers use the term in their title or abstract. It began in vehicle and arc routing in 2011--2012 and output peaked in 2019--2020, while the applications spread to scheduling, finance, and telecommunications. Reading the two summarized papers together suggests that in practice the method needs a good constructive heuristic (SHARP versus PSH) and complementary techniques that make the randomized search efficient (cache and splitting). Activities 14, 19, and 22a of this block reuse the same idea in flow shops and project scheduling. Whether Scopus or Google Scholar would give the same shares by area remains untested.
+All our counts come from a single index, so they describe the shape of the field better than its exact size. Within OpenAlex, 119 papers use the term in their title or abstract. It began in vehicle and arc routing in 2011--2012 and output peaked in 2019--2020, while the applications spread to scheduling, finance, and telecommunications. Reading the two summarized papers together suggests that in practice the method needs a good constructive heuristic (SHARP versus PSH) and complementary techniques that make the randomized search efficient (cache and splitting). Activities 14, 19, and 22a reuse the same idea in flow shops and project scheduling. Whether Scopus or Google Scholar would give the same shares by area remains untested.
 
 \begin{icsorefs}
   \bibitem{grasas2017} Grasas, A.; Juan, A.A.; Faulin, J.; de Armas, J.; Ramalhinho, H. Biased randomization of heuristics using skewed probability distributions: a survey and some applications. \textit{Comput.\ Ind.\ Eng.} \textbf{2017}, \textit{110}, 216--228.

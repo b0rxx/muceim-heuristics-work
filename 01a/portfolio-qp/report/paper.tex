@@ -1,11 +1,10 @@
 \documentclass[9.5pt]{article}
 \usepackage{../../../shared/paper/icso_paper}
-\seticsoauthor{Erik Chao}
 
 \begin{document}
 
 \icsoheader
-  {Activity 1 (01a) --- Block B1}
+  {Activity 1 (01a) --- Portfolio Optimization (QP)}
   {Markowitz Portfolio Optimization as a Quadratic Program: A Tutorial with OSQP and HiGHS on the OR-Library Benchmarks}
   {An investor must split a budget among risky assets so as to take as little risk as possible for a given return. In the basic Markowitz model, with full investment and no short selling, this is a convex quadratic program (QP), and today's solvers find its exact optimum in milliseconds. We formulate the model, explain why it is convex, and solve the five OR-Library instances \texttt{port1}--\texttt{port5}, with 31 to 225 assets, using two open-source solvers that each compute an efficient frontier of 100 points per instance. OSQP and HiGHS agree to within $1.3\times10^{-10}$ in portfolio variance, and both are within $2.7\times10^{-3}\%$ of the published benchmark. HiGHS is the faster of the two, needing 108.6~ms per frontier on average against 832.1~ms for OSQP. We explain why, and also why we still keep OSQP as our main solver.}
   {portfolio optimization; Markowitz model; quadratic programming; efficient frontier; OSQP; HiGHS}

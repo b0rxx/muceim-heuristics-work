@@ -44,7 +44,7 @@
 \let\icso@header\icsoheader
 \renewcommand{\icsoheader}[4]{%
   \phantomsection
-  \addcontentsline{toc}{paper}{\texorpdfstring{\makebox[4.3em][l]{\icsoactivity}#2 {\itshape(\icsoauthor)}}{\icsoactivity\space - #2 (\icsoauthor)}}%
+  \addcontentsline{toc}{paper}{\texorpdfstring{\makebox[4.3em][l]{\icsoactivity}#2}{\icsoactivity\space - #2}}%
   \icso@header{#1}{#2}{#3}{#4}}
 
 % Several papers cite the same work with the same key, so keys are made unique per paper

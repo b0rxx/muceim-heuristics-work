@@ -1,11 +1,10 @@
 \documentclass[9.5pt]{article}
 \usepackage{../../../shared/paper/icso_paper}
-\seticsoauthor{Erik Chao}
 
 \begin{document}
 
 \icsoheader
-  {Activity 21 (09) --- Block B3}
+  {Activity 21 (09) --- Sim-Learnheuristic for Contextual TOP}
   {Learning Context-Aware Travel Times for the Stochastic Team Orienteering Problem: A Rated Summary and a Reproduction of the Sim-Learnheuristic of Tobar-Fern\'andez et al.\ (2026)}
   {Travel times in a city change with the hour, the weather, and roadworks, yet most metaheuristics plan with one average time, so the routes they build fit a situation that rarely occurs. We rate and reproduce the sim-learnheuristic of Tobar-Fern\'andez et al.\ (2026) for the team orienteering problem (TOP). Inside the same GRASP and hierarchical local search, we compare it with a variant that plans on mean historical times (MH) and a simheuristic with generic log-normal scenarios (SH). The sim-learnheuristic (SLH) replaces the generic inputs with the prediction of a gradient boosting regressor, trained on synthetic historical records, that gives the travel-time multiplier of the current context. On the 12 Chao and Tsiligirides instances and the five contexts of the paper, SLH is best on all instances and improves on SH by 12.4\% per instance, where the paper reports 14.3\%. Unlike in the paper, SH hardly improves on MH, which we attribute to the truncation rule forgiving optimistic plans, and learning helps mainly in the favorable and adverse contexts. We rate the paper 7.5/10.}
   {learnheuristics; sim-learnheuristics; team orienteering problem; stochastic travel times; gradient boosting; GRASP}

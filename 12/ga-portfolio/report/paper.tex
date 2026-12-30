@@ -1,11 +1,10 @@
 \documentclass[9.5pt]{article}
 \usepackage{../../../shared/paper/icso_paper}
-\seticsoauthor{Erik Chao}
 
 \begin{document}
 
 \icsoheader
-  {Activity 25 (12) --- Block B1}
+  {Activity 25 (12) --- DEAP Genetic Algorithm for Portfolio Optimization}
   {A DEAP Genetic Algorithm for Portfolio Optimization: Reproduction of the Course Code, Comparison with the Exact QP and Applications}
   {Minimum-variance portfolio selection with three assets is a convex problem that an exact solver finishes in milliseconds. We measure how far the DEAP genetic algorithm (GA) of the course gets from that optimum on its two three-asset datasets. The GA chooses asset weights that minimize the variance of a portfolio subject to a minimum expected return. It uses real-coded weights, a fixed penalty per violated constraint and a restart every 10 generations, and we compare it with the exact quadratic program (QP) solved with OSQP. Over 30 seeds it is always feasible but imprecise. Its mean risk is 3.4\% and 1.3\% above the optimum, and only 3\% and 33\% of the runs are within 1\%. Each run takes about 8~s, compared with 2~ms for the QP. We also fix a bug in the restart code, where the re-drawn gene rate is never used. A survey of applications in six fields shows what they imply for a GA.}
   {portfolio optimization; genetic algorithm; DEAP; penalty function; quadratic programming; applications}
@@ -16,7 +15,7 @@ Mean--variance portfolio selection~\cite{markowitz1952} is a convex QP, although
 
 \section{Problem Description}
 
-For $n$ assets with expected returns $r_i$ and covariances $\sigma_{ij}$, the model of slide 47 minimizes the risk of a portfolio with fractions $x_i$ of the budget subject to a minimum expected return:
+For $n$ assets with expected returns $r_i$ and covariances $\sigma_{ij}$, the baseline course model minimizes the risk of a portfolio with fractions $x_i$ of the budget subject to a minimum expected return:
 \begin{equation*}
 \min_{x}\ \sum_{i=1}^{n}\sum_{j=1}^{n}x_ix_j\sigma_{ij}\quad\text{s.t.}\quad \sum_i x_i=1,\quad \sum_i r_ix_i\ge r_{\min},\quad x_i\ge 0 .
 \end{equation*}
@@ -135,12 +134,6 @@ Biodiversity & Conservation effort & Gene, species, ecosystem; share & Budget; d
 \section{Conclusions}
 
 On a convex problem with three assets the comparison could only favor the QP, which found the optimum in about 2~ms. The GA produced feasible portfolios in all 120 runs but rarely came close to the optimum, and the restart fix did not change that. The open question is what the GA is worth on a model with cardinality limits, binary projects or uncertain parameters, where the applications suggest it would be needed. We did not run it on any of them.
-
-\section{Course Feedback and Self-Assessment}
-
-\textit{[To be completed by Erik Chao: course feedback and justified self-assessment (0--10).]}
-
-\vspace{4\baselineskip}
 
 \begin{icsorefs}
   \bibitem{markowitz1952} Markowitz, H. Portfolio selection. \textit{J.\ Finance} \textbf{1952}, \textit{7}(1), 77--91.

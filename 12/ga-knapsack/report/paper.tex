@@ -1,11 +1,10 @@
 \documentclass[9.5pt]{article}
 \usepackage{../../../shared/paper/icso_paper}
-\seticsoauthor{Erik Chao}
 
 \begin{document}
 
 \icsoheader
-  {Activity 24 (12) --- Block B1}
+  {Activity 24 (12) --- Genetic Algorithm for 0-1 Knapsack}
   {A Genetic Algorithm for the 0-1 Knapsack Problem: Reproduction of the Course Code, Operator Comparison and Applications}
   {The course introduces the 0-1 knapsack problem (KP) with a tourist who must decide what fits into a backpack. The task is to choose the subset of items with maximum value whose weight fits a given capacity. We reproduce the course script, a genetic algorithm (GA) with binary encoding, death-penalty fitness, elitism, tournament or roulette selection and one- or two-point crossover. An exact dynamic program confirms the optimum of 1030 at weight 396. With the slide parameters the GA finds it in 27 of 30 seeds (hit rate 0.90). Roulette selection lowers the hit rate to 0.60, and one-point crossover is slightly worse than two-point. On Pisinger's ten low-dimensional instances the GA and a random search get the same $10^4$ evaluations. The GA has a mean gap of 0.007\% (hit rate 0.98), compared with 1.20\% for the random search and 3.68\% for the ratio greedy. A survey of six application fields shows how the GA would change in each.}
   {knapsack problem; genetic algorithm; tournament selection; exact dynamic programming; applications}
@@ -16,7 +15,7 @@ One bit per item is the natural encoding of the KP, and it is also what lets the
 
 \section{Problem Description}
 
-Given $n$ items with value $v_i$, weight $w_i$ and a capacity $C$, the 0-1 KP is $\max\sum_i v_ix_i$ subject to $\sum_i w_ix_i\le C$ and $x\in\{0,1\}^n$. The tourist example (slide 38) has 22 items, from a map (weight 9~dag, value 150) to water (153 and 200). The capacity is 400~dag, and there are $2^{22}=4{,}194{,}304$ solutions. The slides distinguish the \emph{genotype}, 22 bits, from the \emph{phenotype}, the packed items. Since not every genotype is feasible, they propose a \emph{repair} mapping that ignores the 1s after the capacity is reached. The code of the slides does not repair and assigns fitness 0 to infeasible genotypes, a death penalty.
+Given $n$ items with value $v_i$, weight $w_i$ and a capacity $C$, the 0-1 KP is $\max\sum_i v_ix_i$ subject to $\sum_i w_ix_i\le C$ and $x\in\{0,1\}^n$. The tourist benchmark has 22 items, from a map (weight 9~dag, value 150) to water (153 and 200). The capacity is 400~dag, and there are $2^{22}=4{,}194{,}304$ solutions. The slides distinguish the \emph{genotype}, 22 bits, from the \emph{phenotype}, the packed items. Since not every genotype is feasible, they propose a \emph{repair} mapping that ignores the 1s after the capacity is reached. The code of the slides does not repair and assigns fitness 0 to infeasible genotypes, a death penalty.
 
 \section{Proposed Methodology}
 
@@ -61,7 +60,7 @@ fitness_values = [fitness_of(sol, items, config.max_capacity) for sol in populat
   \centering
   \includegraphics[width=0.47\linewidth]{../figures/console_knapsack.png}\hfill
   \includegraphics[width=0.29\linewidth]{../figures/reproduction_convergence.png}
-  \caption{Left: console output of our runner (rendered from the captured stdout; cf.\ slide 43). Right: average and best value per generation (seed 0).}
+  \caption{Left: console output of our runner (rendered from the captured stdout). Right: average and best value per generation (seed 0).}
   \label{fig:console-knapsack}
 \end{figure}
 

@@ -1,11 +1,10 @@
 \documentclass[9.5pt]{article}
 \usepackage{../../../shared/paper/icso_paper}
-\seticsoauthor{Erik Chao}
 
 \begin{document}
 
 \icsoheader
-  {Activity 22a (10) --- Block B3}
+  {Activity 22a (10) --- Self-Learning BR-DEH for RCPSP}
   {A Self-Learning Biased-Randomized Discrete-Event Heuristic for the Resource-Constrained Project Scheduling Problem: A Rated Summary and a Reproduction of Martin et al.\ (2024) on PSPLIB}
   {A discrete-event heuristic (DEH) builds a solution while a simulation clock advances. We rate (8/10) and reproduce the self-learning BR-DEH of Martin et al.\ (2024) for the resource-constrained project scheduling problem (RCPSP). The method ranks the eligible tasks by earliest resource-feasible start, draws the next task with a geometric biased randomization and improves the schedule with a forward--backward pass, while two parameters learn during the search: the value $\beta$, drawn from a triangular distribution whose mode is the last successful value, and the policy, which is the best one so far or one of ten priority rules. Our Numba implementation solved all instances of the PSPLIB sets j30, j60, and j120. With 5{,}000 iterations the best schedules deviate 11.40\% on j60 and 34.23\% on j120 from the critical-path bound, compared with 10.91\% and 32.55\% in the paper, which used more seeds and path relinking. An ablation on j60 shows that self-learning $\beta$ and the forward--backward improvement both help.}
   {resource-constrained project scheduling; discrete-event heuristics; biased randomization; self-adaptive parameters; forward--backward improvement; PSPLIB}

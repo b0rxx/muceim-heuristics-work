@@ -1,11 +1,10 @@
 \documentclass[9.5pt]{article}
 \usepackage{../../../shared/paper/icso_paper}
-\seticsoauthor{Erik Chao}
 
 \begin{document}
 
 \icsoheader
-  {Activity 4 (02a) --- Block B1}
+  {Activity 4 (02a) --- Random Search \& Greedy Knapsack}
   {Random Search and Greedy Heuristics for the 0-1 Knapsack Problem: A Comparison with the Optimal Solutions of Pisinger's Low-Dimensional Instances}
   {In the 0-1 knapsack problem (KP) we choose which items to pack so that the total value is as large as possible without exceeding a weight capacity. Random search and a greedy rule are the two simplest ways to attack it, and we implement and compare them against the known optima of the ten classical low-dimensional instances of Pisinger ($4\le n\le 23$ items). Random search (RS) samples random item subsets and repairs the infeasible ones. The greedy heuristic packs items by non-increasing value-to-weight ratio, and we also test the classical variant of greedy that guarantees half of the optimum. The ratio greedy needs only 0.020~ms and is optimal on 4 of the 10 instances, but it misses badly on \texttt{f4}, with a gap of 30.43\%. RS with 10{,}000 samples takes about 54~ms per run. Its average gap over 30 seeds is 1.20\%, a third of the 3.68\% of greedy, and at least one seed solves 9 of the 10 instances. If the repair step also uses the value-to-weight ratio, all 10 are solved and the average gap is 0.70\%. Greedy is instant but can be systematically misled, while RS has no such bias but needs a budget that grows with $2^n$.}
   {knapsack problem; greedy heuristic; random search; Pisinger instances; optimality gap}

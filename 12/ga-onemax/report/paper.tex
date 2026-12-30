@@ -1,11 +1,10 @@
 \documentclass[9.5pt]{article}
 \usepackage{../../../shared/paper/icso_paper}
-\seticsoauthor{Erik Chao}
 
 \begin{document}
 
 \icsoheader
-  {Activity 23 (12) --- Block B1}
+  {Activity 23 (12) --- DEAP Genetic Algorithm for One-Max}
   {A Genetic Algorithm for the One-Max Problem: Reproduction of the Course Code with DEAP and a One-Factor Fine-Tuning Analysis}
   {One-Max is trivial for an exact method, but it remains the standard test bed for learning what each part of a genetic algorithm (GA) does. We reproduce the two GA versions of the course, a hand-written one with roulette-wheel selection and a DEAP version built on \texttt{eaSimple}, and then tune the DEAP version on strings of 100 bits. Population size, crossover and mutation probabilities, tournament size and selection operator are swept one at a time with 30 seeds per value, and one pass of coordinate descent refines the result. With the configuration of the slides, the GA never finds the optimum in 100 generations, and its mean best fitness is 95.80 out of 100. The tuned configuration (population 100, crossover 0.6, individual mutation probability 0.3, bit-flip probability 0.02, tournament size 50) solves all 30 fresh seeds, on average after 37.3 generations and 2{,}784 evaluations. It is slower, with 367.6~ms per run instead of 135.4~ms. Roulette-wheel selection is also worse than tournament selection.}
   {genetic algorithm; One-Max; DEAP; parameter tuning; tournament selection}

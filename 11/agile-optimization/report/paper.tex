@@ -1,11 +1,10 @@
 \documentclass[9.5pt]{article}
 \usepackage{../../../shared/paper/icso_paper}
-\seticsoauthor{Erik Chao}
 
 \begin{document}
 
 \icsoheader
-  {Activity 22b (11) --- Block B3}
+  {Activity 22b (11) --- Agile Optimization for Multi-Source TOP}
   {Agile Optimization for the Multi-Source Team Orienteering Problem: A Rated Summary and a Reproduction of Neroni et al.\ (2025)}
   {A dispatcher with several depots must send vehicles to collect rewards and take them to a common sink. Each depot has its own fleet, and the plan must be redone within seconds when the customers change. We rate (7/10) and reproduce the agile algorithm of Neroni et al.\ (2025) for this multi-source team orienteering problem (MS-TOP). It assigns customers to depots with a round-robin rule on marginal distances and then solves one TOP per depot with a savings heuristic (Heur). Biased randomization of the assignment (RTMeta) and of the savings (IntMeta) improves the solution. On all 56 benchmarks of the paper, IntMeta collects the most reward on average, and solving the MS-TOP jointly collects about 20\% more reward than solving each TOP separately, as the paper reports. However, the published separate-solving baseline uses the relaxed time limit of the merged instance: with that limit our separate heuristic reproduces the published value on 25 of the 56 instances, and with the original limits on only 5.}
   {agile optimization; team orienteering problem; multi-source routing; biased randomization; savings heuristic; real-time optimization}

@@ -1,11 +1,10 @@
 \documentclass[9.5pt]{article}
 \usepackage{../../../shared/paper/icso_paper}
-\seticsoauthor{Erik Chao}
 
 \begin{document}
 
 \icsoheader
-  {Activity 19 (07) --- Block B2}
+  {Activity 19 (07) --- Discrete-Event Simulation \& DEH}
   {Discrete-Event Simulation of Flow Shops with Parallel Servers and Re-Entry: A Documented SimPy Model and the Reproduction of a Discrete-Event Heuristic (Juan et al., 2020)}
   {Discrete-event simulation (DES) computes the behavior of a system by jumping from one event to the next. We document a SimPy model of a flow shop in which one machine has two servers and jobs re-enter a previous machine, where they must use the same server as before. Machines are stores of server tokens and jobs are processes, and an event trace and a Gantt chart explain the logic. We then implement the same logic with an explicit event list, which agrees with SimPy on 2{,}399 of 2{,}400 random schedules, the one exception coming from the tie-breaking of simultaneous events, and with the closed-form makespan in the classical case. With this engine we reproduce the discrete-event heuristic of Juan et al.\ (2020), a biased-randomized multi-start NEH that evaluates every partial schedule by simulation, on the 12 Taillard instances and the four scenarios of their Table 1. With 30~s per run our average makespans are lower than the published ones in all four scenarios, although in the hardest one the difference is very small, and the qualitative findings of the paper hold: a second server shortens the makespan, and the re-entry loop makes it about 75\% longer.}
   {discrete-event simulation; SimPy; flow shop; re-entrant scheduling; parallel machines; discrete-event heuristics}

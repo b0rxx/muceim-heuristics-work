@@ -1,11 +1,10 @@
 \documentclass[9.5pt]{article}
 \usepackage{../../../shared/paper/icso_paper}
-\seticsoauthor{Erik Chao}
 
 \begin{document}
 
 \icsoheader
-  {Activity 14 (05) --- Block B2 (incl.\ Optional Activities)}
+  {Activity 14 (05) --- ILS-ESP for PFSP (incl.\ Optional Activities)}
   {Reproducing the Parameter-Free ILS-ESP of Juan et al.\ (2014) for the Permutation Flow Shop Problem: Biased-Randomized NEH, Parallel Agents and a Numba Implementation}
   {Juan et al.\ (2014) argue that a competitive heuristic for the permutation flow shop problem (PFSP) does not need parameter tuning. In the PFSP we look for the job sequence with the smallest makespan. We reproduce their ILS-ESP, an iterated local search that starts from a randomized NEH drawn with a decreasing triangular distribution. It then applies an insertion local search, an ``enhanced swap'' perturbation and a Demon-like acceptance criterion. As in the paper, we compare it with the iterated greedy IG-D4T04 and its randomized version RandIG on the first nine Taillard sets (90 instances), with 10 replicas of $0.01\,nm$ seconds each. Our Python code has injectable components and uses Taillard's accelerations. Against the current best-known solutions, ILS-ESP has average gaps of 0.23\% (best of 10) and 0.35\% (average of 10), a little below the published values, and RandIG is again the best of the three methods. In the optional activities, the biased-randomized start gives only a small advantage over a deterministic NEH start, and most of the gain with more agents comes from the parallel search itself. Compiling the kernels with Numba makes NEH 122--329 times faster than plain Python. We did not run the largest sets (200 and 500 jobs).}
   {permutation flow shop; iterated local search; NEH heuristic; biased randomization; iterated greedy; Numba}

@@ -1,11 +1,10 @@
 \documentclass[9.5pt]{article}
 \usepackage{../../../shared/paper/icso_paper}
-\seticsoauthor{Erik Chao}
 
 \begin{document}
 
 \icsoheader
-  {Activity 17 (07) --- Block B2}
+  {Activity 17 (07) --- Input Modeling \& Distribution Fitting}
   {Input Modeling for Simulation: A Summary of Biller and Nelson (2002) and Law (2011) and a Fitting Experiment with Observations Generated in Excel}
   {Every random input of a simulation needs a probability distribution. We summarize two Winter Simulation Conference tutorials on input modeling and carry out the experiment of the activity. Biller and Nelson (2002) answer the ten questions that new users ask most often, and Law (2011) proposes a three-activity procedure to select a distribution. In Excel we generated 50 observations each of a normal $(50,10)$, an exponential (mean 4), and a lognormal $(2,0.5)$ distribution, using \texttt{RAND()} and inverse-CDF formulas. In Python we fitted six maximum-likelihood candidates to each sample and ranked them by AIC and by the Kolmogorov--Smirnov (KS) and Anderson--Darling (AD) statistics, with parametric-bootstrap $p$-values. Only the lognormal sample is clearly identified. For the exponential one, the Weibull, the exponential, and the gamma are within 0.30 AIC units of each other. The normal sample happens to be left-skewed (skewness $-0.54$), and the Weibull fits it better than the normal. This is what both readings warn about, because with only 50 observations the best fit need not be the true family. A numerical check of two examples also shows that Biller and Nelson's expected loss of \$3{,}500 under a uniform life model should be \$250.}
   {input modeling; distribution fitting; maximum likelihood; goodness of fit; Anderson--Darling; simulation}

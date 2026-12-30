@@ -1,11 +1,10 @@
 \documentclass[9.5pt]{article}
 \usepackage{../../../shared/paper/icso_paper}
-\seticsoauthor{Erik Chao}
 
 \begin{document}
 
 \icsoheader
-  {Activity 18 (07) --- Block B2}
+  {Activity 18 (07) --- Monte Carlo Simulation in Spreadsheets}
   {Monte Carlo Simulation in a Spreadsheet: Rebuilding the Bookstore Order Model, Explaining Its Formulas and Validating It Against the Exact Expected Profit}
   {Spreadsheets are the most widespread tool for Monte Carlo simulation (MCS) of static models. We rebuild in Excel the bookstore order model of the course, in which the demand follows a discrete distribution, and explain every formula: \texttt{RAND()} and \texttt{VLOOKUP} implement the inverse transform of the demand, and further formulas give the profit, its summary measures, and a 95\% confidence interval. With 1{,}000 replicas and an order of 200 books, the simulated mean profit is 197.38 Eur, close to the exact expected profit of 200 Eur, which lies inside the interval. A Python re-implementation fed with the same random numbers reproduces every replica. Over 2{,}000 independent copies of the spreadsheet the interval covers the true value 95.3\% of the time. A second sheet evaluates five order quantities on the same demands (common random numbers) and finds the best order at 150 books, as the newsvendor critical ratio predicts, rather than the 200 books of the slide. The main limitation is the noise of a single run, whose interval is wide.}
   {Monte Carlo simulation; spreadsheet; newsvendor; inverse transform; confidence interval; common random numbers}

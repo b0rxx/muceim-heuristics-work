@@ -5,6 +5,7 @@
 \usepackage{shared/paper/icso_report}
 \newcommand{\borja}{Borja Albert Gramaje}
 \newcommand{\erik}{Erik Chao}
+\newcommand{\autores}{Borja Albert Gramaje and Erik Chao}
 
 \begin{document}
 \begin{titlepage}
@@ -33,7 +34,7 @@
   {\normalsize Prof.\ Dr.\ Angel A.\ Juan\par\vspace{0.15cm}Academic year 2026--27 --- December 2026\par}
   \vfill
   \begin{minipage}{0.84\linewidth}\small\centering\color{icsogray}
-    The papers follow the order of the course topics, and each one names the team member who led it.
+    The papers follow the order of the course topics and are authored jointly by \autores.
     \ifdefined\soloborja The last two items are the class presentations: one by the team and one by \borja\ alone.\else
     The last item is the class presentation we gave together.\fi
   \end{minipage}
@@ -46,57 +47,67 @@
 \makeatletter\@starttoc{toc}\makeatother
 
 \topic{Topic 01a}{Optimization Modeling 101}
-\paper{Act.~1}{\erik}{01a/portfolio-qp/report}{paper}
+\paper{Act.~1}{\autores}{01a/portfolio-qp/report}{paper}
 \topic{Topic 01b}{Metaheuristic Optimization}
-\paper{Act.~2}{\borja}{01b/greedy-tsp/report}{paper}
+\paper{Act.~2}{\autores}{01b/greedy-tsp/report}{paper}
 \topic{Topic 01d}{Modern X-Heuristics}
-\paper{Act.~3}{\erik}{01d/x-heuristics-review/report}{paper}
+\paper{Act.~3}{\autores}{01d/x-heuristics-review/report}{paper}
 \topic{Topic 02a}{Random Search}
-\paper{Act.~4}{\erik}{02a/knapsack-rs-greedy/report}{paper}
+\paper{Act.~4}{\autores}{02a/knapsack-rs-greedy/report}{paper}
 \topic{Topic 02b}{VRP and CWS Heuristic}
-\paper{Act.~5}{\borja}{02b/cws-vrp/report}{paper}
+\paper{Act.~5}{\autores}{02b/cws-vrp/report}{paper}
 \topic{Topic 03a}{Biased-Randomized Algorithms}
-\paper{Act.~6}{\borja}{03a/bra-analysis/report}{paper}
-\paper{Act.~7}{\borja}{03a/bra-tsp/report}{paper}
-\paper{Act.~8}{\erik}{03a/bra-literature/report}{paper}
+\paper{Act.~6}{\autores}{03a/bra-analysis/report}{paper}
+\paper{Act.~7}{\autores}{03a/bra-tsp/report}{paper}
+\paper{Act.~8}{\autores}{03a/bra-literature/report}{paper}
+\begingroup
+\clearpage
+\thispagestyle{fancy}
+\noindent{\small\bfseries Activity 8 --- One-Slide Summaries of Selected Biased-Randomization Articles}\par
+\vspace{8pt}
+\noindent\hfil{\setlength{\fboxsep}{0pt}\color{rulegray}\fbox{\includegraphics[width=0.92\linewidth]{03a/bra-literature/report/slide_gonzalez2012.pdf}}}\par
+\vspace{16pt}
+\noindent\hfil{\setlength{\fboxsep}{0pt}\color{rulegray}\fbox{\includegraphics[width=0.92\linewidth]{03a/bra-literature/report/slide_juan2011.pdf}}}\par
+\clearpage
+\endgroup
 \topic{Topic 03c}{BRAs Selected Applications}
-\paper{Act.~9}{\borja}{03c/bra-selected-app/report}{paper}
+\paper{Act.~9}{\autores}{03c/bra-selected-app/report}{paper}
 \topic{Topic 04}{GRASP and PJS Heuristic TOP}
-\paper{Act.~10}{\borja}{04/grasp-tsp/report}{paper}
-\paper{Act.~11}{\borja}{04/pjs-top/report}{paper}
+\paper{Act.~10}{\autores}{04/grasp-tsp/report}{paper}
+\paper{Act.~11}{\autores}{04/pjs-top/report}{paper}
 \topic{Topic 05}{ILS, TS and NEH Heuristic PFSP}
-\paper{Act.~12}{\borja}{05/ils-tsp/report}{paper}
-\paper{Act.~13}{\borja}{05/ts-tsp/report}{paper}
-\paper{Act.~13}{\borja}{05/ts-tsp/report}{informs_ts_summary}
-\paper{Act.~14}{\erik}{05/pfsp-neh/report}{paper}
+\paper{Act.~12}{\autores}{05/ils-tsp/report}{paper}
+\paper{Act.~13}{\autores}{05/ts-tsp/report}{paper}
+\paper{Act.~13}{\autores}{05/ts-tsp/report}{informs_ts_summary}
+\paper{Act.~14}{\autores}{05/pfsp-neh/report}{paper}
 \topic{Topic 06}{Recent Applications of BRAs}
-\paper{Act.~15}{\borja}{06/grasp-ils-bra/report}{paper}
+\paper{Act.~15}{\autores}{06/grasp-ils-bra/report}{paper}
 \topic{Topic 07}{Simulation Modeling 101}
-\paper{Act.~16}{\erik}{07/sim-intro-summary/report}{paper}
-\paper{Act.~17}{\erik}{07/input-modeling/report}{paper}
-\paper{Act.~18}{\erik}{07/mcs-spreadsheet/report}{paper}
-\paper{Act.~19}{\erik}{07/des-simulation/report}{paper}
+\paper{Act.~16}{\autores}{07/sim-intro-summary/report}{paper}
+\paper{Act.~17}{\autores}{07/input-modeling/report}{paper}
+\paper{Act.~18}{\autores}{07/mcs-spreadsheet/report}{paper}
+\paper{Act.~19}{\autores}{07/des-simulation/report}{paper}
 \topic{Topic 08}{Simheuristics Theory \& Practice}
-\paper{Act.~20}{\erik}{08/simheuristics/report}{paper}
+\paper{Act.~20}{\autores}{08/simheuristics/report}{paper}
 \topic{Topic 09}{Learnheuristics}
-\paper{Act.~21}{\erik}{09/learnheuristics/report}{paper}
+\paper{Act.~21}{\autores}{09/learnheuristics/report}{paper}
 \topic{Topic 10}{Discrete-Event Heuristics}
-\paper{Act.~22a}{\erik}{10/deh/report}{paper}
+\paper{Act.~22a}{\autores}{10/deh/report}{paper}
 \topic{Topic 11}{Agile Optimization}
-\paper{Act.~22b}{\erik}{11/agile-optimization/report}{paper}
+\paper{Act.~22b}{\autores}{11/agile-optimization/report}{paper}
 \topic{Topic 12}{Genetic Algorithms I}
-\paper{Act.~23}{\erik}{12/ga-onemax/report}{paper}
-\paper{Act.~24}{\erik}{12/ga-knapsack/report}{paper}
-\paper{Act.~25}{\erik}{12/ga-portfolio/report}{paper}
+\paper{Act.~23}{\autores}{12/ga-onemax/report}{paper}
+\paper{Act.~24}{\autores}{12/ga-knapsack/report}{paper}
+\paper{Act.~25}{\autores}{12/ga-portfolio/report}{paper}
 \topic{Topic 13}{Genetic Algorithms II}
-\paper{Act.~26}{\borja}{11/ga-tsp/report}{paper}
-\paper{Act.~27}{\borja}{11/ga-vrp-deap/report}{paper}
-\paper{Act.~28}{\borja}{11/ga-cvrp-custom/report}{paper}
-\paper{Act.~28}{\borja}{11/ga-top-deap/report}{paper}
+\paper{Act.~26}{\autores}{11/ga-tsp/report}{paper}
+\paper{Act.~27}{\autores}{11/ga-vrp-deap/report}{paper}
+\paper{Act.~28}{\autores}{11/ga-cvrp-custom/report}{paper}
+\paper{Act.~28}{\autores}{11/ga-top-deap/report}{paper}
 
 \topic{Class Presentations}{Paper Replications}
 \begingroup
-\startpaper{Team}{\borja\ \& \erik}
+\startpaper{Team}{\autores}
 \icsoheader
   {Class presentation}
   {Learnheuristics for the Vehicle Routing Problem with Dynamic Inputs: A Presentation and Replication of Arnau, Juan and Serra (2018)}

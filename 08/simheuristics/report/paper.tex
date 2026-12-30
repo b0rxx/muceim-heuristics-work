@@ -1,11 +1,10 @@
 \documentclass[9.5pt]{article}
 \usepackage{../../../shared/paper/icso_paper}
-\seticsoauthor{Erik Chao}
 
 \begin{document}
 
 \icsoheader
-  {Activity 20 (08) --- Block B2}
+  {Activity 20 (08) --- Simheuristics for Stochastic PFSP}
   {A Simheuristic for the Permutation Flow Shop Problem with Stochastic Processing Times: Rated Summaries and a Reproduction of the Stochastic Scenario of Castaneda et al.\ (2022)}
   {A permutation that is optimal for fixed processing times need not be the best one when the times are random. A simheuristic deals with this by searching with a metaheuristic and checking the most promising solutions by simulation. We rate two simheuristic articles, the introductory tutorial of Juan et al.\ (2022) (8.5/10) and the fuzzy simheuristic for the permutation flow shop problem (PFSP) of Castaneda et al.\ (2022) (7/10), and we reproduce the latter's stochastic scenario, where the processing times are log-normal and the goal is to minimize the expected makespan. Our Sim-ILS reuses the ILS-ESP of Activity~14, simulates each promising solution with common random numbers and re-evaluates an elite list at the end with a longer simulation. On the same 30 instances it reduces the expected makespan of the best deterministic solution by 0.28\% on average (paper: 0.20\%). The gain is small, and three ``BKS'' values of the paper are below proven lower bounds.}
   {simheuristics; permutation flow shop; stochastic processing times; Monte Carlo simulation; iterated local search; survival analysis}
