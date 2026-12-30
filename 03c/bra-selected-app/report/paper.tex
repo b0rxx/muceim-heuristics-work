@@ -6,7 +6,7 @@
 \icsoheader
   {Activity 9 --- Paper Implementation: SR-GCWS-CS (Juan et al., 2010, 2011)}
   {SR-GCWS-CS for the CVRP: Biased Randomization, Cache, and Splitting}
-  {Biased-Randomized Clarke \& Wright Savings (BR-CWS) improves quickly on deterministic CWS, but its routes often keep internal crossings and the savings get diluted on large instances. To address both problems we reimplement in Python the full \emph{Simulation in Routing via the Generalized Clarke \& Wright Savings with Cache and Splitting} (SR-GCWS-CS) method of Juan et al.\ (2010, 2011). It combines a geometric biased randomization with $O(1)$ sampling ($\beta = 0.25$), a \texttt{frozenset}-keyed \texttt{RouteCache} that applies open-path intra-route 2-opt, and a split of the customers into angular sectors around the depot. On eight Augerat and Christofides CVRPLIB benchmarks with up to 100 customers, the mean gap falls from 5.74\% for CWS to 2.98\% for BR-CWS and to 1.95\% for the full method, which also runs in less time than the cache-only variant. The benefit of splitting is concentrated on the two smallest instances.}
+  {Biased-Randomized Clarke \& Wright Savings (BR-CWS) improves quickly on deterministic CWS, but its routes often keep internal crossings and the savings get diluted on large instances. To address both problems we reimplement in Python a simplified version of the \emph{Simulation in Routing via the Generalized Clarke \& Wright Savings with Cache and Splitting} (SR-GCWS-CS) method of Juan et al.\ (2010, 2011). It combines a geometric biased randomization with $O(1)$ sampling ($\beta = 0.25$), a \texttt{frozenset}-keyed \texttt{RouteCache} that applies open-path intra-route 2-opt, and a split of the customers into angular sectors around the depot. On eight Augerat and Christofides CVRPLIB benchmarks with up to 100 customers, the mean gap falls from 5.74\% for CWS to 2.98\% for BR-CWS and to 1.95\% when the cache and the splitting are added. The benefit of splitting is concentrated on the two smallest instances.}
   {SR-GCWS-CS; biased-randomized algorithms; route cache; geometric splitting; intra-route 2-opt; CVRP}
 
 \section{Introduction and Selected Paper Context}
@@ -19,9 +19,9 @@ We implement the three ingredients in Python and switch them on one after anothe
 
 \section{Paper Implementation: SR-GCWS-CS with Cache and Geometric Splitting}
 
-Algorithm~1 gives the full procedure of Juan et al.~\cite{juan2011}. Most iterations run cached BR-CWS on the whole instance, but every fourth one splits the instance into $k \in \{2, 4\}$ sectors after a random rotation $\phi \sim \mathcal{U}[0, 2\pi)$. A sector holds about $n / k$ customers, so its savings list is $k^2$ times shorter. This makes the search faster and keeps edges between distant sectors out of the way. The compact routes from each sector are added to the shared \texttt{RouteCache}.
+Algorithm~1 is a simplified version of the procedure of Juan et al.~\cite{juan2011}. The original draws the parameter of the geometric distribution at random between 0.05 and 0.25 and has 56 splitting policies, which are applied only to promising solutions and whose axes start at the geometric center of the nodes. We keep $\beta = 0.25$ fixed and cut all the customers into sectors around the depot. Most iterations run cached BR-CWS on the whole instance, but every fourth one splits the instance into $k \in \{2, 4\}$ sectors after a random rotation $\phi \sim \mathcal{U}[0, 2\pi)$. A sector holds about $n / k$ customers, so its savings list is $k^2$ times shorter. This makes the search faster and keeps edges between distant sectors out of the way. The compact routes from each sector are added to the shared \texttt{RouteCache}.
 
-\begin{icsoalg}{Algorithm 1. SR-GCWS-CS (Juan et al., 2010, 2011).}
+\begin{icsoalg}{Algorithm 1. Our simplified SR-GCWS-CS, after Juan et al.\ (2010, 2011).}
   \item compute the sorted savings list; start with an empty route cache
   \item \algkw{for each} iteration \algkw{do}
   \item \quad \algkw{if} it is the fourth, eighth, twelfth, \dots\ iteration \algkw{then} \algcmt{splitting}
@@ -60,7 +60,7 @@ class RouteCache:
 
 \section{Computational Experiments and Ablation}
 
-We compared deterministic CWS, BR-CWS, SR-GCWS-C (cache only), and the full SR-GCWS-CS (cache and geometric splitting) on eight CVRPLIB benchmarks, to see what each ingredient adds. All of them got the same budget of 400 iterations, with $\beta = 0.25$ and seed~42.
+We compared deterministic CWS, BR-CWS, SR-GCWS-C (cache only), and SR-GCWS-CS (cache and geometric splitting) on eight CVRPLIB benchmarks, to see what each ingredient adds. All of them got the same budget of 400 iterations, with $\beta = 0.25$ and seed~42.
 
 \begin{table}[H]
 \centering
@@ -88,7 +88,7 @@ We compared deterministic CWS, BR-CWS, SR-GCWS-C (cache only), and the full SR-G
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:srgcws} shows that each step of Juan et al.~\cite{juan2011} lowers the mean gap, from 5.74\% for CWS to 2.98\% for BR-CWS and 2.25\% once the cache is added. Splitting brings it to 1.95\% and, probably because the sector savings lists are much shorter, it is also 12.8\% faster than SR-GCWS-C (516.9~ms against 593.1~ms). The benefit does not appear on every instance: it is concentrated on the two smallest ones, with a gap of 0.55\% on \texttt{A-n32-k5} (788.34, BKS 784) and 0.61\% on \texttt{A-n38-k5} (734.44, BKS 730), while on the other six the cache-only variant ties it or is marginally ahead. On \texttt{A-n80-k10} the two cached variants tie at 1.67\% (Figure~\ref{fig:srgcws_figs}), and on \texttt{E-n51-k5} the plan keeps the optimal fleet of 5 vehicles (Figure~\ref{fig:srgcws_e51}).
+Table~\ref{tab:srgcws} shows that each step of Juan et al.~\cite{juan2011} lowers the mean gap, from 5.74\% for CWS to 2.98\% for BR-CWS and 2.25\% once the cache is added. Splitting brings it to 1.95\% and, probably because the sector savings lists are much shorter, it is also 12.8\% faster than SR-GCWS-C (516.9~ms against 593.1~ms), although about 90\% of the time saved comes from \texttt{E-n101-k14} alone. On \texttt{A-n55-k9} its plan uses 10 routes, one more than the other three methods. The BKS use distances rounded to integers and our costs do not, so all the gaps are a little too high. Against the BKS routes priced with exact distances the four means are 5.18\%, 2.43\%, 1.70\%, and 1.41\%, in the same order. The benefit does not appear on every instance: it is concentrated on the two smallest ones, with a gap of 0.55\% on \texttt{A-n32-k5} (788.34, BKS 784) and 0.61\% on \texttt{A-n38-k5} (734.44, BKS 730), while on the other six the cache-only variant ties it or is marginally ahead. On \texttt{A-n80-k10} the two cached variants tie at 1.67\% (Figure~\ref{fig:srgcws_figs}), and on \texttt{E-n51-k5} the plan keeps the optimal fleet of 5 vehicles (Figure~\ref{fig:srgcws_e51}).
 
 \begin{figure}[H]
   \centering
@@ -108,7 +108,7 @@ Table~\ref{tab:srgcws} shows that each step of Juan et al.~\cite{juan2011} lower
 
 \section{Conclusions}
 
-The clearest gain comes from combining randomization with the cache, which brings the mean gap from 5.74\% to 2.25\% before any splitting is added. Splitting then lowers it to 1.95\% and shortens the run, but we saw this only on the two smallest instances, while on the other six the cache-only variant ties it or is slightly ahead. With eight instances of up to 100 customers we cannot say whether the advantage of splitting grows on larger problems, where the savings get diluted.
+The clearest gain comes from combining randomization with the cache, which brings the mean gap from 5.74\% to 2.25\% before any splitting is added. Splitting then lowers it to 1.95\%, but we saw this only on the two smallest instances, while on the other six the cache-only variant ties it or is slightly ahead. With eight instances of up to 100 customers we cannot say whether the advantage of splitting grows on larger problems, where the savings get diluted.
 
 \begin{icsorefs}
   \bibitem{juan2010} Juan, A.A.; Faulin, J.; Ruiz, R.; Barrios, B.; Caball\'e, S. The SR-GCWS hybrid algorithm for solving the capacitated vehicle routing problem. \textit{Appl.\ Soft Comput.} \textbf{2010}, \textit{10}(1), 215--224.

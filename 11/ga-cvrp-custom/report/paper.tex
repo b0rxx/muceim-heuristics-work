@@ -6,7 +6,7 @@
 \icsoheader
   {Activity 28 --- Custom Zero-Dependency GA for CVRP}
   {Crossover Rate and Operators in a Custom Genetic Algorithm for the CVRP}
-  {A library such as DEAP mainly speeds up prototyping. Writing a genetic algorithm (GA) from scratch gives direct control over how depot-delimited chromosomes are encoded and repaired, and allows crossover operators designed for the Capacitated Vehicle Routing Problem (CVRP). Our CVRP GA uses only Python and NumPy, delimits routes with zeros, removes empty routes automatically, exposes the crossover rate $p_{cx}$, and accepts any crossover operator through a common interface. On Augerat's \texttt{A-n32-k5} (BKS = 784) we tune its parameters, sweep $p_{cx} \in [0.60, 1.00]$, and compare \texttt{TwoPoint+Repair}, \texttt{OrderCrossover(OX)}, and \texttt{RouteExchange(BCRC)}. The route-level BCRC has the lowest gap, 2.46\%, against 11.31\% for two-point crossover and 7.81\% for OX. It is the slowest of the three, and all results come from one instance and three seeds.}
+  {A library such as DEAP mainly speeds up prototyping. Writing a genetic algorithm (GA) from scratch gives direct control over how depot-delimited chromosomes are encoded and repaired, and allows crossover operators designed for the Capacitated Vehicle Routing Problem (CVRP). Our CVRP GA uses only Python and NumPy, delimits routes with zeros, removes empty routes automatically, exposes the crossover rate $p_{cx}$, and accepts any crossover operator through a common interface. On Augerat's \texttt{A-n32-k5} (BKS = 784) we tune its parameters, sweep $p_{cx} \in [0.60, 1.00]$, and compare \texttt{TwoPoint+Repair}, \texttt{OrderCrossover(OX)}, and \texttt{RouteExchange(BCRC)}. The route-level BCRC has the lowest mean gap over 30 seeds, 3.94\%, against 14.13\% for two-point crossover and 13.03\% for OX, with each operator tuned separately. It is the slowest of the three, but it keeps its advantage when all get a similar time. All results come from one instance.}
   {capacitated vehicle routing problem; custom genetic algorithm; crossover operators; BCRC; order crossover; fine-tuning}
 
 \section{Introduction and Problem Representation}
@@ -59,11 +59,11 @@ def _bcrc_child(self, donor: list[int], receiver: list[int],
 
 \section{Computational Experiments and Analysis of Results}
 
-On Augerat's \texttt{A-n32-k5} (31 customers, $Q = 100$, BKS = 784), every experiment was run with three independent seeds ($\{11, 22, 33\}$), covering the baseline tuning, the choice of crossover rate, and the comparison of operators.
+On Augerat's \texttt{A-n32-k5} (31 customers, $Q = 100$, BKS = 784), the baseline tuning and the sweep of the crossover rate use three seeds ($\{11, 22, 33\}$). For the comparison of operators, each one was first tuned on those three seeds over the same 12 combinations of $p_{cx} \in \{0.60, 0.70, 0.85, 1.00\}$ and $p_m \in \{0.15, 0.25, 0.30\}$, and then run with 30 new seeds.
 
 \begin{table}[H]
 \centering
-\caption{Baseline tuning with \texttt{TwoPoint+Repair} (left) and crossover operators on \texttt{A-n32-k5} (right, $P=120, G=180, p_{cx}=0.60$, 3 seeds).}
+\caption{Baseline tuning with \texttt{TwoPoint+Repair} (left) and crossover operators on \texttt{A-n32-k5} (right, $P=140$, each with its best $p_{cx}/p_m$, 30 new seeds; Gap\% is the mean gap).}
 \label{tab:custom_ga}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -77,38 +77,39 @@ On Augerat's \texttt{A-n32-k5} (31 customers, $Q = 100$, BKS = 784), every exper
 \bottomrule
 \end{tabular}
 \hspace{0.25cm}
-\begin{tabular}{lrrrr}
+\begin{tabular}{lrrrrrr}
 \toprule
-\textbf{Crossover Operator} & \textbf{Best} & \textbf{Mean $\pm$ Std} & \textbf{Gap\%} & \textbf{ms} \\
+\textbf{Operator} & \textbf{$G$} & \textbf{$p_{cx}/p_m$} & \textbf{Best} & \textbf{Mean $\pm$ Std} & \textbf{Gap\%} & \textbf{ms} \\
 \midrule
-\texttt{TwoPoint+Repair}     & 872.68 & 910.98 $\pm$ 30.99 & 11.31 & 489.9 \\
-\texttt{OrderCrossover(OX)}  & 845.20 & 898.01 $\pm$ 47.12 &  7.81 & 525.1 \\
-\textbf{\texttt{RouteExchange(BCRC)}} & \textbf{803.31} & \textbf{808.15 $\pm$ 3.42} & \textbf{2.46} & \textbf{832.0} \\
+\texttt{TwoPoint} & 180 & 0.85/0.30 & 828.76 & 894.78 $\pm$ 49.13 & 14.13 & 681 \\
+\texttt{OX}       & 180 & 0.60/0.25 & 814.69 & 886.15 $\pm$ 43.38 & 13.03 & 590 \\
+\textbf{\texttt{BCRC}} & \textbf{180} & \textbf{1.00/0.15} & \textbf{801.87} & \textbf{814.90 $\pm$ 13.74} & \textbf{3.94} & \textbf{1,383} \\
+\texttt{BCRC}     & 105 & 1.00/0.15 & 801.87 & 815.47 $\pm$ 13.89 & 4.01 & 824 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Tuning the baseline makes a large difference. With a larger population, more generations and a higher mutation rate, the gap of \texttt{TwoPoint+Repair} falls from 27.51\% to 4.26\%. With BCRC and a smaller budget ($P = 100, G = 150$) we then swept $p_{cx}$ over $\{0.60, 0.70, 0.80, 0.90, 1.00\}$ (Figure~\ref{fig:custom_ga_1}, left). Moderate rates ($p_{cx} \in [0.60, 0.70]$) did better than unconditional crossover ($p_{cx} = 1.00$), with the lowest mean cost, 817.84, at $p_{cx} = 0.60$ and the best single run, 803.31, at $p_{cx} = 0.70$. In the final comparison, with $P = 120$, $G = 180$ and $p_{cx} = 0.60$ for all three, the operators differ (Table~\ref{tab:custom_ga}). \texttt{RouteExchange(BCRC)} reaches a gap of 2.46\%, 8.85 percentage points below \texttt{TwoPoint+Repair} (11.31\%) and 5.35 points below \texttt{OrderCrossover(OX)} (7.81\%). BCRC is also the most stable across seeds, with a standard deviation about nine times smaller than that of \texttt{TwoPoint+Repair} ($\pm 3.42$ and $\pm 30.99$), while OX is the least stable ($\pm 47.12$). The best BCRC plan is drawn in Figure~\ref{fig:custom_ga_2}.
+Tuning the baseline makes a large difference. With a larger population, more generations and a higher mutation rate, the gap of \texttt{TwoPoint+Repair} falls from 27.51\% to 4.26\%. With BCRC and a smaller budget ($P = 100, G = 150$) we then swept $p_{cx}$ over $\{0.60, 0.70, 0.80, 0.90, 1.00\}$ (Figure~\ref{fig:custom_ga_1}, left). The mean cost only moves between 817.84 ($p_{cx} = 0.60$) and 829.92 ($p_{cx} = 0.70$), without a clear trend, and with three seeds we cannot say which rate is best. The choice of operator matters more (Table~\ref{tab:custom_ga}). \texttt{RouteExchange(BCRC)} has a mean gap of 3.94\%, about 10 percentage points below \texttt{TwoPoint+Repair} (14.13\%) and 9 below \texttt{OrderCrossover(OX)} (13.03\%), which are close to each other. BCRC is also the most stable across seeds, with a standard deviation more than three times smaller. It needs about twice the time per run, but with 105 generations instead of 180, which makes its time similar to that of the other two, its mean gap is still 4.01\%. The new seeds also show that tuning on three seeds is optimistic, since the setting of \texttt{TwoPoint+Repair} that averaged 835.44 there averages 894.78 here. The BKS uses rounded distances. Priced with exact distances it is 787.81 instead of 784, which lowers all these gaps by about half a point. The best BCRC plan is drawn in Figure~\ref{fig:custom_ga_2}.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.45\linewidth]{../figures/crossover_rate_study.png}
   \hfill
   \includegraphics[width=0.47\linewidth]{../figures/crossover_convergence_A-n32-k5.png}
-  \caption{Effect of $p_{cx}$ on \texttt{A-n32-k5} (left) and convergence of \texttt{TwoPoint+Repair}, \texttt{OrderCrossover(OX)}, and \texttt{RouteExchange(BCRC)} (right).}
+  \caption{Effect of $p_{cx}$ on \texttt{A-n32-k5} (left) and convergence of \texttt{TwoPoint+Repair}, \texttt{OrderCrossover(OX)}, and \texttt{RouteExchange(BCRC)}, best of 30 seeds each (right).}
   \label{fig:custom_ga_1}
 \end{figure}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.54\linewidth]{../figures/routes_A-n32-k5_custom_ga.png}
-  \caption{Best 5-vehicle BCRC plan on \texttt{A-n32-k5} (cost 803.31, gap 2.46\% vs.\ BKS = 784).}
+  \caption{Best 5-vehicle BCRC plan on \texttt{A-n32-k5} (cost 801.87, gap 2.28\% vs.\ BKS = 784).}
   \label{fig:custom_ga_2}
 \end{figure}
 
 \section{Conclusions}
 
-For this GA we choose BCRC with $p_{cx}$ between 0.60 and 0.70, because it was the best operator in quality and in stability: the gap on \texttt{A-n32-k5} is 2.46\% and the spread across seeds is about nine times smaller than with two-point crossover. The price is time, since BCRC is the slowest of the three operators (832.0~ms, compared with 489.9~ms for two-point). The evidence is one instance and three seeds, so the ranking of operators and the best range of $p_{cx}$ remain to be checked on other instances.
+For this GA we choose BCRC, because it was the best operator in quality and in stability: over 30 seeds its mean gap on \texttt{A-n32-k5} is 3.94\%, against 14.13\% for two-point crossover and 13.03\% for OX. It is slower per generation, but it also wins when all three get a similar time. The crossover rate made little difference, and we found no clear best value for it. All of this comes from one instance, so the ranking of the operators remains to be checked on others.
 
 \begin{icsorefs}
   \bibitem{prins2004} Prins, C. A simple and effective evolutionary algorithm for the vehicle routing problem. \textit{Comput.\ Oper.\ Res.} \textbf{2004}, \textit{31}(12), 1985--2002.

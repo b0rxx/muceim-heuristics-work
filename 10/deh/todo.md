@@ -47,7 +47,7 @@ shared/algorithms/rcpsp/  # models (CPM, validación), parser PSPLIB, kernels Nu
 - [x] Resumen puntuado.
 - [x] Dominio RCPSP con validación de precedencias y capacidades.
 - [x] Reproducción: BEST 0,05 / 11,40 / 34,23 % (artículo 0,01 / 10,91 / 32,55 %) con 5000 iteraciones; j30 óptimo en 464/480 instancias; ~1,5 s por ejecución en j120 (Apple M2).
-- [x] Ablación (j60, 8 semillas por variante): AVG 11,67 % frente a 12,06 % con β fijo y 12,60 % sin FBI.
+- [x] Ablación (j60, 8 semillas por variante): AVG 11,67 % frente a 12,06 % con β fijo = 0,3, 11,60 % con β fijo = 0,8 (`robustness.py`) y 12,60 % sin FBI.
 - [x] Paper de 3 páginas (0 Overfull, revisado visualmente).
 - [ ] *Path relinking* y presupuesto de 50 000 iteraciones (posible extensión).
 

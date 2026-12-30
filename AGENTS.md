@@ -133,7 +133,7 @@ Para mantener la misma nomenclatura limpia del repositorio:
    ```bash
    .venv/bin/ruff check shared tests <tus-carpetas>
    ```
-   *(En `pyproject.toml`, `**/main.py` ya ignora `E402` para `sys.path.insert`.)*
+   *(En `pyproject.toml`, `**/main.py` y `**/robustness.py` ya ignoran `E402` para `sys.path.insert`.)*
 3. **Papers:** comprobar 0 `Overfull \hbox` y 3 páginas exactas en cada PDF nuevo.
 4. **Actualizar estado del progreso:** marcar `- [x]` (`DONE`) en:
    - `<codigo>/<ejercicio>/todo.md`

@@ -6,7 +6,7 @@
 \icsoheader
   {Activity 28 --- Optional Activity Extension (DEAP for TOP)}
   {Optional Activity Extension: Elitist and BR-PJS-Seeded DEAP GAs for the TOP}
-  {An always feasible DEAP genetic algorithm (GA) still collects 12.06\% less reward than the Best-Known Solutions (BKS) of the Team Orienteering Problem (TOP), on average. Unlike the TSP and the CVRP, the TOP does not visit every customer. We select a subset of them and keep each vehicle within a travel-time limit $T_{\max}$. For this optional extension the GA uses giant-tour permutations of the reachable customers, a minimum-detour decoder that respects $T_{\max}$, \texttt{cxOrdered}, \texttt{mutShuffleIndexes}, and elitism. We then improve it with methods from the course only. BR-PJS population seeding fills 15\% of generation~0 with diverse geometric BR-PJS routes, and \texttt{TOPLocalSearch} polishes the Hall of Fame with 2-opt, insertion of unvisited customers, and 1-for-1 swaps. On 11 hard Chao et al.\ benchmarks the mean gap falls to 7.45\% with the local search and to 4.26\% with the seeds added as well. The seeded version improves only four of the 11 instances, with the largest gains on the long-horizon \texttt{p1.2.r} and \texttt{p1.3.r}, and it matches the BKS on \texttt{p1.2.h} and \texttt{p2.3.g}.}
+  {An always feasible DEAP genetic algorithm (GA) still collects 10.35\% less reward than the Best-Known Solutions (BKS) of the Team Orienteering Problem (TOP), on average. Unlike the TSP and the CVRP, the TOP does not visit every customer. We select a subset of them and keep each vehicle within a travel-time limit $T_{\max}$. For this optional extension the GA uses giant-tour permutations of the reachable customers, a minimum-detour decoder that respects $T_{\max}$, \texttt{cxOrdered}, \texttt{mutShuffleIndexes}, and elitism. We then improve it with methods from the course only. BR-PJS population seeding fills 15\% of generation~0 with diverse geometric BR-PJS routes, and \texttt{TOPLocalSearch} polishes the Hall of Fame with 2-opt, insertion of unvisited customers, and 1-for-1 swaps. On 11 hard Chao et al.\ benchmarks the mean gap falls to 5.72\% with the local search and to 2.45\% with the seeds added as well. The seeded version improves only four of the 11 instances, with the largest gains on the long-horizon \texttt{p1.2.r} and \texttt{p1.3.r}, and it matches the BKS on \texttt{p1.2.h}, \texttt{p2.3.g} and \texttt{p2.4.k}.}
   {team orienteering problem; genetic algorithms; DEAP; BR-PJS seeding; elitism; optional activity; Chao benchmarks}
 
 \section{Introduction and Optional Activity Problem Formulation}
@@ -18,7 +18,7 @@ Only the reachable customers $V_{\text{reach}} = \{i \in V_c : d_{0,i} + d_{i,n-
 \section{Baseline Implementation and Proposed Enhancement (BR-PJS Seeding + LS)}
 
 \subsection{Baseline Implementation: Pure Elitist DEAP GA-TOP}
-The baseline \texttt{DEAPTOPSolver} evolves $P$ uniformly random permutations for $G$ generations with \texttt{ea\_\allowbreak{}simple\_\allowbreak{}with\_\allowbreak{}elitism}. Its inner evaluator \texttt{\_fast\_\allowbreak{}eval\_\allowbreak{}top\_\allowbreak{}perm} allocates nothing and tracks only the last customer and the running cost of each vehicle. It already beats deterministic PJS(0.7), with a mean gap of 12.06\% compared with 20.37\%, but on the long-horizon instances (\texttt{p1.2.r}, \texttt{p1.3.r}) random initialization struggles to form spatially clustered routes.
+The baseline \texttt{DEAPTOPSolver} evolves $P$ uniformly random permutations for $G$ generations with \texttt{ea\_\allowbreak{}simple\_\allowbreak{}with\_\allowbreak{}elitism}. Its inner evaluator \texttt{\_fast\_\allowbreak{}eval\_\allowbreak{}top\_\allowbreak{}perm} allocates nothing and tracks only the last customer and the running cost of each vehicle. It already beats deterministic PJS(0.7), with a mean gap of 10.35\% compared with 18.80\%, but on the long-horizon instances (\texttt{p1.2.r}, \texttt{p1.3.r}) random initialization struggles to form spatially clustered routes.
 
 \subsection{Our Proposed Enhancement: BR-PJS Population Seeding and Elite Local Search}
 We add two techniques from the course, Biased-Randomized PJS~\cite{panadero2021} and a TOP local search with 2-opt, insertion of unvisited nodes, and 1-for-1 swaps, while DEAP's operators stay unchanged (Algorithm~1 and Listing~1). Geometric BR-PJS ($\beta = 0.30$, cycling through $\alpha \in \{0.3, 0.5, 0.7, 0.9\}$) generates $\lfloor 0.15 P \rfloor$ diverse chromosomes that seed 15\% of generation~0. The customers visited by its routes are interleaved at the start of the permutation, so the decoder rebuilds geographically clustered routes from the outset. After evolution, \texttt{TOPLocalSearch} polishes the Hall-of-Fame elites, refining the top~5 in under 10~ms.
@@ -80,17 +80,17 @@ Python~3.11 and DEAP~1.4~\cite{fortin2012} were used to tune the GA on \texttt{p
 \midrule
 \texttt{p1.2.h} & 110 &  85 & 105 &         105  & \textbf{110} & \textbf{0.00} & 1,051 \\
 \texttt{p1.2.l} & 195 & 175 & 170 &         190  &         190  &         2.56  & 1,125 \\
-\texttt{p1.2.r} & 285 & 215 & 210 &         240  & \textbf{275} & \textbf{3.51} & 1,167 \\
-\texttt{p1.3.r} & 260 & 210 & 195 &         200  & \textbf{240} & \textbf{7.69} & 1,347 \\
-\texttt{p1.4.r} & 215 & 165 & 200 & \textbf{205} &         200  &         6.98  & 1,544 \\
+\texttt{p1.2.r} & 280 & 215 & 210 &         240  & \textbf{275} & \textbf{1.79} & 1,167 \\
+\texttt{p1.3.r} & 250 & 210 & 195 &         200  & \textbf{240} & \textbf{4.00} & 1,347 \\
+\texttt{p1.4.r} & 210 & 165 & 200 & \textbf{205} &         200  &         4.76  & 1,544 \\
 \texttt{p2.2.k} & 275 & 245 & 260 &         270  &         270  &         1.82  &   698 \\
 \texttt{p2.3.g} & 145 & 130 & \textbf{145} & \textbf{145} & \textbf{145} & \textbf{0.00} & 583 \\
-\texttt{p2.4.k} & 205 & 160 & 180 &         180  &         180  &        12.20  &   742 \\
+\texttt{p2.4.k} & 180 & 160 & \textbf{180} & \textbf{180} & \textbf{180} & \textbf{0.00}  &   742 \\
 \texttt{p3.2.d} & 220 & 170 & 210 & \textbf{220} &         210  &         4.55  &   747 \\
 \texttt{p3.2.h} & 410 & 290 & 330 &         360  & \textbf{400} & \textbf{2.44} & 1,056 \\
 \texttt{p3.2.l} & 590 & 420 & 500 &         560  &         560  &         5.08  & 1,324 \\
 \midrule
-\textbf{Mean Gap} & -- & \textbf{20.37} & \textbf{12.06} & \textbf{7.45} & -- & \textbf{4.26} & \textbf{1,035} \\
+\textbf{Mean Gap} & -- & \textbf{18.80} & \textbf{10.35} & \textbf{5.72} & -- & \textbf{2.45} & \textbf{1,035} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -104,20 +104,20 @@ Python~3.11 and DEAP~1.4~\cite{fortin2012} were used to tune the GA on \texttt{p
   \label{fig:top_deap_conv}
 \end{figure}
 
-Seeding 15\% of generation~0 with BR-PJS lowers the mean gap of the unseeded GA+LS over the 11 instances from 7.45\% to 4.26\% for about 4\% more time (1,035~ms, compared with 992~ms). The gain concentrates on the long-horizon instances where random initialization struggled: the reward on \texttt{p1.2.r} rises from 240 to 275 (3.51\% gap) and on \texttt{p1.3.r} from 200 to 240 (7.69\% gap). \texttt{p3.2.h} gets 400 where the BKS is 410 (2.44\% gap), and \texttt{p1.2.h} matches its BKS of 110 (Figure~\ref{fig:top_deap_routes}). The mean hides some differences: seeding improves four of the 11 instances, ties on five, and falls below GA+LS on \texttt{p1.4.r} (200, with 205 for GA+LS) and \texttt{p3.2.d} (210, with 220). In the 3-seed tuning on \texttt{p3.2.l} the seeded and unseeded configurations also give the same 3.39\% gap.
+Seeding 15\% of generation~0 with BR-PJS lowers the mean gap of the unseeded GA+LS over the 11 instances from 5.72\% to 2.45\% for about 4\% more time (1,035~ms, compared with 992~ms). The gain concentrates on the long-horizon instances where random initialization struggled: the reward on \texttt{p1.2.r} rises from 240 to 275 (1.79\% gap) and on \texttt{p1.3.r} from 200 to 240 (4.00\% gap). \texttt{p3.2.h} gets 400 where the BKS is 410 (2.44\% gap), and \texttt{p1.2.h} matches its BKS of 110 (Figure~\ref{fig:top_deap_routes}). The mean hides some differences: seeding improves four of the 11 instances, ties on five, and falls below GA+LS on \texttt{p1.4.r} (200, with 205 for GA+LS) and \texttt{p3.2.d} (210, with 220). In the 3-seed tuning on \texttt{p3.2.l} the seeded and unseeded configurations also give the same 3.39\% gap.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.48\linewidth]{../figures/ga_top_routes_p1.2.r.png}
   \hfill
   \includegraphics[width=0.48\linewidth]{../figures/ga_top_routes_p3.2.l.png}
-  \caption{BR-PJS-seeded GA-TOP routes on \texttt{p1.2.r} (left, reward 275/285, 3.51\% gap) and \texttt{p3.2.l} (right, reward 560 on one seed, 570 in 3-seed tuning).}
+  \caption{BR-PJS-seeded GA-TOP routes on \texttt{p1.2.r} (left, reward 275/280, 1.79\% gap) and \texttt{p3.2.l} (right, reward 560 on one seed, 570 in 3-seed tuning).}
   \label{fig:top_deap_routes}
 \end{figure}
 
 \section{Conclusions}
 
-The effect of seeding is uneven. It improves only four of the 11 instances, ties on five and is slightly worse on two, so the improvement in the mean comes from the long-horizon instances, where random starts struggle to form clustered routes. The local search on the Hall of Fame accounts for the larger part of the step from the 12.06\% of the baseline GA. Both additions are cheap, at about 1~s per instance.
+The effect of seeding is uneven. It improves only four of the 11 instances, ties on five and is slightly worse on two, so the improvement in the mean comes from the long-horizon instances, where random starts struggle to form clustered routes. The local search on the Hall of Fame lowers the mean gap from the 10.35\% of the baseline GA to 5.72\%, and the seeds take it from there to 2.45\%. Both additions are cheap, at about 1~s per instance.
 
 \begin{icsorefs}
   \bibitem{chao1996} Chao, I.M.; Golden, B.L.; Wasil, E.A. The team orienteering problem. \textit{Eur.\ J.\ Oper.\ Res.} \textbf{1996}, \textit{88}(3), 464--474.

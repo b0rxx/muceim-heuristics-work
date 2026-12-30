@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import sys
+from collections.abc import Iterable
+from dataclasses import replace
+from itertools import product
 from pathlib import Path
 
 EXERCISE_DIR = Path(__file__).resolve().parent
@@ -14,14 +17,21 @@ if str(EXERCISE_DIR) not in sys.path:
 
 import matplotlib.pyplot as plt
 import numpy as np
-from src.crossovers import OrderSplitCrossover, RouteExchangeCrossover, TwoPointRepairCrossover
+from src.crossovers import (
+    CVRPCrossoverOperator,
+    OrderSplitCrossover,
+    RouteExchangeCrossover,
+    TwoPointRepairCrossover,
+)
 from src.cvrp_ga import CustomCVRPGAConfig, CustomCVRPGASolver
 
 from shared.algorithms.tsp.plotting import plot_convergence
+from shared.algorithms.vrp.models import CVRPSolution
 from shared.algorithms.vrp.parser import load_standard_cvrp_suite
 from shared.algorithms.vrp.plotting import plot_cvrp_solution
 from shared.core.io import save_rows_csv
 from shared.core.plotting import PALETTE, configure_plot_style, save_figure
+from shared.core.results import SolveResult
 
 
 def plot_crossover_rate_study(rows: list[dict[str, float]], bks: float | None, output_path: Path) -> Path:
@@ -97,51 +107,48 @@ def main() -> None:
     save_rows_csv(EXERCISE_DIR / "results" / "crossover_rate.csv", rate_rows)
     plot_crossover_rate_study(rate_rows, inst.bks, EXERCISE_DIR / "figures" / "crossover_rate_study.png")
 
-    best_rate = min(rate_rows, key=lambda r: r["mean_cost"])["crossover_rate"]
-
-    # 3. Compare all 3 crossover operators (TwoPoint+Repair vs OX vs BCRC)
-    operators = [
-        TwoPointRepairCrossover(),
-        OrderSplitCrossover(),
-        RouteExchangeCrossover(),
-    ]
-    comp_cfg = CustomCVRPGAConfig(
-        population_size=120,
-        generations=180,
-        crossover_rate=best_rate,
-        mutation_rate=0.25,
-        tournament_size=3,
-        elitism_count=4,
-    )
+    # 3. Compare the 3 crossover operators, each with its own tuned rates, on seeds not used for tuning
     comp_rows: list[dict[str, object]] = []
     curves: dict[str, tuple[tuple[int, float], ...]] = {}
     overall_best = None
 
-    for op in operators:
-        costs, times = [], []
-        best_op_res = None
-        for s in seeds:
-            r = CustomCVRPGASolver(config=comp_cfg, crossover_op=op).solve(
-                inst, rng=np.random.default_rng(s)
-            )
-            costs.append(r.objective)
-            times.append(r.elapsed_ms)
-            if best_op_res is None or r.objective < best_op_res.objective:
-                best_op_res = r
-        assert best_op_res is not None
-        curves[op.name] = best_op_res.history
-        if overall_best is None or best_op_res.objective < overall_best.objective:
-            overall_best = best_op_res
+    def solve_all(op: CVRPCrossoverOperator, cfg: CustomCVRPGAConfig, run_seeds: Iterable[int]) -> list[SolveResult[CVRPSolution]]:
+        solver = CustomCVRPGASolver(config=cfg, crossover_op=op)
+        return [solver.solve(inst, rng=np.random.default_rng(s)) for s in run_seeds]
+
+    # BCRC needs more time per generation, so it runs a second time with fewer generations (similar time to the others)
+    for op, generations in [
+        (TwoPointRepairCrossover(), 180),
+        (OrderSplitCrossover(), 180),
+        (RouteExchangeCrossover(), 180),
+        (RouteExchangeCrossover(), 105),
+    ]:
+        if generations == 180:
+            grid = [
+                CustomCVRPGAConfig(population_size=140, generations=180, crossover_rate=cx, mutation_rate=pm, tournament_size=3, elitism_count=5)
+                for cx, pm in product((0.60, 0.70, 0.85, 1.00), (0.15, 0.25, 0.30))
+            ]
+            best_cfg = min(grid, key=lambda cfg: np.mean([r.objective for r in solve_all(op, cfg, seeds)]))
+        runs = solve_all(op, replace(best_cfg, generations=generations), range(100, 130))
+        costs = [r.objective for r in runs]
+        best_run = min(runs, key=lambda r: r.objective)
+        if generations == 180:
+            curves[op.name] = best_run.history
+        if overall_best is None or best_run.objective < overall_best.objective:
+            overall_best = best_run
 
         comp_rows.append(
             {
                 "operator": op.name,
-                "crossover_rate": best_rate,
+                "generations": generations,
+                "crossover_rate": best_cfg.crossover_rate,
+                "mutation_rate": best_cfg.mutation_rate,
+                "seeds": len(runs),
                 "best_cost": round(float(np.min(costs)), 2),
                 "mean_cost": round(float(np.mean(costs)), 2),
-                "std_cost": round(float(np.std(costs)), 2),
-                "gap_best_pct": round(100.0 * (float(np.min(costs)) - inst.bks) / inst.bks, 2),
-                "mean_ms": round(float(np.mean(times)), 1),
+                "std_cost": round(float(np.std(costs, ddof=1)), 2),
+                "gap_mean_pct": round(100.0 * (float(np.mean(costs)) - inst.bks) / inst.bks, 2),
+                "mean_ms": round(float(np.mean([r.elapsed_ms for r in runs])), 1),
             }
         )
 
@@ -149,7 +156,7 @@ def main() -> None:
     plot_convergence(
         curves,
         EXERCISE_DIR / "figures" / "crossover_convergence_A-n32-k5.png",
-        title=f"Custom CVRP GA Crossover Comparison on A-n32-k5 (p_cx={best_rate:.2f})",
+        title="Custom CVRP GA Crossover Comparison on A-n32-k5 (best of 30 seeds)",
         bks=inst.bks,
         xlabel="Generation",
         ylabel="Best Route Cost",
@@ -163,7 +170,7 @@ def main() -> None:
 
     print("Crossover operator comparison on A-n32-k5 (BKS=784):")
     for r in comp_rows:
-        print(f"  {r['operator']:<22} best={r['best_cost']:>7.2f} mean={r['mean_cost']:>7.2f} gap={r['gap_best_pct']:>5.2f}% ({r['mean_ms']} ms)")
+        print(f"  {r['operator']:<22} G={r['generations']} best={r['best_cost']:>7.2f} mean={r['mean_cost']:>7.2f} gap={r['gap_mean_pct']:>5.2f}% ({r['mean_ms']} ms)")
 
 
 if __name__ == "__main__":

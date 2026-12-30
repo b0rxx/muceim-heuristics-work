@@ -6,7 +6,7 @@
 \icsoheader
   {Activity 11 --- PJS for TOP (incl.\ Optional Activities)}
   {Parallel Juan Savings and GRASP-PJS Variants for the TOP}
-  {Drone surveillance, inspection crews, and tourist itineraries share the structure of the Team Orienteering Problem (TOP), in which $m$ vehicles must collect as much reward as possible and every route has to stay within a travel-time limit $T_{\max}$. We implement deterministic Parallel Juan Savings (PJS) and Biased-Randomized PJS (BR-PJS) and study how sensitive they are to $\alpha$ on 15 official benchmarks of Chao et al.\ (\texttt{p1}--\texttt{p3}). Two optional extensions follow: GRASP-PJS samples the directed PJS savings from a value-based RCL and then applies a composite TOP local search, and BR-GRASP-PJS replaces the uniform RCL with geometric biased randomization. The mean gap to the Best-Known Solutions (BKS) falls from 14.94\% for $\text{PJS}(0.7)$ to 2.30\% for BR-GRASP-PJS, which matches the BKS on 9 of the 15 instances. The two instances with the largest gaps, \texttt{p1.4.r} and \texttt{p2.4.k}, stay more than 11\% below the BKS reward.}
+  {Drone surveillance, inspection crews, and tourist itineraries share the structure of the Team Orienteering Problem (TOP), in which $m$ vehicles must collect as much reward as possible and every route has to stay within a travel-time limit $T_{\max}$. We implement deterministic Parallel Juan Savings (PJS) and Biased-Randomized PJS (BR-PJS) and study how sensitive they are to $\alpha$ on 15 official benchmarks of Chao et al.\ (\texttt{p1}--\texttt{p3}). Two optional extensions follow: GRASP-PJS samples the directed PJS savings from a value-based RCL and then applies a composite TOP local search, and BR-GRASP-PJS replaces the uniform RCL with geometric biased randomization. The mean gap to the Best-Known Solutions (BKS) falls from 13.79\% for $\text{PJS}(0.7)$ to 0.97\% for BR-GRASP-PJS, which matches the BKS on 12 of the 15 instances. The largest remaining gap is 9.52\%, on \texttt{p1.4.r}.}
   {team orienteering problem; parallel Juan savings; GRASP-PJS; BR-GRASP-PJS; optional activity; Chao benchmarks}
 
 \section{Introduction and Problem Formulation}
@@ -84,20 +84,20 @@ Deterministic PJS ran with $\alpha = 0.7$ and again with the best $\alpha^* \in 
 \texttt{p1.2.d} & 2 & 10.0 &  30 &  30 &  30 &  30 &  \textbf{30} & \textbf{0.00} &  \textbf{30} & \textbf{0.00} &  13.2 \\
 \texttt{p1.2.h} & 2 & 20.0 & 110 &  85 &  90 & 100 & \textbf{110} & \textbf{0.00} & \textbf{110} & \textbf{0.00} & 183.6 \\
 \texttt{p1.2.l} & 2 & 30.0 & 195 & 175 & 180 & 185 & \textbf{195} & \textbf{0.00} &         190  &         2.56  & 261.7 \\
-\texttt{p1.2.r} & 2 & 42.5 & 285 & 215 & 270 & 275 &         275  &         3.51  & \textbf{280} & \textbf{1.75} & 128.0 \\
+\texttt{p1.2.r} & 2 & 42.5 & 280 & 215 & 270 & 275 &         275  &         1.79  & \textbf{280} & \textbf{0.00} & 128.0 \\
 \texttt{p1.3.h} & 3 & 13.3 &  70 &  70 &  70 &  70 &  \textbf{70} & \textbf{0.00} &  \textbf{70} & \textbf{0.00} &  30.4 \\
-\texttt{p1.3.r} & 3 & 28.3 & 260 & 210 & 225 & 230 & \textbf{250} & \textbf{3.85} & \textbf{250} & \textbf{3.85} & 177.2 \\
+\texttt{p1.3.r} & 3 & 28.3 & 250 & 210 & 225 & 230 & \textbf{250} & \textbf{0.00} & \textbf{250} & \textbf{0.00} & 177.2 \\
 \texttt{p1.4.h} & 4 & 10.0 &  45 &  45 &  45 &  45 &  \textbf{45} & \textbf{0.00} &  \textbf{45} & \textbf{0.00} &   4.6 \\
-\texttt{p1.4.r} & 4 & 21.2 & 215 & 165 & 170 & 180 & \textbf{190} & \textbf{11.63} & \textbf{190} & \textbf{11.63} & 152.6 \\
+\texttt{p1.4.r} & 4 & 21.2 & 210 & 165 & 170 & 180 & \textbf{190} & \textbf{9.52} & \textbf{190} & \textbf{9.52} & 152.6 \\
 \texttt{p2.2.e} & 2 & 13.5 & 190 & 190 & 190 & 190 & \textbf{190} & \textbf{0.00} & \textbf{190} & \textbf{0.00} &  15.9 \\
 \texttt{p2.2.k} & 2 & 22.5 & 275 & 245 & 245 & 255 & \textbf{275} & \textbf{0.00} & \textbf{275} & \textbf{0.00} &  41.8 \\
 \texttt{p2.3.g} & 3 & 10.7 & 145 & 130 & 135 & 140 & \textbf{145} & \textbf{0.00} & \textbf{145} & \textbf{0.00} &  11.0 \\
-\texttt{p2.4.k} & 4 & 11.2 & 205 & 160 & 180 & 180 &         180  &        12.20  &         180  &        12.20  &   9.4 \\
+\texttt{p2.4.k} & 4 & 11.2 & 180 & 160 & 180 & 180 & \textbf{180} & \textbf{0.00} & \textbf{180} & \textbf{0.00} &   9.4 \\
 \texttt{p3.2.d} & 2 & 15.0 & 220 & 170 & 190 & 220 & \textbf{220} & \textbf{0.00} & \textbf{220} & \textbf{0.00} &  50.5 \\
 \texttt{p3.2.h} & 2 & 25.0 & 410 & 290 & 320 & 320 & \textbf{400} & \textbf{2.44} & \textbf{400} & \textbf{2.44} & 193.6 \\
 \texttt{p3.2.l} & 2 & 35.0 & 590 & 420 & 490 & 500 &         570  &         3.39  & \textbf{590} & \textbf{0.00} & 351.5 \\
 \midrule
-\textbf{Mean Gap\%} & -- & -- & -- & \textbf{14.94} & \textbf{9.87} & \textbf{7.04} & -- & \textbf{2.47} & -- & \textbf{2.30} & \textbf{108.3} \\
+\textbf{Mean Gap\%} & -- & -- & -- & \textbf{13.79} & \textbf{8.59} & \textbf{5.75} & -- & \textbf{1.14} & -- & \textbf{0.97} & \textbf{108.3} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -111,20 +111,20 @@ Deterministic PJS ran with $\alpha = 0.7$ and again with the best $\alpha^* \in 
   \label{fig:pjs_analysis}
 \end{figure}
 
-Table~\ref{tab:pjs_results} and Figure~\ref{fig:pjs_analysis} show a mean gap of 14.94\% for PJS with $\alpha = 0.7$ and 9.87\% with the tuned $\alpha$, and BR-PJS with 300 iterations reaches 7.04\% and matches the BKS exactly on 5 instances. The large step appears to come from the local search. Adding the composite local search to GRASP brings the gap to 2.47\%, with 9 of 15 exact BKS matches, almost three times better than BR-PJS. The likely mechanism is that 2-opt frees slack under $T_{\max}$, which the insertion step then uses for unvisited customers with a high reward, as on \texttt{p3.2.h}, where the reward rises from 320 for the tuned PJS to 400. Geometric sampling adds less on average (2.30\% in 108.3~ms), but it changes single instances. BR-GRASP-PJS matches the exact BKS of 590 on \texttt{p3.2.l}, where GRASP-PJS stopped at 570, and it improves \texttt{p1.2.r} to 280 out of 285 (Figure~\ref{fig:pjs_routes}), but it loses \texttt{p1.2.l} (190 against 195). Both versions stall on \texttt{p1.4.r} and \texttt{p2.4.k}, with gaps of 11.63\% and 12.20\%.
+Table~\ref{tab:pjs_results} and Figure~\ref{fig:pjs_analysis} show a mean gap of 13.79\% for PJS with $\alpha = 0.7$ and 8.59\% with the tuned $\alpha$, and BR-PJS with 300 iterations reaches 5.75\% and matches the BKS exactly on 6 instances. The large step appears to come from the local search. Adding the composite local search to GRASP brings the gap to 1.14\%, with 11 of 15 exact BKS matches, about five times lower than that of BR-PJS. The likely mechanism is that 2-opt frees slack under $T_{\max}$, which the insertion step then uses for unvisited customers with a high reward, as on \texttt{p3.2.h}, where the reward rises from 320 for the tuned PJS to 400. Geometric sampling adds less on average (0.97\% in 108.3~ms), but it changes single instances. BR-GRASP-PJS matches the exact BKS of 590 on \texttt{p3.2.l}, where GRASP-PJS stopped at 570, and it also reaches the BKS of 280 on \texttt{p1.2.r} (Figure~\ref{fig:pjs_routes}), but it loses \texttt{p1.2.l} (190 against 195). Both versions stall on \texttt{p1.4.r}, with 190 against a BKS of 210.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.44\linewidth]{../figures/top_routes_p1.2.r.png}
   \hfill
   \includegraphics[width=0.44\linewidth]{../figures/top_routes_p3.2.l.png}
-  \caption{Optional BR-GRASP-PJS routes on \texttt{p1.2.r} (left, reward 280 against a BKS of 285, 1.75\% gap) and \texttt{p3.2.l} (right, exact BKS of 590, 0.00\% gap).}
+  \caption{Optional BR-GRASP-PJS routes on \texttt{p1.2.r} (left, exact BKS of 280, 0.00\% gap) and \texttt{p3.2.l} (right, exact BKS of 590, 0.00\% gap).}
   \label{fig:pjs_routes}
 \end{figure}
 
 \section{Conclusions}
 
-Most of the improvement over biased-randomized PJS appears after the savings merge. Intra-route 2-opt, reward-per-detour insertion, and 1-for-1 swaps bring the mean gap on the 15 Chao benchmarks to 2.30\%, from 14.94\% for deterministic PJS, in 0.11~s per instance. Geometric sampling of the savings list adds a smaller gain that depends on the instance, and on the two hardest instances neither variant gets close to the BKS. The method is therefore best used as a fast construction followed by a polish step, without any guarantee of near-optimal rewards.
+Most of the improvement over biased-randomized PJS appears after the savings merge. Intra-route 2-opt, reward-per-detour insertion, and 1-for-1 swaps bring the mean gap on the 15 Chao benchmarks to 0.97\%, from 13.79\% for deterministic PJS, in 0.11~s per instance. Geometric sampling of the savings list adds a smaller gain that depends on the instance, and on \texttt{p1.4.r} neither variant gets close to the BKS. The method is therefore best used as a fast construction followed by a polish step, without any guarantee of near-optimal rewards.
 
 \begin{icsorefs}
   \bibitem{chao1996} Chao, I.M.; Golden, B.L.; Wasil, E.A. The team orienteering problem. \textit{Eur.\ J.\ Oper.\ Res.} \textbf{1996}, \textit{88}(3), 464--474.

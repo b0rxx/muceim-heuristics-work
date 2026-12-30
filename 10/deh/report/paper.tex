@@ -6,7 +6,7 @@
 \icsoheader
   {Activity 22a (10) --- Self-Learning BR-DEH for RCPSP}
   {A Self-Learning Biased-Randomized Discrete-Event Heuristic for the Resource-Constrained Project Scheduling Problem: A Rated Summary and a Reproduction of Martin et al.\ (2024) on PSPLIB}
-  {A discrete-event heuristic (DEH) builds a solution while a simulation clock advances. We rate (8/10) and reproduce the self-learning BR-DEH of Martin et al.\ (2024) for the resource-constrained project scheduling problem (RCPSP). The method ranks the eligible tasks by earliest resource-feasible start, draws the next task with a geometric biased randomization and improves the schedule with a forward--backward pass, while two parameters learn during the search: the value $\beta$, drawn from a triangular distribution whose mode is the last successful value, and the policy, which is the best one so far or one of ten priority rules. Our Numba implementation solved all instances of the PSPLIB sets j30, j60, and j120. With 5{,}000 iterations the best schedules deviate 11.40\% on j60 and 34.23\% on j120 from the critical-path bound, compared with 10.91\% and 32.55\% in the paper, which used more seeds and path relinking. An ablation on j60 shows that self-learning $\beta$ and the forward--backward improvement both help.}
+  {A discrete-event heuristic (DEH) builds a solution while a simulation clock advances. We rate (8/10) and reproduce the self-learning BR-DEH of Martin et al.\ (2024) for the resource-constrained project scheduling problem (RCPSP). The method ranks the eligible tasks by earliest resource-feasible start, draws the next task with a geometric biased randomization and improves the schedule with a forward--backward pass, while two parameters learn during the search: the value $\beta$, drawn from a triangular distribution whose mode is the last successful value, and the policy, which is the best one so far or one of ten priority rules. Our Numba implementation solved all instances of the PSPLIB sets j30, j60, and j120. With 5{,}000 iterations the best schedules deviate 11.40\% on j60 and 34.23\% on j120 from the critical-path bound, compared with 10.91\% and 32.55\% in the paper, which used more seeds and path relinking. An ablation on j60 shows that the forward--backward improvement helps, while self-learning $\beta$ gives about the same quality as a well-chosen fixed value and only saves the tuning.}
   {resource-constrained project scheduling; discrete-event heuristics; biased randomization; self-adaptive parameters; forward--backward improvement; PSPLIB}
 
 \section{Introduction and Rated Summary}
@@ -83,7 +83,7 @@ j120 & 5{,}000 & 34.23 & 32.55 & 34.86 & 33.65 & 1.49 & 1.27 \\
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.92\linewidth]{../figures/gap_distribution.png}
+  \includegraphics[width=0.84\linewidth]{../figures/gap_distribution.png}
   \caption{Distribution over instances of the deviation of the best of 8 runs (5{,}000 iterations) from the critical-path bound, for j60 (left) and j120 (right); dashed: our mean, dotted: the published mean.}
   \label{fig:psplib}
 \end{figure}
@@ -101,23 +101,24 @@ j120 & 5{,}000 & 34.23 & 32.55 & 34.86 & 33.65 & 1.49 & 1.27 \\
 \midrule
 SL-BR-DEH (self-learning $\beta$ and policy, FBI) & \textbf{11.60} & \textbf{11.40} & \textbf{11.95} & \textbf{11.67} \\
 Same with fixed $\beta=0.3$ & 11.98 & 11.73 & 12.39 & 12.06 \\
+Same with fixed $\beta=0.8$ & 11.56 & 11.33 & 11.88 & 11.60 \\
 Same without FBI & 12.48 & 12.17 & 13.06 & 12.60 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\textbf{Ablation.} The paper has no ablation, so Table~\ref{tab:abl} isolates the two components. With the same number of iterations, replacing the self-learned $\beta$ by a fixed $\beta=0.3$ (the policy is still learned) raises the average deviation by 0.39 points, while removing the forward--backward improvement raises it by 0.93 points. The FBI therefore contributes more, although the adaptive $\beta$ also improves the results and removes the need to tune it. The final $\beta$ on j120 is plotted in Figure~\ref{fig:beta}. Apart from the spike at the initial 0.5, caused by runs whose first schedule was never improved, the values spread over $(0.2,1)$ with a mode near 0.8, well above the usual fixed choices.
+\textbf{Ablation.} The paper has no ablation, so Table~\ref{tab:abl} isolates the two components. With the same number of iterations, replacing the self-learned $\beta$ by a fixed $\beta=0.3$ (the policy is still learned) raises the average deviation by 0.39 points, while removing the forward--backward improvement raises it by 0.93 points. However, 0.3 was a poor choice: a fixed $\beta=0.8$ is slightly better than the self-learned version in all four columns. The FBI is therefore the component that improves the results, and what the adaptive $\beta$ gives is good quality without tuning. The final $\beta$ on j120 is plotted in Figure~\ref{fig:beta}. Apart from the spike at the initial 0.5, caused by runs whose first schedule was never improved, the values spread over $(0.2,1)$ with a mode near 0.8, well above the usual fixed choices.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.5\linewidth]{../figures/beta_distribution.png}
+  \includegraphics[width=0.42\linewidth]{../figures/beta_distribution.png}
   \caption{Distribution of the final self-learned $\beta$ over the 4{,}800 runs on j120 (the spike at 0.5 is the initial value, kept when no later schedule improved the first one).}
   \label{fig:beta}
 \end{figure}
 
 \section{Conclusions}
 
-Our version leaves out the path relinking, the extended FBI variants, the dynamic priority rules and the 50{,}000-iteration budget of the paper, and it uses a quarter of the seeds. Even so, on the full PSPLIB sets it solves j30 to optimality in 97\% of the instances and stays within 0.5 and 1.7 points of the published deviations on j60 and j120. The ablation shows that both the self-adaptive $\beta$ and the forward--backward improvement contribute, the improvement more than $\beta$. How much of the remaining gap the missing components would close is still open.
+Our version leaves out the path relinking, the extended FBI variants, the dynamic priority rules and the 50{,}000-iteration budget of the paper, and it uses a quarter of the seeds. Even so, on the full PSPLIB sets it solves j30 to optimality in 97\% of the instances and stays within 0.5 and 1.7 points of the published deviations on j60 and j120. The ablation shows that the forward--backward improvement matters most, and that the self-adaptive $\beta$ replaces the tuning but does not beat a good fixed value. How much of the remaining gap the missing components would close is still open.
 
 \begin{icsorefs}
   \bibitem{martin2024} Martin, X.A.; Herrero, R.; Juan, A.A.; Panadero, J. An agile adaptive biased-randomized discrete-event heuristic for the resource-constrained project scheduling problem. \textit{Mathematics} \textbf{2024}, \textit{12}(12), 1873.

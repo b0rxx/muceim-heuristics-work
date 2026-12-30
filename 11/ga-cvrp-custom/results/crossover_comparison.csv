@@ -1,4 +1,5 @@
-operator,crossover_rate,best_cost,mean_cost,std_cost,gap_best_pct,mean_ms
-TwoPoint+Repair,0.6,872.68,910.98,30.99,11.31,489.9
-OrderCrossover(OX),0.6,845.2,898.01,47.12,7.81,525.1
-RouteExchange(BCRC),0.6,803.31,808.15,3.42,2.46,832.0
+operator,generations,crossover_rate,mutation_rate,seeds,best_cost,mean_cost,std_cost,gap_mean_pct,mean_ms
+TwoPoint+Repair,180,0.85,0.3,30,828.76,894.78,49.13,14.13,681.1
+OrderCrossover(OX),180,0.6,0.25,30,814.69,886.15,43.38,13.03,589.5
+RouteExchange(BCRC),180,1.0,0.15,30,801.87,814.9,13.74,3.94,1383.3
+RouteExchange(BCRC),105,1.0,0.15,30,801.87,815.47,13.89,4.01,824.3

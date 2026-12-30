@@ -16,7 +16,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from src.grasp_pjs import BiasedSavingsSelector, GRASPPJSSolver, ValueRCLSelector
 
-from shared.algorithms.top.parser import load_standard_top_suite
+from shared.algorithms.top.parser import TOP_BKS, load_standard_top_suite
 from shared.algorithms.top.pjs import ParallelJuanSavingsSolver
 from shared.algorithms.top.plotting import plot_top_solution
 from shared.core.io import save_rows_csv
@@ -61,7 +61,7 @@ def plot_pjs_vs_brpjs(summary_rows: list[dict[str, object]], output_path: Path) 
 
 
 def main() -> None:
-    suite = load_standard_top_suite()
+    suite = load_standard_top_suite(list(TOP_BKS))
     alphas = [round(a, 1) for a in np.linspace(0.0, 1.0, 11)]
 
     alpha_scores: dict[float, list[float]] = {a: [] for a in alphas}

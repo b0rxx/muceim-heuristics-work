@@ -1,0 +1,9 @@
+iterations,acceptance,cache,mean_gap_pct
+70,SA,False,2.14
+70,SA,True,2.3
+70,Demon,False,2.46
+70,Demon,True,2.28
+150,SA,False,1.78
+150,SA,True,1.94
+150,Demon,False,2.05
+150,Demon,True,1.89

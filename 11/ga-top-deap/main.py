@@ -23,7 +23,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from src.top_deap import DEAPTOPConfig, DEAPTOPSolver
 
-from shared.algorithms.top.parser import load_standard_top_suite
+from shared.algorithms.top.parser import TOP_BKS, load_standard_top_suite
 from shared.algorithms.top.pjs import ParallelJuanSavingsSolver
 from shared.algorithms.top.plotting import plot_top_solution
 from shared.core.io import save_rows_csv
@@ -78,7 +78,7 @@ def plot_ga_top_comparison(bench_rows: list[dict[str, object]], output_path: Pat
 
 
 def main() -> None:
-    suite = load_standard_top_suite()
+    suite = load_standard_top_suite(list(TOP_BKS))
     p3_l = next(inst for inst in suite if inst.name == "p3.2.l")
 
     # 1. Hyperparameter fine-tuning & enhancement ablation on p3.2.l (BKS=590)

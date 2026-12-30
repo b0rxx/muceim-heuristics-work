@@ -126,7 +126,7 @@
 
 - [x] **Actividad 9 (Diap. 28) — Implementación propia de un BRA de artículo (SR-GCWS-CS)** · 👤 **Borja Albert Gramaje (A)** (`A2`) · ⚖️ `3 pts`
   - [x] Elegir uno de los artículos presentados (Juan et al., 2010/2011 — SR-GCWS-CS).
-  - [x] Implementar versión completa del artículo (Juan et al., 2010/2011: BR-CWS + caché de rutas + 2-opt intra-ruta + **Geometric Splitting** por sectores polares, gap medio `5.74% -> 1.95%`).
+  - [x] Implementar una versión simplificada del artículo (Juan et al., 2010/2011: BR-CWS + caché de rutas + 2-opt intra-ruta + **Geometric Splitting** por sectores polares, gap medio `5.74% -> 1.95%`).
   - [x] Redactar artículo de 3 páginas ([`03c/bra-selected-app/report/paper.pdf`](03c/bra-selected-app/report/paper.pdf)).
 
 ---
@@ -144,8 +144,8 @@
 - [x] **Actividad 11 (Diap. 34) — Heurística PJS para el TOP** · 👤 **Borja Albert Gramaje (A)** (`A2`) · ⚖️ `3 pts` · [`04/pjs-top/`](04/pjs-top/)
   - [x] Programar en Python la heurística PJS (*Parallel Juan Savings*) para el TOP (`shared/algorithms/top/pjs.py`).
   - [x] Probarla en 15 instancias Chao et al. y realizar análisis de datos de sensibilidad a $\alpha$.
-  - [x] *(Opcional 1)* Combinar conceptos GRASP con la heurística PJS (`GRASP-PJS`: Value RCL + `TOPLocalSearch` VND en `04/pjs-top/src/grasp_pjs.py`, gap medio **2,47%**).
-  - [x] *(Opcional 2)* Mejorar GRASP-PJS usando *biased randomization* (`BR-GRASP-PJS`, gap medio **2,30%**, 9/15 BKS exactos, marcado como *Optional Activities* en [`04/pjs-top/report/paper.pdf`](04/pjs-top/report/paper.pdf)).
+  - [x] *(Opcional 1)* Combinar conceptos GRASP con la heurística PJS (`GRASP-PJS`: Value RCL + `TOPLocalSearch` VND en `04/pjs-top/src/grasp_pjs.py`, gap medio **1,14%**).
+  - [x] *(Opcional 2)* Mejorar GRASP-PJS usando *biased randomization* (`BR-GRASP-PJS`, gap medio **0,97%**, 12/15 BKS exactos, marcado como *Optional Activities* en [`04/pjs-top/report/paper.pdf`](04/pjs-top/report/paper.pdf)).
 
 ---
 
@@ -263,7 +263,7 @@
 - [x] **Actividad 26 (Diap. 27) — GA con DEAP para el TSP** · 👤 **Borja Albert Gramaje (A)** (`A3`) · ⚖️ `2,5 pts` · [`11/ga-tsp/`](11/ga-tsp/)
   - [x] Reproducir el código DEAP del TSP (`shared/algorithms/ga/elitism.py` + `11/ga-tsp/src/tsp_ga.py`) comparando sin/con elitismo.
   - [x] Realizar análisis de *fine tuning* de parámetros (`bayg29`: 9,75% $\rightarrow$ 0,75% gap).
-  - [x] Ejecutar múltiples semillas (1 a 12) simulando paralelo (óptimo exacto 1,610 con 2 semillas en 0,92 s) y redactar paper de 3 páginas ([`11/ga-tsp/report/paper.pdf`](11/ga-tsp/report/paper.pdf)).
+  - [x] Ejecutar múltiples semillas (1 a 12) simulando paralelo (óptimo 1,610 con la 2.ª semilla; 2/30 aciertos con semillas nuevas) y redactar paper de 3 páginas ([`11/ga-tsp/report/paper.pdf`](11/ga-tsp/report/paper.pdf)).
 
 - [x] **Actividad 27 (Diap. 42) — GA con DEAP para VRP (`vrp.py`) + Extensión CVRP** · 👤 **Borja Albert Gramaje (A)** (`A3`) · ⚖️ `2 pts` · [`11/ga-vrp-deap/`](11/ga-vrp-deap/)
   - [x] Reproducir `vrp.py` (`11/ga-vrp-deap/src/vrp_deap.py`) con codificación por separadores en `bayg29` ($m=3$, depósito 12).
@@ -272,7 +272,7 @@
 
 - [x] **Actividad 28 (Diap. 51) — GA sin DEAP para CVRP + Extensión DEAP TOP (Drive Slide 51)** · 👤 **Borja Albert Gramaje (A)** (`A3`) · ⚖️ `2,5 + 2,5 pts`
   - [x] Reproducir `solve-vrp-25.py` sin DEAP (`11/ga-cvrp-custom/src/cvrp_ga.py`), hacer *fine tuning*, probar *crossover rate* y nuevos operadores de cruce (2-Point Repair vs. Order-Split OX vs. Route-Exchange), y redactar paper ([`11/ga-cvrp-custom/report/paper.pdf`](11/ga-cvrp-custom/report/paper.pdf)).
-  - [x] *(Extensión Opcional / Drive Diap. 51)* **"Using DEAP, write a 3-page paper on any TOP, CDP, PFSP, POP, or ARP variant"**: implementado **GA DEAP Elitista + LS + mejora BR-PJS Seeding para TOP** ([`11/ga-top-deap/`](11/ga-top-deap/), gap medio `4.26%` vs. `20.37%` de PJS) con artículo propio de 3 páginas ([`11/ga-top-deap/report/paper.pdf`](11/ga-top-deap/report/paper.pdf)).
+  - [x] *(Extensión Opcional / Drive Diap. 51)* **"Using DEAP, write a 3-page paper on any TOP, CDP, PFSP, POP, or ARP variant"**: implementado **GA DEAP Elitista + LS + mejora BR-PJS Seeding para TOP** ([`11/ga-top-deap/`](11/ga-top-deap/), gap medio `2.45%` vs. `18.80%` de PJS) con artículo propio de 3 páginas ([`11/ga-top-deap/report/paper.pdf`](11/ga-top-deap/report/paper.pdf)).
 
 ---
 

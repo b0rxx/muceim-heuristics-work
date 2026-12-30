@@ -61,11 +61,13 @@ Distancias: euclídeas **sin redondear**, como en el paper (los costes de su Tab
 | `src/dynamic/black_box.py` | Caja negra: ecuación (2), el coste real de una ruta |
 | `src/dynamic/white_box.py` | Caja blanca: regresión lineal (`LinearRegression` de scikit-learn, sin término independiente) que aprende de la caja negra |
 | `ablation.py` | Mide por separado cada mejora (v1 fiel al paper, dos sentidos, 2-opt, v2) y el control estático + 2-opt |
+| `equal_time.py` | v1 con más construcciones frente a v2, a tiempo parecido |
 | `src/utils/plot_paper.py` | Figuras del paper propio |
 | `report/` | Paper propio de 3 páginas (LaTeX y PDF) |
 | `data/` | Instancias y BKS de CVRPLIB |
 | `results/learnheuristic.csv` | Una fila por instancia, con las columnas de la Tabla 1 y los tiempos con y sin numba |
 | `results/ablation.csv` | Coste real por instancia de cada variante, del control y de las rutas de la BKS |
+| `results/equal_time.csv` | v1 frente a v2 a tiempo parecido: v2 es un 5,86 % más barata de media |
 | `results/comparison_paper.csv` | Nuestros DFC, DRC, SRC y SFC junto a los de la Tabla 1 del paper |
 | `figures/static/`, `figures/dynamic/` | Rutas de la mejor solución de cada enfoque |
 | `figures/plots/` | Gap SRC frente a DRC (paper y nuestro) y gap frente a la BKS |

@@ -6,7 +6,7 @@
 \icsoheader
   {Activity 26 --- DEAP Genetic Algorithm for TSP}
   {Tuning and Parallelizing an Elitist DEAP Genetic Algorithm for the TSP}
-  {On the Traveling Salesman Problem (TSP), a genetic algorithm (GA) works only if its operators keep every individual a valid tour. We build such a GA in DEAP from Ordered Crossover (\texttt{cxOrdered}), index-shuffle mutation (\texttt{mutShuffleIndexes}), tournament selection and an elitist loop (\texttt{ea\_simple\_with\_elitism}). In three experiments on \texttt{bayg29} and \texttt{berlin52} we compare plain \texttt{eaSimple} with the elitist version, tune the hyperparameters over several seeds, and simulate the parallel execution of independent seeds. Elitism lowers the \texttt{bayg29} gap from 9.75\% to 2.73\%, and tuning takes it to 0.75\% (1,622). With two or more seeds in parallel the GA finds the optimum (1,610) in 0.92~s of wall-clock time, but on \texttt{berlin52} it still ends 7.84\% above the best known tour.}
+  {On the Traveling Salesman Problem (TSP), a genetic algorithm (GA) works only if its operators keep every individual a valid tour. We build such a GA in DEAP from Ordered Crossover (\texttt{cxOrdered}), index-shuffle mutation (\texttt{mutShuffleIndexes}), tournament selection and an elitist loop (\texttt{ea\_simple\_with\_elitism}). In three experiments on \texttt{bayg29} and \texttt{berlin52} we compare plain \texttt{eaSimple} with the elitist version, tune the hyperparameters over several seeds, and simulate the parallel execution of independent seeds. Elitism lowers the \texttt{bayg29} gap from 9.75\% to 2.73\%, and tuning takes it to 0.75\% (1,622). The second seed of the parallel test already finds the optimum (1,610), but this was luck, since only 2 of 30 new seeds find it. On \texttt{berlin52} the GA still ends 7.84\% above the best known tour.}
   {genetic algorithms; DEAP; elitism; traveling salesman problem; hyperparameter fine-tuning; parallel multi-seed}
 
 \section{Introduction}
@@ -91,27 +91,29 @@ Table~\ref{tab:ga_tsp} compares five configurations on \texttt{bayg29} (BKS = 1,
 
 The first two rows of the table differ only in elitism. Population and runtime (345~ms) are the same, yet keeping the best 10\% ($H = 15$) brings the \texttt{bayg29} gap from 9.75\% to 2.73\%, and the best fitness no longer gets worse from one generation to the next (Figure~\ref{fig:ga_tsp_conv}, left). Tuning gains less, and not every change helps. $P = 300$ with $k = 2$ ends at 1.93\% and $P = 250$ with $p_m = 0.20$ at 1.49\%, while the best setting, $P = 300$, 200 generations, $p_m = 0.15$, $k = 3$ and $H = 30$, reaches 0.75\% with a mean cost of 1,655.0.
 
-On the larger \texttt{berlin52} the same GA gets 8,133, a gap of 7.84\% in 1.40~s, in line with the expectation that a pure evolutionary search without 2-opt lags behind trajectory metaheuristics for $n \ge 50$. On the small instance, more seeds are a cheap remedy, and two independent seeds are enough to find the optimum of \texttt{bayg29} (1,610). Because they run in parallel, the wall-clock time stays at $\approx 923$--$934$~ms even with 12 seeds, which would take 11.06~s one after another (Figure~\ref{fig:ga_tsp_scale}).
+On the larger \texttt{berlin52} the same GA gets 8,133, a gap of 7.84\% in 1.40~s, in line with the expectation that a pure evolutionary search without 2-opt lags behind trajectory metaheuristics for $n \ge 50$. On the small instance, more seeds are a cheap remedy, and in our test the second seed already finds the optimum of \texttt{bayg29} (1,610). We ran the seeds one after another and took the slowest one as the parallel time, which stays at $\approx 923$--$934$~ms even with 12 seeds, while the sum is 11.06~s (Figure~\ref{fig:ga_tsp_scale}).
+
+To see how lucky that second seed was, we ran 30 new seeds. The tuned configuration finds the optimum in only 2 of them, with a mean cost of 1,661.7 (3.21\%). At that rate two seeds succeed about 13\% of the time, and about 44 would be needed for a 95\% chance. The same test also questions our tuning. \texttt{tuned\_pop300\_tourn2}, which looked worse with three seeds, finds the optimum in 10 of 30 and has a better mean (1,637.1, 1.68\%), so three seeds were too few to choose a configuration.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.47\linewidth]{../figures/ga_tsp_convergence_bayg29.png}
   \hfill
   \includegraphics[width=0.44\linewidth]{../figures/tour_bayg29_ga.png}
-  \caption{Left: minimum and mean fitness on \texttt{bayg29} without elitism, with elitism, and after tuning. Right: a \texttt{bayg29} tour of cost 1,622. The optimum, 1,610, was found by a run with 2 parallel seeds.}
+  \caption{Left: minimum and mean fitness on \texttt{bayg29} without elitism, with elitism, and after tuning. Right: a \texttt{bayg29} tour of cost 1,622. The optimum, 1,610, was found by the second seed of the parallel test.}
   \label{fig:ga_tsp_conv}
 \end{figure}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.68\linewidth]{../figures/multiseed_scaling.png}
-  \caption{Best cost, sequential runtime, and simulated parallel time on \texttt{bayg29} for $R \in [1, 12]$ seeds.}
+  \caption{Best cost, sequential runtime, and estimated parallel time on \texttt{bayg29} for $R \in [1, 12]$ seeds.}
   \label{fig:ga_tsp_scale}
 \end{figure}
 
 \section{Conclusions}
 
-On \texttt{bayg29} the GA reaches the optimum once a second seed is run, whereas on \texttt{berlin52} the same configuration ends 7.84\% above the best known tour. Elitism removed most of the initial gap at no cost in time, while tuning took the remainder down to 0.75\% and raised the runtime from 345~ms to 916.8~ms. Larger TSPLIB95 instances will need a memetic algorithm that adds 2-opt local search to the GA.
+On \texttt{bayg29} the GA can reach the optimum, but only in 2 of 30 seeds with the configuration we chose, and on \texttt{berlin52} it ends 7.84\% above the best known tour. Elitism removed most of the initial gap at no cost in time, while tuning took the remainder down to 0.75\% and raised the runtime from 345~ms to 916.8~ms. Tuning with more seeds would have led us to a smaller tournament. Larger TSPLIB95 instances will need a memetic algorithm that adds 2-opt local search to the GA.
 
 \begin{icsorefs}
   \bibitem{goldberg1989} Goldberg, D.E. \textit{Genetic Algorithms in Search, Optimization, and Machine Learning}; Addison-Wesley: Reading, MA, USA, 1989.

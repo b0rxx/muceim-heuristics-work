@@ -1,0 +1,3 @@
+config,seeds,optimum_found,mean_cost,mean_gap_pct
+tuned_pop300_tourn2,30,10,1637.1,1.68
+tuned_pop300_tourn3,30,2,1661.7,3.21

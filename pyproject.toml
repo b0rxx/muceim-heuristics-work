@@ -12,3 +12,4 @@ ignore = ["E501"]
 
 [tool.ruff.lint.per-file-ignores]
 "**/main.py" = ["E402"]
+"**/robustness.py" = ["E402"]

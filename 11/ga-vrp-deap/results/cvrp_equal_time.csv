@@ -1,0 +1,5 @@
+instance,runs,seeded_ga_mean_gap_pct,br_cws_mean_gap_pct,br_cws_better,br_cws_equal
+E-n22-k4,10,1.01,0.11,4,5
+A-n32-k5,10,3.07,0.66,8,1
+B-n35-k5,10,1.52,1.31,7,0
+A-n38-k5,10,4.95,3.24,10,0
