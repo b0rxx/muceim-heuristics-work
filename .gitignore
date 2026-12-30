@@ -71,4 +71,5 @@ Thumbs.db
 /informe_borja.pdf
 /presentations/ao-uflp-iov/
 /feedbacks/borja.tex
-/entrega_borja.zip
+/make_zip_borja.sh
+/entrega_*.zip
