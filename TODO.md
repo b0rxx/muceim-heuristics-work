@@ -6,8 +6,8 @@ Seguimiento interno de todas las actividades del curso *Metaheuristic Optimizati
 
 ## Resumen de estado
 
-- **Borja Albert Gramaje (A, `@b0rxx`)** — **13/13 actividades + 2 papers extra = 15 PDFs** (`DONE` al 100% en programación, opcionales de programación y resumen INFORMS; pendiente: feedback personal obligatorio de Act. 25 y 2 presentaciones opcionales).
-- **Erik Chao (B)** — **16/16 actividades con paper PDF** (`DONE` en B1, B2 y B3; pendiente: feedback personal obligatorio de Act. 25 y 2 opcionales de vídeo/presentación).
+- **Borja Albert Gramaje (A, `@b0rxx`)** — **13/13 actividades + 2 papers extra = 15 PDFs** (`DONE` al 100% en programación, opcionales de programación y resumen INFORMS; pendiente: 2 presentaciones opcionales).
+- **Erik Chao (B)** — **16/16 actividades con paper PDF** (`DONE` en B1, B2 y B3; pendiente: 2 opcionales de vídeo/presentación).
 - **Presentación conjunta** — [`presentations/learnh-vrp-dyn/`](presentations/learnh-vrp-dyn/) (`DONE`, Borja Albert Gramaje y Erik Chao).
 - **Informe conjunto** — [`informe_borja_erik.pdf`](informe_borja_erik.pdf) (100 págs., 31 papers + diapositivas Act. 8 + presentación conjunta; todos los `.tex` con autoría conjunta **Borja Albert Gramaje y Erik Chao**; se recompila con `tectonic informe_borja_erik.tex`).
 
@@ -16,9 +16,6 @@ Seguimiento interno de todas las actividades del curso *Metaheuristic Optimizati
 ## Tareas pendientes antes de la entrega (31/12/2026)
 
 ### Obligatorias
-- [ ] **`PENDING` (OBLIGATORIO — Act. 25, `12` Diap. 53 `Mandatory!!`)** — **Borja Albert Gramaje (A):** redactar feedback personal del curso y nota autoevaluada de participación en clase (0–10) justificada e incorporarlo al informe.
-- [ ] **`PENDING` (OBLIGATORIO — Act. 25, `12` Diap. 53 `Mandatory!!`)** — **Erik Chao (B):** sustituir el *placeholder* de la sección `Course Feedback and Self-Assessment` en [`12/ga-portfolio/report/paper.tex`](12/ga-portfolio/report/paper.tex) por su feedback personal y nota autoevaluada (0–10) justificada.
-- [ ] **`PENDING`** — Recompilar `12/ga-portfolio/report/paper.pdf` y [`informe_borja_erik.pdf`](informe_borja_erik.pdf) tras añadir ambos feedbacks.
 - [ ] **`PENDING`** — Revisión cruzada A ↔ B para el examen oral.
 - [ ] **`PENDING`** — Entrega final en PoliformaT (PDF unificado + código) antes del **31/12/2026**.
 
@@ -79,7 +76,7 @@ Seguimiento interno de todas las actividades del curso *Metaheuristic Optimizati
 - [x] **`DONE` · Act. 4 (`02a`) — Random Search y Greedy (Mochila 0-1)** · [`02a/knapsack-rs-greedy/`](02a/knapsack-rs-greedy/) · [`paper.pdf`](02a/knapsack-rs-greedy/report/paper.pdf) — instancias Pisinger `f1`–`f10`: *greedy* por ratio óptimo en 4/10 (gap medio `3.68 %`, peor `30.43 %` en `f4`); random search con 10 000 muestras x 30 semillas: gap medio `1.20 %`, tasa de acierto `0.64`, óptimo hallado en 9/10 instancias (10/10 con reparación por peor ratio).
 - [x] **`DONE` · Act. 23 (`12`) — GA One-Max (DEAP) y *fine-tuning*** · [`12/ga-onemax/`](12/ga-onemax/) · [`paper.pdf`](12/ga-onemax/report/paper.pdf) — reproducción del GA propio y de DEAP `eaSimple`; ajuste en 100 bits (30 semillas por valor + refinamiento): la configuración básica no alcanza el óptimo (`95.80`, éxito `0.00`) y la ajustada (`N=100`, `pc=0.6`, `pm=0.3`, `indpb=0.02`, torneo `k=50`) lo alcanza en 30/30 semillas nuevas en `37.3` generaciones de media.
 - [x] **`DONE` · Act. 24 (`12`) — GA para Mochila 0-1 (`Knapsack_GA.py`)** · [`12/ga-knapsack/`](12/ga-knapsack/) · [`paper.pdf`](12/ga-knapsack/report/paper.pdf) — óptimo del turista `1030` (peso `396`, DP exacta), 27/30 semillas; en `f1`–`f10` con 10 000 evaluaciones gap medio `0.007 %`; incluye aplicaciones de la mochila.
-- [ ] **`PENDING` (código y paper hechos; falta el feedback) · Act. 25 (`12`) — GA con DEAP para Carteras (`POP_GA_DEAP.py`)** · [`12/ga-portfolio/`](12/ga-portfolio/) · [`paper.pdf`](12/ga-portfolio/report/paper.pdf) — 30 semillas frente a OSQP en `rpop_data_1`/`rpop_data_2` (gap medio `3.4 %` / `1.3 %`), arreglo del `indpb` en reinicios y aplicaciones de carteras. **Pendiente: feedback obligatorio A y B.**
+- [x] **`DONE` · Act. 25 (`12`) — GA con DEAP para Carteras (`POP_GA_DEAP.py`)** · [`12/ga-portfolio/`](12/ga-portfolio/) · [`paper.pdf`](12/ga-portfolio/report/paper.pdf) — 30 semillas frente a OSQP en `rpop_data_1`/`rpop_data_2` (gap medio `3.4 %` / `1.3 %`), arreglo del `indpb` en reinicios y aplicaciones de carteras. El feedback personal lo entrega cada uno por su cuenta, fuera del repo.
 
 ### Bloque B2 — Scheduling (PFSP), Simulación y Simheurísticas
 

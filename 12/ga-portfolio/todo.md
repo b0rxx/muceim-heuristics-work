@@ -4,13 +4,13 @@
 - **Tema / Diapositiva:** `12 Genetic Algorithms I` — Diapositiva 53 (modelo en la 47, código `POP_GA_DEAP.py` en las 48–51, resultados en la 52)
 - **Slides de referencia:** [12 Genetic Algorithms I.md](../../slides-md/12%20Genetic%20Algorithms%20I.md)
 - **Carga estimada:** `1,5 pts`
-- **Entregables:** Reproducir `POP_GA_DEAP.py` con capturas y explicaciones, buscar aplicaciones de la optimización de carteras en distintos campos, **feedback del curso y autoevaluación (obligatorio)**; artículo de 3 páginas en PDF + código Python en fichero aparte.
+- **Entregables:** Reproducir `POP_GA_DEAP.py` con capturas y explicaciones, buscar aplicaciones de la optimización de carteras en distintos campos; artículo de 3 páginas en PDF + código Python en fichero aparte.
 
 ---
 
 ## 1. Objetivo (Spec)
 
-Reproducir el GA con DEAP de las diapositivas para el problema de optimización de carteras con retorno objetivo (minimizar el riesgo `x'Cx` sujeto a `r'x >= R`, `sum x <= 1`, `0 <= x <= 1`; restricciones blandas con penalización fija de 100 por restricción violada; reinicio de la población cada 10 generaciones con *Hall of Fame* de 2 individuos y parámetros de cruce/mutación re-sorteados). Ejecutarlo en los dos ficheros `rpop_data_1.txt` y `rpop_data_2.txt` con 30 semillas y compararlo con el óptimo exacto del QP (backend OSQP de la Actividad 1). Añadir una sección de aplicaciones de la optimización de carteras y el apartado obligatorio de feedback.
+Reproducir el GA con DEAP de las diapositivas para el problema de optimización de carteras con retorno objetivo (minimizar el riesgo `x'Cx` sujeto a `r'x >= R`, `sum x <= 1`, `0 <= x <= 1`; restricciones blandas con penalización fija de 100 por restricción violada; reinicio de la población cada 10 generaciones con *Hall of Fame* de 2 individuos y parámetros de cruce/mutación re-sorteados). Ejecutarlo en los dos ficheros `rpop_data_1.txt` y `rpop_data_2.txt` con 30 semillas y compararlo con el óptimo exacto del QP (backend OSQP de la Actividad 1). Añadir una sección de aplicaciones de la optimización de carteras. El feedback obligatorio es personal y se entrega fuera del repo.
 
 ---
 
@@ -56,7 +56,6 @@ Reproducir el GA con DEAP de las diapositivas para el problema de optimización 
 ### Entregable (Artículo 3 páginas)
 - [x] Paper con el modelo, explicación del código, resultados GA vs. QP y sección de aplicaciones de la optimización de carteras.
 - [x] Tests en `tests/test_exercises_b.py` y `tests/test_shared_b.py`.
-- [ ] **OBLIGATORIO (`Mandatory!!`):** feedback personal del curso y nota de autoevaluación (0–10) justificada en la sección `Course Feedback and Self-Assessment` del paper (Erik Chao (B); pendiente de redactar).
 
 ---
 

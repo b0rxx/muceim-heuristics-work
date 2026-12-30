@@ -20,7 +20,7 @@
 | **Perfil** | Rutas y metaheurísticas: TSP, VRP, TOP y GA para rutas | Modelado, mochila y carteras, scheduling, simulación y revisión bibliográfica |
 | **Bloques** | **A1** TSP (11,5 pts) · **A2** VRP/TOP/BRA (14,5 pts) · **A3** GA Rutas + DEAP TOP (9,5 pts) | **B1** Mochila/Carteras/GA · **B2** Scheduling/Simulación/SimH · **B3** Bibliografía/LH/DEH/Agile |
 | **Nº de actividades** | **13** (+ 1 extensión Slide 51 + 1 paper resumen INFORMS = **15 papers PDF**) | **16** (al desdoblar `10 DEH` y `11 Agile`) |
-| **Estado programación + papers** | **15 / 15 papers PDF completados** (incluidos todos los opcionales de programación + tutorial INFORMS TS) | **16 / 16 actividades con paper PDF** (B1, B2 y B3 completos; pendientes: feedback personal de Act. 25 y opcionales de vídeo/presentación) |
+| **Estado programación + papers** | **15 / 15 papers PDF completados** (incluidos todos los opcionales de programación + tutorial INFORMS TS) | **16 / 16 actividades con paper PDF** (B1, B2 y B3 completos; pendientes: opcionales de vídeo/presentación) |
 
 ---
 
@@ -43,7 +43,7 @@
 | `09` | Learnheuristics | Act. 21 (Diap. 21) | **Erik Chao (B)** (`B3`) | ✅ [`09/learnheuristics/`](09/learnheuristics/) | [09](slides-md/09%20Learnheuristics.md) |
 | `10` | Discrete-Event Heuristics | Act. 22a (Diap. 8) | **Erik Chao (B)** (`B3`) | ✅ [`10/deh/`](10/deh/) | [10](slides-md/10%20Discrete-Event%20Heuristics.md) |
 | `11` | Agile Optimization | Act. 22b / Act. 29 (Diap. 16) | **Erik Chao (B)** (`B3`) | ✅ [`11/agile-optimization/`](11/agile-optimization/) | [11](slides-md/11%20Agile%20Optimization.md) |
-| `12` | Genetic Algorithms I | Act. 23 (36), Act. 24 (45), Act. 25 (53) | **Erik Chao (B)** (`B1`) *(+ A feedback)* | ✅ [`12/ga-onemax/`](12/ga-onemax/) · ✅ [`12/ga-knapsack/`](12/ga-knapsack/) · ✅ [`12/ga-portfolio/`](12/ga-portfolio/) (+ feedback A y B pendiente) | [12](slides-md/12%20Genetic%20Algorithms%20I.md) |
+| `12` | Genetic Algorithms I | Act. 23 (36), Act. 24 (45), Act. 25 (53) | **Erik Chao (B)** (`B1`) | ✅ [`12/ga-onemax/`](12/ga-onemax/) · ✅ [`12/ga-knapsack/`](12/ga-knapsack/) · ✅ [`12/ga-portfolio/`](12/ga-portfolio/) | [12](slides-md/12%20Genetic%20Algorithms%20I.md) |
 | `13` (`11/`) | Genetic Algorithms II | Act. 26 (27), Act. 27 (42), Act. 28 (51) | **Borja Albert Gramaje (A)** (`A3`) | ✅ [`11/ga-tsp/`](11/ga-tsp/) · ✅ [`11/ga-vrp-deap/`](11/ga-vrp-deap/) · ✅ [`11/ga-cvrp-custom/`](11/ga-cvrp-custom/) · ✅ [`11/ga-top-deap/`](11/ga-top-deap/) | [13](slides-md/13%20Genetic%20Algorithms%20II.md) |
 
 ---
@@ -249,11 +249,10 @@
   - [x] Reproducir `Knapsack_GA.py` con capturas reales (`figures/console_knapsack.png`) y explicaciones; óptimo del turista `1030` verificado por DP exacta (`shared/algorithms/knapsack/exact.py`).
   - [x] Buscar ejemplos de aplicaciones del problema de la mochila en distintos campos y redactar **artículo de 3 páginas** ([`12/ga-knapsack/report/paper.pdf`](12/ga-knapsack/report/paper.pdf)).
 
-- [ ] **Actividad 25 (Diap. 53) — GA con DEAP para Carteras (`POP_GA_DEAP.py`) + Feedback obligatorio** · 👤 **Erik Chao (B)** (`B1`) *(+ **Borja Albert Gramaje (A)** en feedback)* · ⚖️ `1,5 pts`
+- [x] **Actividad 25 (Diap. 53) — GA con DEAP para Carteras (`POP_GA_DEAP.py`)** · 👤 **Erik Chao (B)** (`B1`) · ⚖️ `1,5 pts`
   - [x] Reproducir `POP_GA_DEAP.py` con capturas reales (`figures/console_pop.png`) y explicaciones; comparación con el QP exacto (OSQP) en `rpop_data_1`/`rpop_data_2` (`12/ga-portfolio/`).
   - [x] Buscar aplicaciones de optimización de carteras en distintos campos y redactar **artículo de 3 páginas** ([`12/ga-portfolio/report/paper.pdf`](12/ga-portfolio/report/paper.pdf)) *(ya no figura como opcional en Drive 2026–27)*.
-  - [ ] **[PENDING — OBLIGATORIO (`Mandatory!!`)]** — **Borja Albert Gramaje (A):** escribir feedback breve del curso y autoevaluación de participación en clase (0–10) justificada.
-  - [ ] **[PENDING — OBLIGATORIO (`Mandatory!!`)]** — **Erik Chao (B):** escribir feedback breve del curso y autoevaluación de participación en clase (0–10) justificada.
+  - El feedback del curso y la autoevaluación (0–10), obligatorios y personales, los entrega cada uno por su cuenta, fuera del repo.
 
 ---
 
@@ -280,7 +279,6 @@
 
 - [x] **Plantilla común:** plantilla LaTeX estilo MDPI *Algorithms* (Prof. Angel A. Juan) unificada en [`shared/paper/icso_paper.sty`](shared/paper/icso_paper.sty).
 - [x] **Reutilización de código SOLID:** núcleo común en [`shared/`](shared/) compartido por los 14 proyectos de Borja Albert Gramaje (A) (`pytest`: 8/8 passing, `ruff`: 0 errores).
-- [ ] **[PENDING]** **Feedback y autoevaluación (Act. 25, obligatorio):** ambos redactan su propio feedback y nota (0–10) justificada.
 - [ ] **[PENDING]** **Revisión cruzada:** antes de entregar, cada uno revisa las actividades del otro para defenderlas en el examen oral.
 - [ ] **[PENDING]** **Montaje y entrega final:** compilar el informe final (+ código) y subirlo a PoliformaT antes del **31/12/2026**.
 
