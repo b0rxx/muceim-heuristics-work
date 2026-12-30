@@ -5,21 +5,21 @@
 
 \icsoheader
   {Activity 5 --- Clarke \& Wright Savings for CVRP}
-  {The Parallel Clarke \& Wright Savings Heuristic for the Capacitated Vehicle Routing Problem: Implementation and JORS Validation}
-  {The Capacitated Vehicle Routing Problem (CVRP) is a central problem in freight distribution. It asks for minimum-cost delivery routes for a homogeneous fleet of capacitated vehicles that serve geographically dispersed customers from a central depot. The CVRP generalizes the NP-hard TSP, so fast constructive heuristics are still needed for operational planning and as engines inside biased-randomized metaheuristics. This paper formalizes the parallel Clarke \& Wright Savings (CWS) heuristic. Our Python implementation performs endpoint checks and route orientation in constant time. We validate it on 13 classical Augerat and Christofides benchmarks. The deterministic CWS matches published JORS reference values to two decimal places on \texttt{A-n32-k5} (843.69), \texttt{A-n80-k10} (1,860.94), \texttt{E-n22-k4} (388.77), and \texttt{E-n51-k5} (584.64). Against CVRPLIB Best-Known Solutions (BKS), it obtains a 5.21\% mean gap in 1.89~ms on average.}
+  {Parallel Clarke \& Wright Savings for the CVRP}
+  {The Capacitated Vehicle Routing Problem (CVRP) seeks minimum-cost routes for a fleet of identical capacitated vehicles serving customers from a central depot. As a generalization of the NP-hard TSP that is central to freight distribution, it still depends on fast constructive heuristics, both for planning and inside biased-randomized metaheuristics. We formulate the parallel Clarke \& Wright Savings (CWS) heuristic and implement it in Python with constant-time endpoint checks and route orientation. Across 13 Augerat and Christofides benchmarks, our deterministic CWS matches the published JORS values to two decimal places on \texttt{A-n32-k5} (843.69), \texttt{A-n80-k10} (1,860.94), \texttt{E-n22-k4} (388.77), and \texttt{E-n51-k5} (584.64), and averages a 5.21\% gap to the CVRPLIB Best-Known Solutions (BKS) in 1.89~ms.}
   {capacitated vehicle routing problem; Clarke and Wright savings; constructive heuristics; JORS benchmark}
 
 \section{Introduction}
 
-Road freight distribution accounts for a substantial share of logistics costs and urban emissions~\cite{caceres2014}. The Capacitated Vehicle Routing Problem (CVRP) models a daily operational task: splitting customer demands among capacitated vehicles so that the total travel distance is minimized. The parallel Savings heuristic (CWS) proposed by Clarke and Wright~\cite{clarke1964} is still the most widely used constructive baseline in vehicle routing. Modern biased-randomized algorithms (BR-CWS, SR-GCWS-CS)~\cite{juan2010,juan2011} and learnheuristics~\cite{arnau2018} are built on it.
+Road freight accounts for a large share of logistics costs and urban emissions~\cite{caceres2014}, and distributors must decide every day which customers each vehicle serves. The Capacitated Vehicle Routing Problem (CVRP) models this decision as minimizing total distance subject to vehicle capacity. The parallel Savings heuristic (CWS) of Clarke and Wright~\cite{clarke1964} is still the most widely used constructive baseline, and it underlies biased-randomized algorithms such as BR-CWS and SR-GCWS-CS~\cite{juan2010,juan2011} as well as learnheuristics~\cite{arnau2018}.
 
-After reviewing the mathematical formulation of the CVRP and parallel CWS, we document our extensible Python implementation. Its results on 13 classical benchmarks are checked against the JORS reference tables and the CVRPLIB Best-Known Solutions (BKS).
+We present an extensible Python implementation of CWS and validate it on 13 benchmarks against the JORS reference tables and the CVRPLIB Best-Known Solutions (BKS).
 
 \section{Problem Description and Parallel CWS Formulation}
 
-Let $G = (V, E)$ be a complete undirected graph with depot~$0$ and customer set $V_c = \{1, \dots, n\}$. Each customer $i \in V_c$ has demand $d_i > 0$, and each edge $(i, j)$ has symmetric Euclidean distance $c_{ij} = \sqrt{(x_i - x_j)^2 + (y_i - y_j)^2}$. Every vehicle has capacity $Q \ge \max_i d_i$. A feasible solution partitions $V_c$ into depot-anchored routes $\mathcal{R}$ with $\sum_{i \in r} d_i \le Q$ for all $r \in \mathcal{R}$, and the objective minimizes $\sum_{r \in \mathcal{R}} \text{cost}(r)$.
+Let $G = (V, E)$ be a complete undirected graph with depot~$0$ and customers $V_c = \{1, \dots, n\}$. Customer $i \in V_c$ has demand $d_i > 0$, edge $(i, j)$ has symmetric Euclidean length $c_{ij} = \sqrt{(x_i - x_j)^2 + (y_i - y_j)^2}$, and every vehicle has capacity $Q \ge \max_i d_i$. The goal is to partition $V_c$ into routes $\mathcal{R}$ that start and end at the depot, satisfy $\sum_{i \in r} d_i \le Q$ for every $r \in \mathcal{R}$, and minimize $\sum_{r \in \mathcal{R}} \text{cost}(r)$.
 
-Parallel CWS starts with $n$ singleton round-trip routes $(0 \to i \to 0)$. For every unordered pair $1 \le i < j \le n$, it computes the merge saving $s_{ij} = c_{0i} + c_{0j} - c_{ij} > 0$. Edges are scanned in descending order of saving. Two distinct routes $R_i \neq R_j$ are merged along $(i, j)$ if both $i$ and $j$ are exterior endpoints adjacent to the depot and $L(R_i) + L(R_j) \le Q$ (Algorithm~1).
+Parallel CWS starts with one route $(0 \to i \to 0)$ for each of the $n$ customers. For every unordered pair $1 \le i < j \le n$, the saving from merging is $s_{ij} = c_{0i} + c_{0j} - c_{ij} > 0$, and pairs are processed in descending order of saving. Two distinct routes $R_i \neq R_j$ are merged along $(i, j)$ only if both $i$ and $j$ are adjacent to the depot and $L(R_i) + L(R_j) \le Q$ (Algorithm~1).
 
 \begin{icsoalg}{Algorithm 1. Parallel Clarke \& Wright Savings (CWS) Heuristic for the CVRP.}
   \item \algkw{procedure} \algfn{ParallelCWS}($V_c, D, d, Q$)
@@ -37,7 +37,7 @@ Parallel CWS starts with $n$ singleton round-trip routes $(0 \to i \to 0)$. For 
 
 \section{Our Implementation}
 
-Our \texttt{ClarkeWrightSolver} precomputes the positive savings once per instance, which costs $O(n^2 \log n)$ for sorting. Active routes are tracked with three hash maps: \texttt{routes}, \texttt{demands}, and \texttt{cust\_to\_route}, an index from customers to routes. With this design, the route-membership, capacity, and endpoint checks take $O(1)$ per candidate edge. At most one route is reversed to align the endpoints before concatenation. The solver accepts an injected \texttt{BiasedSampler} strategy, so the same merge engine runs deterministically here with \texttt{DeterministicSampler} and probabilistically in biased-randomized extensions. Listing~1 shows the core of the route merge.
+\texttt{ClarkeWrightSolver} computes the positive savings once per instance and sorts them in $O(n^2 \log n)$. The active routes are held in three hash maps, \texttt{routes}, \texttt{demands}, and \texttt{cust\_to\_route}, the last mapping customers to routes, so membership, capacity, and endpoint checks take $O(1)$ per candidate edge. At most one route is reversed to align the endpoints before concatenation. Because the solver receives a \texttt{BiasedSampler}, here a \texttt{DeterministicSampler}, biased-randomized extensions can reuse the same merge logic. Listing~1 shows the merge step.
 
 \begin{icsocode}[caption={Route-merge feasibility check, endpoint orientation, and state update in \texttt{ClarkeWrightSolver}.}]
 def _try_merge_routes(routes: dict[int, list[int]], demands: dict[int, float],
@@ -64,11 +64,11 @@ def _try_merge_routes(routes: dict[int, list[int]], demands: dict[int, float],
 
 \section{Computational Experiments and Analysis of Results}
 
-We evaluated 13 classical CVRPLIB benchmarks from sets A, B, and E. Continuous Euclidean distances were used to match the JORS evaluation protocol, and the results were also compared with the official CVRPLIB BKS values. Table~\ref{tab:cws_results} and Figures~\ref{fig:cws_gap}--\ref{fig:cws_extra} report the results.
+We evaluated 13 CVRPLIB benchmarks from sets A, B, and E, using continuous Euclidean distances to follow the JORS protocol and also measuring the gap to the official CVRPLIB BKS. Table~\ref{tab:cws_results} and Figures~\ref{fig:cws_gap}--\ref{fig:cws_extra} report the results.
 
 \begin{table}[H]
 \centering
-\caption{Parallel CWS results on 13 Augerat/Christofides CVRP instances, compared with JORS references and BKS.}
+\caption{Parallel CWS on 13 Augerat/Christofides instances against JORS references and BKS.}
 \label{tab:cws_results}
 \footnotesize
 \begin{tabular}{lrrrrrrrr}
@@ -94,14 +94,14 @@ We evaluated 13 classical CVRPLIB benchmarks from sets A, B, and E. Continuous E
 \end{tabular}
 \end{table}
 
-Our costs match the published JORS table to the hundredth on \texttt{A-n32-k5} (843.69), \texttt{A-n80-k10} (1,860.94), \texttt{E-n22-k4} (388.77), and \texttt{E-n51-k5} (584.64). On the other instances, small deviations of $<0.6\%$ come from the tie-breaking order among equal savings. Every benchmark finishes in under 6.3~ms, with a mean of 1.89~ms. The mean gap is \textbf{5.21\%} and ranges from 1.05\% on the clustered \texttt{B-n50-k7} to 12.21\% on \texttt{E-n51-k5}. On the latter, deterministic merging leaves one excess vehicle (6 vs.\ 5 routes).
+Our costs match the JORS table to the hundredth on \texttt{A-n32-k5} (843.69), \texttt{A-n80-k10} (1,860.94), \texttt{E-n22-k4} (388.77), and \texttt{E-n51-k5} (584.64). On the remaining instances the difference is $<0.6\%$ and comes from a different tie-breaking order for equal savings. Every instance finishes in under 6.3~ms, with a mean of 1.89~ms. The mean gap is \textbf{5.21\%} and ranges from 1.05\% on clustered \texttt{B-n50-k7} to 12.21\% on \texttt{E-n51-k5}, where deterministic merging uses one vehicle too many (6 vs.\ 5 routes).
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.47\linewidth]{../figures/cws_gap_summary.png}
   \hfill
   \includegraphics[width=0.45\linewidth]{../figures/routes_A-n80-k10_cws.png}
-  \caption{Left: optimality gap against BKS on 13 CVRP benchmarks (mean 5.21\%). Right: 10-vehicle CWS plan for \texttt{A-n80-k10} (cost 1,860.94, an exact match with JORS).}
+  \caption{Gap to BKS on 13 instances (left, mean 5.21\%) and the 10-vehicle CWS plan for \texttt{A-n80-k10} (right, cost 1,860.94, matching JORS).}
   \label{fig:cws_gap}
 \end{figure}
 
@@ -110,13 +110,13 @@ Our costs match the published JORS table to the hundredth on \texttt{A-n32-k5} (
   \includegraphics[width=0.44\linewidth]{../figures/routes_A-n32-k5_cws.png}
   \hfill
   \includegraphics[width=0.44\linewidth]{../figures/routes_E-n51-k5_cws.png}
-  \caption{CWS routing plans for \texttt{A-n32-k5} (left, 5 vehicles, cost 843.69) and \texttt{E-n51-k5} (right, 6 vehicles, cost 584.64). The second plan shows the extra-vehicle penalty that biased randomization addresses.}
+  \caption{CWS plans for \texttt{A-n32-k5} (left, 5 vehicles, cost 843.69) and \texttt{E-n51-k5} (right, 6 vehicles, cost 584.64). The extra vehicle on the right is what biased randomization addresses.}
   \label{fig:cws_extra}
 \end{figure}
 
 \section{Conclusions}
 
-Parallel Clarke \& Wright Savings produces feasible, high-quality CVRP baselines with a 5.21\% mean gap in under 2~ms on average, and it accurately reproduces the published JORS reference figures. Two structural weaknesses remain: occasional extra routes and unpolished interior crossings. They make CWS an ideal constructive kernel for biased randomization, route caching, and hybrid local search.
+Our parallel CWS reproduces the JORS reference values and produces feasible CVRP solutions in under 2~ms on average, 5.21\% above BKS. It remains a natural starting point for biased randomization, route caching, and hybrid local search, which address its two weaknesses: occasional extra routes and crossings within routes.
 
 \begin{icsorefs}
   \bibitem{clarke1964} Clarke, G.; Wright, J.W. Scheduling of vehicles from a central depot to a number of delivery points. \textit{Oper.\ Res.} \textbf{1964}, \textit{12}(4), 568--581.

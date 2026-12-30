@@ -5,19 +5,19 @@
 
 \icsoheader
   {Activity 28 --- Custom Zero-Dependency GA for CVRP}
-  {A Custom Zero-Dependency Genetic Algorithm for the Capacitated Vehicle Routing Problem: Crossover Rate and Operator Comparison}
-  {Evolutionary libraries such as DEAP speed up prototyping. Writing a Genetic Algorithm (GA) from scratch, however, gives fine-grained control over depot-delimited encodings, feasibility repair, and routing-aware crossover operators for the Capacitated Vehicle Routing Problem (CVRP). We develop a pure-Python/NumPy CVRP GA with zero-delimited chromosomes, automatic empty-route cleanup, an explicit crossover rate $p_{cx}$, and an injectable crossover-operator interface. Controlled experiments on Augerat's \texttt{A-n32-k5} benchmark (BKS = 784) cover parameter fine-tuning, sensitivity over $p_{cx} \in [0.60, 1.00]$, and a direct comparison of three operators: \texttt{TwoPoint+Repair}, \texttt{OrderCrossover(OX)}, and \texttt{RouteExchange(BCRC)}. Route-aware BCRC lowers the optimality gap to \textbf{2.46\%} (best 803.31, mean 808.15 $\pm$ 3.42) in 0.83~s, from 11.31\% (mean 910.98) with naive two-point slicing and 7.81\% with OX.}
+  {Crossover Rate and Operators in a Custom Genetic Algorithm for the CVRP}
+  {Libraries such as DEAP speed up prototyping, but implementing a Genetic Algorithm (GA) from scratch gives direct control over the encoding and repair of depot-delimited chromosomes and over crossover operators tailored to the Capacitated Vehicle Routing Problem (CVRP). Our CVRP GA, written only in Python and NumPy, delimits routes with zeros, automatically removes empty routes, exposes the crossover rate $p_{cx}$, and accepts any crossover operator through a common interface. On Augerat's \texttt{A-n32-k5} (BKS = 784), we tune its parameters, sweep $p_{cx} \in [0.60, 1.00]$, and compare \texttt{TwoPoint+Repair}, \texttt{OrderCrossover(OX)}, and \texttt{RouteExchange(BCRC)}. The route-level BCRC reaches a \textbf{2.46\%} gap (best 803.31, mean 808.15 $\pm$ 3.42) in 0.83~s, compared with 11.31\% (mean 910.98) for naive two-point crossover and 7.81\% for OX.}
   {capacitated vehicle routing problem; custom genetic algorithm; crossover operators; BCRC; order crossover; fine-tuning}
 
 \section{Introduction and Problem Representation}
 
-Generic crossover operators applied directly to depot-delimited CVRP chromosomes often produce infeasible offspring. Customers may be duplicated or omitted, capacity may be exceeded, or consecutive depot markers may create empty routes~\cite{prins2004,vidal2012}. Standard pure-Python baselines use zero-delimited chromosomes $[0, c_{1,1}, \dots, 0, c_{2,1}, \dots, 0]$ with repair and empty-route removal. Unconditional two-point crossover ($p_{cx} = 1.0$) still breaks up geographically coherent routes.
+Generic crossover does not preserve the validity of a depot-delimited CVRP chromosome. Offspring may visit a customer twice or not at all, overload a vehicle, or contain two consecutive depots that form an empty route~\cite{prins2004,vidal2012}. Typical pure-Python baselines encode solutions as $[0, c_{1,1}, \dots, 0, c_{2,1}, \dots, 0]$, repair them, and remove empty routes, yet applying two-point crossover unconditionally ($p_{cx} = 1.0$) still breaks up routes of nearby customers.
 
-We extend this zero-dependency architecture with an explicit crossover probability $p_{cx}$, tournament selection ($k = 3$), elitism, swap/inversion mutation, and three interchangeable crossover operators (Algorithm~1):
+Building on this dependency-free architecture, we add an explicit crossover probability $p_{cx}$, tournament selection ($k = 3$), elitism, swap and inversion mutation, and three interchangeable crossover operators (Algorithm~1):
 \begin{enumerate}
-  \item \textbf{\texttt{TwoPoint+Repair} (Baseline):} exchanges a random slice $[p_1, p_2)$ between the parents. Duplicate customers and consecutive zeros are removed, missing customers are appended, and the result is re-split by capacity $Q$.
-  \item \textbf{\texttt{OrderCrossover(OX)}:} removes the zeros to obtain customer permutations and applies order-preserving OX recombination. The resulting giant tour is then split greedily into capacity-feasible routes.
-  \item \textbf{\texttt{RouteExchange(BCRC)}:} takes an intact route from a donor parent and removes its customers from the receiver's routes. Each removed customer is reinserted into its lowest-delta capacity-feasible position~\cite{ombuki2006}.
+  \item \textbf{\texttt{TwoPoint+Repair} (Baseline):} the parents exchange a random slice $[p_1, p_2)$. Duplicate customers and consecutive zeros are removed, missing customers are appended, and routes are resplit according to capacity $Q$.
+  \item \textbf{\texttt{OrderCrossover(OX)}:} zeros are removed so that OX can recombine the customer permutations while preserving order, and the resulting giant tour is greedily split into capacity-feasible routes.
+  \item \textbf{\texttt{RouteExchange(BCRC)}:} a whole route is selected from a donor parent, its customers are removed from the receiving parent, and each is reinserted at the least-cost position that respects capacity~\cite{ombuki2006}.
 \end{enumerate}
 
 \begin{icsoalg}{Algorithm 1. Custom Pure-Python CVRP Genetic Algorithm with Pluggable Crossover.}
@@ -38,7 +38,7 @@ We extend this zero-dependency architecture with an explicit crossover probabili
 
 \section{Our Implementation}
 
-Our \texttt{CustomCVRPGASolver} isolates recombination behind a \texttt{CVRPCrossoverOperator} protocol. \texttt{TwoPointRepairCrossover}, \texttt{OrderSplitCrossover}, and \texttt{RouteExchangeCrossover} can therefore be swapped while selection, mutation, and repair stay identical. Every offspring passes through \texttt{repair\_and\_clean\_chromosome}. This guarantees that each customer is visited exactly once, that there are no empty routes, and that vehicle capacity $Q$ is strictly respected. Listing~1 shows our BCRC child-construction operator, which produced the largest performance gain in the experiments.
+In \texttt{CustomCVRPGASolver}, crossover is a \texttt{CVRPCrossoverOperator}, so \texttt{TwoPointRepairCrossover}, \texttt{OrderSplitCrossover}, and \texttt{RouteExchangeCrossover} share the same selection, mutation, and repair. \texttt{repair\_and\_clean\_chromosome} processes every child to ensure that each customer appears once, no route is empty, and no vehicle carries more than $Q$. Listing~1 shows how BCRC, the operator with the largest gain in our experiments, constructs a child.
 
 \begin{icsocode}[caption={Best-Cost Route Crossover (\texttt{RouteExchangeCrossover.\_bcrc\_child}) in pure Python/NumPy.}]
 def _bcrc_child(self, donor: list[int], receiver: list[int],
@@ -67,11 +67,11 @@ def _bcrc_child(self, donor: list[int], receiver: list[int],
 
 \section{Computational Experiments and Analysis of Results}
 
-All experiments ran on Augerat's \texttt{A-n32-k5} benchmark (31 customers, $Q = 100$, BKS = 784) with three independent seeds ($\{11, 22, 33\}$). Table~\ref{tab:custom_ga} and Figures~\ref{fig:custom_ga_1}--\ref{fig:custom_ga_2} summarize the baseline tuning, the crossover-rate calibration, and the operator comparison.
+Every experiment uses Augerat's \texttt{A-n32-k5} (31 customers, $Q = 100$, BKS = 784) and three independent seeds ($\{11, 22, 33\}$). Table~\ref{tab:custom_ga} and Figures~\ref{fig:custom_ga_1}--\ref{fig:custom_ga_2} cover baseline tuning, the choice of crossover rate, and the comparison of operators.
 
 \begin{table}[H]
 \centering
-\caption{Left: baseline fine-tuning (\texttt{TwoPoint+Repair}). Right: crossover comparison on \texttt{A-n32-k5} ($P=120, G=180, p_{cx}=0.60$, 3 seeds).}
+\caption{Baseline tuning with \texttt{TwoPoint+Repair} (left) and crossover operators on \texttt{A-n32-k5} (right, $P=120, G=180, p_{cx}=0.60$, 3 seeds).}
 \label{tab:custom_ga}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -96,27 +96,27 @@ All experiments ran on Augerat's \texttt{A-n32-k5} benchmark (31 customers, $Q =
 \end{tabular}
 \end{table}
 
-Increasing the population, the number of generations, and the mutation rate lowers the \texttt{TwoPoint+Repair} gap from \textbf{27.51\% to 4.26\%}. A sweep of $p_{cx} \in \{0.60, 0.70, 0.80, 0.90, 1.00\}$ with BCRC (Figure~\ref{fig:custom_ga_1}, left) shows that moderate crossover ($p_{cx} \in [0.60, 0.70]$) outperforms unconditional crossover ($p_{cx} = 1.00$). The lowest mean cost is 817.84 at $p_{cx} = 0.60$, and the best run is 803.31 at $p_{cx} = 0.70$. Under matched budgets ($P = 120, G = 180, p_{cx} = 0.60$), \texttt{RouteExchange(BCRC)} beats \texttt{TwoPoint+Repair} by \textbf{8.85 percentage points} (2.46\% vs.\ 11.31\%) and \texttt{OrderCrossover(OX)} by \textbf{5.35 percentage points} (2.46\% vs.\ 7.81\%). It also cuts the cross-seed standard deviation by \textbf{9$\times$} ($\pm 3.42$ vs.\ $\pm 30.99$).
+Increasing the population size, the number of generations, and the mutation rate takes \texttt{TwoPoint+Repair} from \textbf{27.51\% to 4.26\%}. In the sweep over $p_{cx} \in \{0.60, 0.70, 0.80, 0.90, 1.00\}$ with BCRC (Figure~\ref{fig:custom_ga_1}, left), moderate rates ($p_{cx} \in [0.60, 0.70]$) outperform unconditional crossover ($p_{cx} = 1.00$): the lowest mean cost, 817.84, occurs at $p_{cx} = 0.60$ and the best single run, 803.31, at $p_{cx} = 0.70$. Under the same budget ($P = 120, G = 180, p_{cx} = 0.60$), \texttt{RouteExchange(BCRC)} outperforms \texttt{TwoPoint+Repair} by \textbf{8.85 percentage points} (2.46\% vs.\ 11.31\%) and \texttt{OrderCrossover(OX)} by \textbf{5.35 percentage points} (2.46\% vs.\ 7.81\%), with a \textbf{9$\times$} smaller standard deviation across seeds ($\pm 3.42$ vs.\ $\pm 30.99$).
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.45\linewidth]{../figures/crossover_rate_study.png}
   \hfill
   \includegraphics[width=0.47\linewidth]{../figures/crossover_convergence_A-n32-k5.png}
-  \caption{Left: sensitivity to crossover rate $p_{cx}$ on \texttt{A-n32-k5}. Right: convergence of \texttt{TwoPoint+Repair}, \texttt{OrderCrossover(OX)}, and \texttt{RouteExchange(BCRC)}.}
+  \caption{Effect of $p_{cx}$ on \texttt{A-n32-k5} (left) and convergence of \texttt{TwoPoint+Repair}, \texttt{OrderCrossover(OX)}, and \texttt{RouteExchange(BCRC)} (right).}
   \label{fig:custom_ga_1}
 \end{figure}
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.46\linewidth]{../figures/routes_A-n32-k5_custom_ga.png}
-  \caption{Best 5-vehicle CVRP plan found by our custom GA with BCRC on \texttt{A-n32-k5} (cost 803.31, gap 2.46\% vs.\ BKS = 784).}
+  \includegraphics[width=0.54\linewidth]{../figures/routes_A-n32-k5_custom_ga.png}
+  \caption{Best 5-vehicle BCRC plan on \texttt{A-n32-k5} (cost 803.31, gap 2.46\% vs.\ BKS = 784).}
   \label{fig:custom_ga_2}
 \end{figure}
 
 \section{Conclusions}
 
-In our zero-dependency CVRP GA, problem-aware recombination matters more than simply scaling the population. With a calibrated explicit crossover rate ($p_{cx} \approx 0.60$--$0.70$) and Best-Cost Route Crossover (BCRC), the optimality gap on \texttt{A-n32-k5} falls from 11.31\% to 2.46\%. Cross-seed variance is reduced nearly tenfold.
+In this dependency-free CVRP GA, a route-aware crossover contributes more than a larger population. Best-Cost Route Crossover (BCRC) with $p_{cx} \approx 0.60$--$0.70$ reduces the gap on \texttt{A-n32-k5} from 11.31\% to 2.46\% and cuts the variance across seeds nearly tenfold.
 
 \begin{icsorefs}
   \bibitem{prins2004} Prins, C. A simple and effective evolutionary algorithm for the vehicle routing problem. \textit{Comput.\ Oper.\ Res.} \textbf{2004}, \textit{31}(12), 1985--2002.

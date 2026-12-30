@@ -5,26 +5,26 @@
 
 \icsoheader
   {Activity 15 --- Hybrid BR-ILS for CVRP (Baseline \& Demon+Cache Enhancement)}
-  {Biased-Randomized Iterated Local Search (BR-ILS) with Parameter-Free Demon/Credit Acceptance and Route Caching for the CVRP}
-  {Embedding Biased-Randomized Algorithms (BRAs) inside Iterated Local Search (ILS) combines fast probabilistic diversification with deep neighborhood intensification. We implement a baseline hybrid \textbf{BR-ILS (SA)} solver for the Capacitated Vehicle Routing Problem (CVRP). It uses geometric BR-CWS warm starts, biased-randomized destroy-and-repair perturbations, composite Variable Neighborhood Descent (2-opt, relocate, swap), and Simulated Annealing (SA) acceptance. Drawing on parameter-free BR-ILS architectures in the literature (Juan et al.\ 2015; Martin et al.\ 2025), we then propose and benchmark an enhanced \textbf{BR-ILS (Demon/Credit + Route Cache)} variant. It replaces SA temperature tuning with a zero-parameter credit-based acceptance rule and caches 2-opt-polished sub-routes across perturbations. On seven CVRPLIB benchmarks, the mean BKS gap falls from 5.60\% (CWS) and 3.37\% (BR-CWS) to 1.98\% (baseline BR-ILS SA) and \textbf{1.77\% (enhanced BR-ILS Demon+Cache)} in 212.7~ms. The enhanced variant reaches \textbf{0.18\%} on \texttt{A-n55-k9} and \textbf{0.85\%} on \texttt{A-n80-k10}.}
+  {BR-ILS for the CVRP with Demon/Credit Acceptance and Route Caching}
+  {Embedding a Biased-Randomized Algorithm (BRA) in Iterated Local Search (ILS) combines rapid diversification with neighborhood intensification. Our baseline \textbf{BR-ILS (SA)} for the Capacitated Vehicle Routing Problem (CVRP) starts from geometric BR-CWS, perturbs solutions through biased-randomized route destruction and repair, refines them with composite Variable Neighborhood Descent (2-opt, relocate, swap), and accepts them with Simulated Annealing (SA). Inspired by parameter-free BR-ILS designs (Juan et al.\ 2015; Martin et al.\ 2025), we propose \textbf{BR-ILS (Demon/Credit + Route Cache)}, which replaces SA temperature tuning with a parameter-free credit rule and caches 2-opt-improved routes across perturbations. On seven CVRPLIB benchmarks, the mean gap to BKS falls from 5.60\% for CWS and 3.37\% for BR-CWS to 1.98\% for baseline BR-ILS SA and \textbf{1.77\% (enhanced BR-ILS Demon+Cache)} in 212.7~ms, reaching \textbf{0.18\%} on \texttt{A-n55-k9} and \textbf{0.85\%} on \texttt{A-n80-k10}.}
   {BR-ILS; biased randomization; demon acceptance; credit-based ILS; route cache; CVRP}
 
 \section{Introduction and Problem Description}
 
-Hybrids of Biased-Randomized Algorithms (BRAs) and Iterated Local Search (ILS) consistently outperform standalone constructive heuristics on complex vehicle routing problems~\cite{juan2015,dominguez2016,estrada2019}. We work on a symmetric CVRP graph $G = (V, E)$ with depot~$0$, customer demands $d_i > 0$, capacity $Q$, and Euclidean costs $c_{ij}$. On this problem, pure multi-start BR-CWS cannot relocate customers between vehicles or escape suboptimal fleet-size basins.
+Multi-start BR-CWS generates many solutions but never transfers customers between vehicles and cannot escape a basin with the wrong fleet size. Combining Biased-Randomized Algorithms (BRAs) with Iterated Local Search (ILS) has consistently outperformed standalone constructive heuristics on complex vehicle routing problems~\cite{juan2015,dominguez2016,estrada2019}. We study a symmetric CVRP on $G = (V, E)$, in which depot~$0$ serves customers with demands $d_i > 0$ using vehicles of capacity $Q$ and Euclidean costs $c_{ij}$.
 
-We build a baseline BR-ILS solver that uses Simulated Annealing acceptance. On top of it, we propose a parameter-free enhancement that combines Credit/Demon acceptance with a hash-based Route Cache, and we evaluate both solvers on seven CVRPLIB benchmarks.
+We first build a BR-ILS with Simulated Annealing acceptance and then replace that rule with parameter-free Credit/Demon acceptance and add a hashed Route Cache. Both versions are evaluated on seven CVRPLIB benchmarks.
 
 \section{Baseline Implementation and Proposed Enhancement}
 
 \subsection{Baseline Implementation: BR-ILS with SA Acceptance and Composite VND}
-Our baseline \texttt{BRILSCVRPSolver} starts from the best of 15 geometric BR-CWS solutions ($\beta = 0.28$). It perturbs the incumbent by destroying 40\% of the routes and repairing their customers with geometric BR-CWS. Three local-search neighborhoods then intensify the solution: intra-route 2-opt, inter-route relocate, and inter-route swap. The acceptance decision follows a linearly cooled SA schedule ($T_0 = 15.0$).
+\texttt{BRILSCVRPSolver} starts from the best of 15 geometric BR-CWS solutions ($\beta = 0.28$). Perturbation removes 40\% of the incumbent's routes and rebuilds them for the affected customers with geometric BR-CWS. The resulting solution is refined by intra-route 2-opt and inter-route relocation and swap, and a linearly cooled SA schedule ($T_0 = 15.0$) determines acceptance.
 
 \subsection{Our Proposed Enhancement: Zero-Parameter Demon/Credit Acceptance and Route Cache}
-Simulated Annealing requires calibrating $T_0$ to the cost scale of each instance. Following the credit-based ILS acceptance criterion~\cite{juan2015,estrada2019} and route-cache memory~\cite{juan2011}, we move acceptance behind an injectable \texttt{AcceptanceCriterion} protocol and add two enhancements (Algorithm~1 and Listing~1):
+SA requires $T_0$ to be calibrated to the cost scale of each instance. We adopt the credit-based ILS acceptance rule~\cite{juan2015,estrada2019} and the route cache~\cite{juan2011}, isolating acceptance behind an \texttt{AcceptanceCriterion} interface so that two modifications can be plugged in (Algorithm~1 and Listing~1):
 \begin{enumerate}
-  \item \textbf{Demon/Credit acceptance (0 parameters):} when an improving candidate arrives ($\Delta < 0$), we store $\text{credit} \leftarrow -\Delta$ and accept it. A later worsening candidate is accepted if and only if $0 < \Delta \le \text{credit}$, and credit is then reset immediately with $\text{credit} \leftarrow 0$. In this way, acceptance scales itself to every instance and needs no temperature tuning.
-  \item \textbf{Cross-perturbation \texttt{ILSRouteCache}:} indexes 2-opt-polished routes by \texttt{frozenset(customers)} across destroy-and-repair iterations. Whenever a customer subset reappears, the cache instantly returns its best known ordering.
+  \item \textbf{Demon/Credit acceptance (0 parameters):} an improving candidate ($\Delta < 0$) is accepted and its gain is stored as $\text{credit} \leftarrow -\Delta$. A worsening candidate is accepted only if $0 < \Delta \le \text{credit}$, after which $\text{credit} \leftarrow 0$. The tolerance thus adapts to the scale of the instance without a temperature to tune.
+  \item \textbf{Cross-perturbation \texttt{ILSRouteCache}:} 2-opt-improved routes are stored under \texttt{frozenset(customers)} and retained across destroy-and-repair iterations, so a previously seen subset immediately receives its best known ordering.
 \end{enumerate}
 
 \begin{icsoalg}{Algorithm 1. Enhanced BR-ILS with Parameter-Free Demon/Credit Acceptance and Route Cache.}
@@ -68,11 +68,11 @@ class ILSRouteCache:
 
 \section{Computational Experiments and Ablation Analysis}
 
-We ran a four-way ablation on seven CVRPLIB benchmarks with seed~42. The methods were deterministic CWS, 300-iteration BR-CWS ($\beta = 0.28$), baseline 70-iteration BR-ILS (SA, $T_0 = 15$), and our enhanced 150-iteration BR-ILS (Demon/Credit + Route Cache). Table~\ref{tab:brils} and Figures~\ref{fig:brils_figs}--\ref{fig:brils_conv} show the full ablation.
+The ablation on seven CVRPLIB benchmarks (seed~42) compares deterministic CWS, BR-CWS with 300 iterations ($\beta = 0.28$), baseline BR-ILS with 70 iterations (SA, $T_0 = 15$), and the improved BR-ILS with 150 iterations (Demon/Credit + Route Cache). Table~\ref{tab:brils} and Figures~\ref{fig:brils_figs}--\ref{fig:brils_conv} report the results.
 
 \begin{table}[H]
 \centering
-\caption{Four-way ablation on seven CVRPLIB instances for CWS, BR-CWS, baseline BR-ILS (SA), and the proposed BR-ILS (Demon+Cache).}
+\caption{Ablation of CWS, BR-CWS, BR-ILS (SA), and BR-ILS (Demon+Cache) on seven CVRPLIB instances.}
 \label{tab:brils}
 \footnotesize
 \setlength{\tabcolsep}{3.6pt}
@@ -95,14 +95,14 @@ We ran a four-way ablation on seven CVRPLIB benchmarks with seed~42. The methods
 \end{tabular}
 \end{table}
 
-Both BR-ILS variants outperform pure BR-CWS in accuracy and runtime. Replacing SA with parameter-free Demon/Credit acceptance plus Route Caching lowers the overall mean gap from \textbf{1.98\% to 1.77\%}. It remains faster than 300-iteration BR-CWS (212.7~ms vs.\ 270.6~ms). The largest gains are on the largest multi-route instances. \texttt{A-n55-k9} drops from 1.20\% to \textbf{0.18\%} (1,074.96 vs.\ BKS 1,073), and \texttt{A-n80-k10} drops from 2.44\% to \textbf{0.85\%} (1,777.96 vs.\ BKS 1,763; Figure~\ref{fig:brils_conv}).
+Both BR-ILS versions are more accurate and faster than standalone BR-CWS. Replacing SA with Demon/Credit acceptance and the route cache reduces the mean gap from \textbf{1.98\% to 1.77\%}, while remaining faster than 300 iterations of BR-CWS (212.7~ms vs.\ 270.6~ms). The largest gains occur on the biggest multi-route instances: \texttt{A-n55-k9} drops from 1.20\% to \textbf{0.18\%} (1,074.96 vs.\ BKS 1,073) and \texttt{A-n80-k10} from 2.44\% to \textbf{0.85\%} (1,777.96 vs.\ BKS 1,763; Figure~\ref{fig:brils_conv}).
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.47\linewidth]{../figures/ablation_gaps.png}
   \hfill
   \includegraphics[width=0.44\linewidth]{../figures/br_ils_A-n80-k10.png}
-  \caption{Left: four-way ablation of BKS gaps on seven CVRP benchmarks. Right: 10-vehicle Demon+Cache BR-ILS plan for \texttt{A-n80-k10} (cost 1,777.96, 0.85\% gap).}
+  \caption{Gap to BKS for the four methods on seven CVRP instances (left) and the 10-vehicle Demon+Cache plan on \texttt{A-n80-k10} (right, cost 1,777.96, 0.85\% gap).}
   \label{fig:brils_figs}
 \end{figure}
 
@@ -111,13 +111,13 @@ Both BR-ILS variants outperform pure BR-CWS in accuracy and runtime. Replacing S
   \includegraphics[width=0.46\linewidth]{../figures/br_ils_convergence_A-n80-k10.png}
   \hfill
   \includegraphics[width=0.44\linewidth]{../figures/br_ils_A-n32-k5.png}
-  \caption{Left: convergence on \texttt{A-n80-k10} of baseline SA and the proposed Demon/Credit + Cache. Right: 5-vehicle BR-ILS plan on \texttt{A-n32-k5} (cost 813.01, gap 3.70\%).}
+  \caption{SA and Demon/Credit + Cache convergence on \texttt{A-n80-k10} (left) and the 5-vehicle BR-ILS plan on \texttt{A-n32-k5} (right, cost 813.01, gap 3.70\%).}
   \label{fig:brils_conv}
 \end{figure}
 
 \section{Conclusions}
 
-Adding parameter-free Demon/Credit acceptance and hash-based route caching to BR-ILS removes the need to calibrate an SA temperature. The mean gap on the seven CVRPLIB instances tightens from 1.98\% to 1.77\% in 0.21~s. Four of the seven benchmarks end below 1\%, among them \texttt{A-n55-k9} (0.18\%) and \texttt{A-n80-k10} (0.85\%).
+Demon/Credit acceptance eliminates the per-instance calibration of the SA temperature. Combined with a hashed route cache, it reduces the mean gap over seven CVRPLIB instances from 1.98\% to 1.77\% in 0.21~s, with four of the seven below 1\%, including \texttt{A-n55-k9} (0.18\%) and \texttt{A-n80-k10} (0.85\%).
 
 \begin{icsorefs}
   \bibitem{juan2011} Juan, A.A.; Faulin, J.; Jorba, J.; Riera, D.; Masip, D.; Barrios, B. On the use of Monte Carlo simulation, cache and splitting techniques to improve the Clarke and Wright savings heuristics. \textit{J.\ Oper.\ Res.\ Soc.} \textbf{2011}, \textit{62}(6), 1085--1097.

@@ -5,19 +5,19 @@
 
 \icsoheader
   {Activity 7 --- Biased-Randomized TSP (incl.\ Optional Extensions)}
-  {Enhancing Biased-Randomized Algorithms for the TSP and Cross-Problem Extension to the 0-1 Knapsack Problem}
-  {Biased-Randomized Algorithms (BRAs) turn deterministic constructive heuristics into multi-start probabilistic solvers by replacing index-zero selection with a draw from a skewed probability distribution. We start from a baseline BRA for the symmetric Traveling Salesman Problem (TSP) and examine four enhancements: cyclic rotation of the initial city across iterations, calibration of the geometric parameter $\beta$ ($\alpha = 1 - \beta$), analytical $O(1)$ inverse-CDF sampling instead of $O(k)$ explicit weight normalization ($24.06\times$ speedup), and convergence profiling. Two optional extensions follow. On a five-instance TSPLIB95 benchmark against Best-Known Solutions (BKS), the mean optimality gap is halved from 22.49\% for deterministic Nearest Neighbor to 11.13\%, in 204.8~ms on average. A cross-problem BRA for the 0-1 Knapsack Problem reuses the same sampler abstraction and lowers the mean gap against exact dynamic programming from 0.60\% to 0.01\%. It matches the exact optimum on 5 of 6 instances in 12.7~ms.}
+  {Improved Biased-Randomized Algorithms for the TSP and 0-1 Knapsack}
+  {Biased-Randomized Algorithms (BRAs) make a deterministic constructive heuristic probabilistic by sampling the next element from a skewed distribution instead of always choosing index zero. We improve a baseline BRA for the symmetric Traveling Salesman Problem (TSP) in four ways: rotating the initial city across iterations, calibrating the geometric parameter $\beta$ ($\alpha = 1 - \beta$), replacing $O(k)$ weight normalization with $O(1)$ inverse-CDF sampling ($24.06\times$ faster), and profiling convergence. In a first optional extension on five TSPLIB95 instances, the mean gap to the Best-Known Solutions (BKS) falls from 22.49\% for deterministic Nearest Neighbor to 11.13\% in 204.8~ms on average. In a second, the same sampler applied to the 0-1 Knapsack Problem reduces the mean gap to exact dynamic programming from 0.60\% to 0.01\% and reaches the optimum on 5 of 6 instances in 12.7~ms.}
   {biased randomization; traveling salesman problem; geometric distribution; 0-1 knapsack; optional activity; TSPLIB95}
 
 \section{Introduction}
 
-Deterministic constructive heuristics such as Nearest Neighbor (NN) build feasible TSP tours in milliseconds. They follow a single myopic trajectory, though, and cannot recover from poor early choices. Biased-Randomized Algorithms (BRAs)~\cite{grasas2017,ferone2019} keep the candidate list sorted by the heuristic criterion and draw the next element from a skewed distribution such as the geometric one. Independent runs can execute concurrently with minimal overhead, so BRAs sit between deterministic heuristics and full metaheuristics. Their costs rank as $\text{BKS} < \text{MH} < \text{BRA} < \text{Heur}$, and their parallel wall-clock time is $\text{BRA} \approx \text{Heur}$~\cite{grasas2017}.
+Nearest Neighbor (NN) and other deterministic heuristics build feasible TSP tours in milliseconds, but because they follow a single path they cannot undo a poor early choice. Biased-Randomized Algorithms (BRAs)~\cite{grasas2017,ferone2019} keep candidates sorted by the heuristic criterion and sample the next one from a skewed distribution such as the geometric. Independent runs can be executed in parallel with little overhead, so BRAs offer quality between deterministic heuristics and full metaheuristics ($\text{BKS} < \text{MH} < \text{BRA} < \text{Heur}$) at a parallel wall-clock time of $\text{BRA} \approx \text{Heur}$~\cite{grasas2017}.
 
-Simple BRA prototypes often leave significant speed and quality unused. Fixing the starting city biases the early arcs. Building explicit normalized probability arrays adds $O(k)$ overhead per step. A miscalibrated $\beta$ either collapses into determinism or degrades into uniform noise. This study addresses all four aspects on TSPLIB95~\cite{tsplib95} and demonstrates problem-independent reuse on the 0-1 Knapsack Problem.
+A naive BRA implementation often falls short in both speed and quality. A fixed starting city biases the early arcs, an explicit array of normalized probabilities costs $O(k)$ per step, and a poorly calibrated $\beta$ makes the search either deterministic or nearly uniform. We study all four aspects on TSPLIB95~\cite{tsplib95} and reuse the approach on the 0-1 Knapsack Problem to demonstrate that it is problem-independent.
 
 \section{Problem Description and Analytical Biased Sampling}
 
-Given a symmetric TSP distance matrix $D \in \mathbb{R}^{n \times n}$, each constructive step from city $u$ sorts the $k$ unvisited cities by ascending distance $D[u, v]$. With a geometric distribution of parameter $\beta \in (0, 1]$, equivalently $\alpha = 1 - \beta$, rank $i \in \{0, \dots, k-1\}$ is selected with probability $P(i) \propto (1 - \beta)^i$. Building an explicit weight array costs $O(k)$ per step and $O(n^2)$ per tour. The inverse cumulative distribution transform applied to $U \sim \mathcal{U}(0, 1)$ gives the rank in $O(1)$ time:
+Let $D \in \mathbb{R}^{n \times n}$ be the symmetric distance matrix. At each step from city $u$, the $k$ unvisited cities are sorted by increasing $D[u, v]$, and a geometric distribution with $\beta \in (0, 1]$, equivalently $\alpha = 1 - \beta$, selects rank $i \in \{0, \dots, k-1\}$ with probability $P(i) \propto (1 - \beta)^i$. Building the weights explicitly costs $O(k)$ per step and $O(n^2)$ per tour, whereas applying the inverse CDF to $U \sim \mathcal{U}(0, 1)$ gives the rank in $O(1)$:
 \begin{equation}
   i = \left\lfloor \frac{\ln(\max(U, 10^{-15}))}{\ln(1 - \beta)} \right\rfloor \bmod k, \qquad \beta \in (0, 1).
 \end{equation}
@@ -41,7 +41,7 @@ Algorithm~1 combines this $O(1)$ draw with cyclic rotation of the starting city,
 
 \section{Our Implementation}
 
-Candidate sampling is separated from domain construction by an injectable \texttt{BiasedSampler} protocol. Three classes implement it: \texttt{DeterministicSampler}, \texttt{ExplicitGeometricSampler} (the $O(k)$ baseline), and \texttt{GeometricSampler} (the $O(1)$ analytical transform). The sampler only knows the candidate list length $n$ and a seeded NumPy generator \texttt{rng}. The TSP solver and the Knapsack solver of Optional Activity~2 therefore share the same sampling component without duplicating code. Listing~1 shows our $O(1)$ sampler next to the TSP constructive pass.
+Candidate sampling is delegated to a \texttt{BiasedSampler}, implemented by \texttt{DeterministicSampler}, \texttt{ExplicitGeometricSampler} (the $O(k)$ baseline), and \texttt{GeometricSampler} (the $O(1)$ transform). Since a sampler needs only the list length $n$ and a seeded NumPy generator \texttt{rng}, the TSP solver and the Knapsack solver of Optional Activity~2 share the same sampling code. Listing~1 shows the $O(1)$ sampler and the TSP construction step.
 
 \begin{icsocode}[caption={Analytical $O(1)$ geometric sampler and biased-randomized TSP tour construction.}]
 class GeometricSampler:
@@ -68,13 +68,13 @@ def build_biased_nn_tour(instance: TSPInstance, sampler: BiasedSampler,
 
 \section{Computational Experiments and Optional Activity 1 (TSPLIB95 vs.\ BKS)}
 
-In a micro-benchmark of 10,000 draws over $k = 52$ candidates, \texttt{GeometricSampler} takes \textbf{4.20~ms} and explicit $O(k)$ weight normalization takes \textbf{101.02~ms}, a \textbf{24.06$\times$ speedup}. Table~\ref{tab:beta_sens} (left) and Figure~\ref{fig:bra_plots} (left) sweep $\beta \in [0.10, 0.90]$ on \texttt{berlin52} (BKS = 7,542, 5 seeds, 400 iterations). Savings-based VRP heuristics work best with moderate skewness ($\beta \in [0.15, 0.35]$). NN-based TSP instead favors high bias ($\beta \in [0.80, 0.90]$) and reaches cost 8,006, a 6.15\% gap. Small $\beta$ values allow too many long jumps across the plane, with a 140.56\% gap at $\beta = 0.10$.
+For 10,000 draws over $k = 52$ candidates, \texttt{GeometricSampler} takes \textbf{4.20~ms} against \textbf{101.02~ms} for explicit $O(k)$ normalization, a \textbf{24.06$\times$ speedup}. Table~\ref{tab:beta_sens} and Figure~\ref{fig:bra_plots} (left panels) sweep $\beta \in [0.10, 0.90]$ on \texttt{berlin52} (BKS = 7,542, 5 seeds, 400 iterations). Whereas savings-based VRP heuristics favor moderate skew ($\beta \in [0.15, 0.35]$), NN-based TSP requires a strong bias ($\beta \in [0.80, 0.90]$), which yields a cost of 8,006 and a 6.15\% gap. A small $\beta$ permits too many long jumps, and at $\beta = 0.10$ the gap reaches 140.56\%.
 
-For \textbf{Optional Activity~1}, Figure~\ref{fig:bra_plots} (right) confirms that cyclic start rotation consistently dominates fixed-start BRA over 1,000 iterations. Table~\ref{tab:beta_sens} (right) reports five TSPLIB95 instances with $\beta = 0.90$ and 800 iterations. The enhanced BRA lowers the mean optimality gap from 22.49\% for single-start NN to \textbf{11.13\%}, taking 204.8~ms on average.
+For \textbf{Optional Activity~1}, rotating the starting city consistently outperforms a fixed start over 1,000 iterations (Figure~\ref{fig:bra_plots}, right). On five TSPLIB95 instances with $\beta = 0.90$ and 800 iterations (Table~\ref{tab:beta_sens}, right), the improved BRA lowers the mean gap from 22.49\% for single-start NN to \textbf{11.13\%} in 204.8~ms on average.
 
 \begin{table}[H]
 \centering
-\caption{Left: $\beta$ sensitivity on \texttt{berlin52} (5 seeds, 400 iters). Right (Optional Activity~1): TSPLIB95 benchmark (NN vs.\ BRA, $\beta = 0.90$, 800 iters).}
+\caption{Effect of $\beta$ on \texttt{berlin52} (left, 5 seeds, 400 iters) and Optional Activity~1 on TSPLIB95 (right, NN vs.\ BRA, $\beta = 0.90$, 800 iters).}
 \label{tab:beta_sens}
 \footnotesize
 \begin{tabular}{rrrr}
@@ -110,13 +110,13 @@ $\beta$ ($\alpha$) & \textbf{Best} & \textbf{Mean $\pm$ Std} & \textbf{Gap\%} \\
   \includegraphics[width=0.45\linewidth]{../figures/beta_sensitivity.png}
   \hfill
   \includegraphics[width=0.45\linewidth]{../figures/convergence_berlin52.png}
-  \caption{Left: sensitivity of BRA-TSP to $\beta$ on \texttt{berlin52}. Right: convergence of fixed-start and variable-start BRA over 1,000 iterations.}
+  \caption{BRA-TSP gap against $\beta$ on \texttt{berlin52} (left) and convergence with fixed and variable starts over 1,000 iterations (right).}
   \label{fig:bra_plots}
 \end{figure}
 
 \section{Optional Activity 2: Cross-Problem BRA for the 0-1 Knapsack Problem}
 
-To check generality across problems, we turn the classical value-to-weight density greedy heuristic ($v_i/w_i$) for the 0-1 Knapsack Problem into a BRA, \texttt{BRAKnapsackSolver}. The same \texttt{GeometricSampler($\beta = 0.35$)} is injected over the feasible remaining items ($w_i \le C_{\text{rem}}$) for 300 iterations (Listing~2). We benchmark it against exact 1D dynamic programming on six Pisinger-style instances (Table~\ref{tab:kp_bra}, Figure~\ref{fig:bra_tour} right).
+To test whether the approach transfers, \texttt{BRAKnapsackSolver} randomizes the greedy $v_i/w_i$ heuristic for the 0-1 Knapsack Problem. It uses the same \texttt{GeometricSampler($\beta = 0.35$)} over the remaining feasible items ($w_i \le C_{\text{rem}}$) for 300 iterations (Listing~2). Table~\ref{tab:kp_bra} and Figure~\ref{fig:bra_tour} (right) compare it with exact 1D dynamic programming on six Pisinger-style instances.
 
 \begin{icsocode}[caption={Optional Activity 2: Biased-randomized ratio-greedy construction for the 0-1 Knapsack Problem.}]
 def construct_knapsack(sorted_items: list[KnapsackItem], capacity: int,
@@ -132,7 +132,7 @@ def construct_knapsack(sorted_items: list[KnapsackItem], capacity: int,
 
 \begin{table}[H]
 \centering
-\caption{Optional Activity 2: Ratio-Greedy vs.\ BRA-KP ($\beta = 0.35$, 300 iters) against exact DP on six 0-1 Knapsack benchmarks.}
+\caption{Optional Activity 2: ratio greedy and BRA-KP ($\beta = 0.35$, 300 iters) against exact DP on six 0-1 Knapsack instances.}
 \label{tab:kp_bra}
 \footnotesize
 \begin{tabular}{lrrrrrrrr}
@@ -156,13 +156,13 @@ def construct_knapsack(sorted_items: list[KnapsackItem], capacity: int,
   \includegraphics[width=0.42\linewidth]{../figures/tour_berlin52_bra.png}
   \hfill
   \includegraphics[width=0.47\linewidth]{../figures/knapsack_bra_comparison.png}
-  \caption{Left: best \texttt{berlin52} tour from variable-start BRA-TSP ($\beta = 0.90$, cost 8,070, gap 7.00\%). Right (Optional Activity~2): 0-1 Knapsack gaps against exact DP. BRA-KP matches the exact optimum on 5 of 6 benchmarks in 12.7~ms.}
+  \caption{Best variable-start BRA-TSP tour on \texttt{berlin52} (left, $\beta = 0.90$, cost 8,070, gap 7.00\%) and Optional Activity~2 knapsack gaps to exact DP (right). BRA-KP is optimal on 5 of 6 instances in 12.7~ms.}
   \label{fig:bra_tour}
 \end{figure}
 
 \section{Conclusions}
 
-With analytical $O(1)$ geometric sampling, which is $24\times$ faster than explicit weights, cyclic origin rotation, and calibrated skewness ($\beta \in [0.80, 0.90]$), the TSP optimality gap on TSPLIB95 is halved ($22.49\% \rightarrow 11.13\%$). The same sampler reused for 0-1 Knapsack reduces the mean gap from 0.60\% to 0.01\% in 12.7~ms. This confirms that biased randomization carries over to other combinatorial domains.
+With $O(1)$ sampling that is $24\times$ faster than explicit weights and a rotating start, the BRA halves the TSPLIB95 gap ($22.49\% \rightarrow 11.13\%$). The same sampler reused on 0-1 Knapsack cuts the mean gap from 0.60\% to 0.01\%, showing that biased randomization transfers to another combinatorial problem. On the TSP, however, the result depends on calibrating a strong bias, $\beta \in [0.80, 0.90]$, since weaker bias degraded the tours sharply.
 
 \begin{icsorefs}
   \bibitem{grasas2017} Grasas, A.; Juan, A.A.; Faulin, J.; De Armas, J.; Ramalhinho, H. Biased randomization of heuristics using skewed probability distributions: A survey and some applications. \textit{Comput.\ Ind.\ Eng.} \textbf{2017}, \textit{110}, 216--228.

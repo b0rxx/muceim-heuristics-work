@@ -5,26 +5,26 @@
 
 \icsoheader
   {Activity 28 --- Optional Activity Extension (DEAP for TOP)}
-  {Elitist and BR-PJS-Seeded Genetic Algorithms in DEAP for the Team Orienteering Problem (Optional Activity Extension)}
-  {Moving DEAP evolutionary algorithms from complete-visit routing (TSP/CVRP) to the Team Orienteering Problem (TOP) requires coupling customer subset selection with strict per-vehicle travel-time limits $T_{\max}$. For this optional DEAP extension, we build a baseline feasibility-preserving DEAP Genetic Algorithm. It uses giant-tour permutations of reachable customers, a minimum-detour $T_{\max}$-feasible decoder, \texttt{cxOrdered}, \texttt{mutShuffleIndexes}, and elitism. Our proposed enhancement uses only techniques studied in the course, namely Biased-Randomized PJS and TOP local search. \textbf{BR-PJS Population Seeding} initializes 15\% of generation~0 from diverse geometric BR-PJS routes, and \texttt{TOPLocalSearch} polishes the Hall of Fame with 2-opt, unvisited insertion, and 1-for-1 swap. On 11 challenging Chao et al.\ benchmarks, the mean gap against Best-Known Solutions (BKS) drops from 20.37\% (deterministic PJS) and 12.06\% (baseline pure DEAP GA) to 7.45\% (DEAP + LS) and \textbf{4.26\% (BR-PJS-seeded DEAP + LS)}. The gap falls from 15.79\% to 3.51\% on \texttt{p1.2.r} and from 23.08\% to 7.69\% on \texttt{p1.3.r}, and the exact 0.00\% BKS is matched on \texttt{p1.2.h} and \texttt{p2.3.g}.}
+  {Optional Activity Extension: Elitist and BR-PJS-Seeded DEAP GAs for the TOP}
+  {Unlike the TSP/CVRP, where every customer is visited, the Team Orienteering Problem (TOP) requires selecting a subset of customers while keeping each vehicle within a travel-time limit $T_{\max}$. For this optional extension, we first build a feasibility-preserving DEAP Genetic Algorithm that uses giant-tour permutations of the reachable customers, a minimum-detour decoder respecting $T_{\max}$, \texttt{cxOrdered}, \texttt{mutShuffleIndexes}, and elitism. We then enhance it using only methods from the course: \textbf{BR-PJS Population Seeding} initializes 15\% of generation~0 from diverse geometric BR-PJS routes, and \texttt{TOPLocalSearch} polishes the Hall of Fame with 2-opt, insertion of unvisited customers, and 1-for-1 swaps. On 11 hard Chao et al.\ benchmarks, the mean gap to the Best-Known Solutions (BKS) decreases from 20.37\% for deterministic PJS and 12.06\% for the baseline DEAP GA to 7.45\% for DEAP + LS and \textbf{4.26\% (BR-PJS-seeded DEAP + LS)}. The gap falls from 15.79\% to 3.51\% on \texttt{p1.2.r} and from 23.08\% to 7.69\% on \texttt{p1.3.r}, and the 0.00\% BKS is matched on \texttt{p1.2.h} and \texttt{p2.3.g}.}
   {team orienteering problem; genetic algorithms; DEAP; BR-PJS seeding; elitism; optional activity; Chao benchmarks}
 
 \section{Introduction and Optional Activity Problem Formulation}
 
-In the Team Orienteering Problem (TOP)~\cite{chao1996,panadero2021}, a fleet of $m$ vehicles leaves origin depot~$0$ and ends at destination depot~$n-1$. The vehicles visit disjoint subsets of profitable interior customers $V_c$ to maximize the collected reward, under a hard duration cap $T_{\max}$ per route.
+In the Team Orienteering Problem (TOP)~\cite{chao1996,panadero2021}, $m$ vehicles travel from origin depot~$0$ to destination depot~$n-1$, visiting disjoint subsets of the customers $V_c$ to maximize the total collected reward while no route exceeds $T_{\max}$.
 
-Let $V_{\text{reach}} = \{i \in V_c : d_{0,i} + d_{i,n-1} \le T_{\max}\}$, with $n_r = |V_{\text{reach}}|$. Each individual is encoded as a permutation $\pi$ of $\{0,\dots,n_r-1\}$ and decoded by minimum-detour $T_{\max}$-feasible appending. This guarantees 100\% feasibility under the standard DEAP operators \texttt{cxOrdered} and \texttt{mutShuffleIndexes}. Fitness is $F(\pi) = \sum_k r(R_k) - 10^{-4}\sum_k C_k$.
+Only reachable customers $V_{\text{reach}} = \{i \in V_c : d_{0,i} + d_{i,n-1} \le T_{\max}\}$ are encoded, with $n_r = |V_{\text{reach}}|$. Each individual is a permutation $\pi$ of $\{0,\dots,n_r-1\}$, whose customers are appended one at a time to the route with the smallest detour that still satisfies $T_{\max}$. Since the decoder enforces this limit, every individual produced by \texttt{cxOrdered} and \texttt{mutShuffleIndexes} is 100\% feasible. Fitness is defined as $F(\pi) = \sum_k r(R_k) - 10^{-4}\sum_k C_k$.
 
 \section{Baseline Implementation and Proposed Enhancement (BR-PJS Seeding + LS)}
 
 \subsection{Baseline Implementation: Pure Elitist DEAP GA-TOP}
-Our baseline \texttt{DEAPTOPSolver} evolves $P$ uniformly random permutations over $G$ generations with \texttt{ea\_\allowbreak{}simple\_\allowbreak{}with\_\allowbreak{}elitism}. Its allocation-free inner evaluator, \texttt{\_fast\_\allowbreak{}eval\_\allowbreak{}top\_\allowbreak{}perm}, tracks only vehicle tails and running costs. The baseline is strictly feasible and better than deterministic PJS(0.7), with a 12.06\% gap against 20.37\%. Random initialization, however, struggles to form coherent spatial clusters on long-horizon instances (\texttt{p1.2.r}, \texttt{p1.3.r}).
+The baseline \texttt{DEAPTOPSolver} evolves $P$ uniformly random permutations for $G$ generations with \texttt{ea\_\allowbreak{}simple\_\allowbreak{}with\_\allowbreak{}elitism}. Its allocation-free inner evaluator \texttt{\_fast\_\allowbreak{}eval\_\allowbreak{}top\_\allowbreak{}perm} tracks only the last customer and the running cost of each vehicle. This GA is always feasible and outperforms deterministic PJS(0.7) (12.06\% vs.\ 20.37\% gap), but on long-horizon instances (\texttt{p1.2.r}, \texttt{p1.3.r}) random initialization struggles to form spatially clustered routes.
 
 \subsection{Our Proposed Enhancement: BR-PJS Population Seeding and Elite Local Search}
-Our proposed enhancement combines two routing tools taught in the course: Biased-Randomized PJS~\cite{panadero2021} and TOP local search (2-opt, unvisited-node insertion, and 1-for-1 swap). It improves the baseline without changing DEAP's evolutionary operators (Algorithm~1 and Listing~1):
+We add two techniques from the course, Biased-Randomized PJS~\cite{panadero2021} and a TOP local search with 2-opt, unvisited-node insertion, and 1-for-1 swaps, without modifying DEAP's operators (Algorithm~1 and Listing~1):
 \begin{enumerate}
-  \item \textbf{BR-PJS Population Seeding (15\% of generation~0):} generates $\lfloor 0.15 P \rfloor$ diverse initial chromosomes by running geometric BR-PJS ($\beta = 0.30$, sweeping $\alpha \in \{0.3, 0.5, 0.7, 0.9\}$). The visited route customers are interleaved at the front of the permutation, so the minimum-detour decoder immediately reconstructs geographically clustered routes.
-  \item \textbf{Hall-of-Fame Elite Polishing:} at the end of evolution, applies \texttt{TOPLocalSearch} to the top~5 evolved elites in under 10~ms.
+  \item \textbf{BR-PJS Population Seeding (15\% of generation~0):} geometric BR-PJS ($\beta = 0.30$, cycling through $\alpha \in \{0.3, 0.5, 0.7, 0.9\}$) generates $\lfloor 0.15 P \rfloor$ diverse initial chromosomes. The customers visited by its routes are interleaved at the start of the permutation, so the decoder reconstructs geographically clustered routes from the outset.
+  \item \textbf{Hall-of-Fame Elite Polishing:} after evolution, \texttt{TOPLocalSearch} refines the top~5 elites in under 10~ms.
 \end{enumerate}
 
 \begin{icsoalg}{Algorithm 1. Baseline and BR-PJS-Seeded Elitist DEAP Genetic Algorithm for the TOP.}
@@ -57,11 +57,11 @@ def _build_br_pjs_seed_permutations(instance: TOPInstance, reachable: list[int],
 
 \section{Computational Experiments: Fine-Tuning and Chao Benchmark Study}
 
-With Python~3.11 and DEAP~1.4~\cite{fortin2012}, we ran a 3-seed fine-tuning study on \texttt{p3.2.l} (BKS = 590). We then benchmarked four methods on 11 non-trivial Chao instances with seed~42: deterministic PJS($0.7$), Baseline Pure DEAP GA-TOP, DEAP + LS, and our Proposed BR-PJS-Seeded DEAP + LS. Table~\ref{tab:top_deap} and Figures~\ref{fig:top_deap_conv}--\ref{fig:top_deap_routes} report all results.
+Using Python~3.11 and DEAP~1.4~\cite{fortin2012}, we tuned the GA on \texttt{p3.2.l} (BKS = 590) over 3 seeds. Deterministic PJS($0.7$), the baseline DEAP GA-TOP, DEAP + LS, and BR-PJS-seeded DEAP + LS were then compared on 11 non-trivial Chao instances with seed~42 (Table~\ref{tab:top_deap}, Figures~\ref{fig:top_deap_conv}--\ref{fig:top_deap_routes}).
 
 \begin{table}[H]
 \centering
-\caption{Left: tuning on \texttt{p3.2.l} (3 seeds, BKS = 590). Right: 11-instance Chao TOP benchmark (seed 42).}
+\caption{Tuning on \texttt{p3.2.l} (left, 3 seeds, BKS = 590) and results on 11 Chao TOP instances (right, seed 42).}
 \label{tab:top_deap}
 \footnotesize
 \setlength{\tabcolsep}{3.0pt}
@@ -102,24 +102,24 @@ With Python~3.11 and DEAP~1.4~\cite{fortin2012}, we ran a 3-seed fine-tuning stu
   \includegraphics[width=0.43\linewidth]{../figures/ga_top_convergence.png}
   \hfill
   \includegraphics[width=0.50\linewidth]{../figures/ga_top_comparison.png}
-  \caption{Left: DEAP GA-TOP convergence on \texttt{p3.2.l} for the base, tuned, and BR-PJS seeded versions. Right: rewards of all four methods and BKS on 11 Chao TOP instances.}
+  \caption{Convergence on \texttt{p3.2.l} for base, tuned, and BR-PJS seeded GA-TOP (left) and rewards of the four methods against BKS on 11 Chao instances (right).}
   \label{fig:top_deap_conv}
 \end{figure}
 
-Seeding just 15\% of generation~0 with BR-PJS cuts the 11-instance mean gap almost in half relative to unseeded GA+LS (\textbf{7.45\% $\rightarrow$ 4.26\%}). Runtime overhead is essentially zero (1,035~ms vs.\ 1,047~ms). The largest gains occur on the long-horizon instances where random initialization struggled. \texttt{p1.2.r} rises from 240 to \textbf{275 (3.51\% gap)} and \texttt{p1.3.r} from 200 to \textbf{240 (7.69\% gap)}. \texttt{p3.2.h} reaches \textbf{400/410 (2.44\% gap)}, and \texttt{p1.2.h} attains the exact 110/110 BKS (Figure~\ref{fig:top_deap_routes}).
+Seeding 15\% of generation~0 with BR-PJS nearly halves the mean gap of unseeded GA+LS over the 11 instances (\textbf{7.45\% $\rightarrow$ 4.26\%}) at practically no extra cost (1,035~ms vs.\ 1,047~ms). The largest gains occur on the long-horizon instances where random initialization struggled: \texttt{p1.2.r} rises from 240 to \textbf{275 (3.51\% gap)} and \texttt{p1.3.r} from 200 to \textbf{240 (7.69\% gap)}. In addition, \texttt{p3.2.h} reaches \textbf{400/410 (2.44\% gap)} and \texttt{p1.2.h} matches the 110/110 BKS (Figure~\ref{fig:top_deap_routes}).
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.44\linewidth]{../figures/ga_top_routes_p1.2.r.png}
+  \includegraphics[width=0.48\linewidth]{../figures/ga_top_routes_p1.2.r.png}
   \hfill
-  \includegraphics[width=0.44\linewidth]{../figures/ga_top_routes_p3.2.l.png}
-  \caption{Plans from the proposed BR-PJS-Seeded DEAP GA-TOP for \texttt{p1.2.r} (left, reward 275/285, 3.51\% gap) and \texttt{p3.2.l} (right, reward 560 with a single seed and 570 in 3-seed tuning).}
+  \includegraphics[width=0.48\linewidth]{../figures/ga_top_routes_p3.2.l.png}
+  \caption{BR-PJS-seeded GA-TOP routes on \texttt{p1.2.r} (left, reward 275/285, 3.51\% gap) and \texttt{p3.2.l} (right, reward 560 on one seed, 570 in 3-seed tuning).}
   \label{fig:top_deap_routes}
 \end{figure}
 
 \section{Conclusions}
 
-A feasibility-preserving DEAP permutation GA, seeded with 15\% BR-PJS individuals and finished with Hall-of-Fame TOP local search, reaches a \textbf{4.26\%} mean gap on the 11 Chao instances in $\approx 1$~s per instance. PJS stood at 20.37\% and the baseline GA at 12.06\%. The hybrid joins constructive savings information with evolutionary exploration.
+A feasible DEAP GA for the TOP outperforms PJS (12.06\% vs.\ 20.37\%) but is limited by random initialization. Seeding 15\% of the population with BR-PJS and applying TOP local search to the Hall of Fame combines the constructive savings heuristic with evolutionary exploration and brings the mean gap on 11 Chao instances to \textbf{4.26\%} in $\approx 1$~s per instance.
 
 \begin{icsorefs}
   \bibitem{chao1996} Chao, I.M.; Golden, B.L.; Wasil, E.A. The team orienteering problem. \textit{Eur.\ J.\ Oper.\ Res.} \textbf{1996}, \textit{88}(3), 464--474.

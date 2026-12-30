@@ -5,24 +5,24 @@
 
 \icsoheader
   {Activity 9 --- Paper Implementation: SR-GCWS-CS (Juan et al., 2010, 2011)}
-  {Full Implementation of the SR-GCWS-CS Algorithm (Biased Randomization, Route Cache, and Geometric Splitting) for the CVRP}
-  {Pure Biased-Randomized Clarke \& Wright Savings (BR-CWS) quickly improves on deterministic CWS. Individual routes still often keep interior crossings, and large instances suffer from combinatorial dilution of the savings. This paper reproduces the complete \emph{Simulation in Routing via the Generalized Clarke \& Wright Savings with Cache and Splitting} (SR-GCWS-CS) methodology of Juan et al.\ (2010, 2011). We implement its three published pillars in Python: (i) analytical $O(1)$ geometric biased randomization ($\beta = 0.25$), (ii) a \texttt{frozenset}-indexed \texttt{RouteCache} with open-path intra-route 2-opt, and (iii) \textbf{Geometric Splitting} into polar angular sectors radiating from the central depot. On eight Augerat and Christofides CVRPLIB benchmarks with up to 100 customers, the mean optimality gap falls from 5.74\% for deterministic CWS and 2.98\% for BR-CWS to 2.25\% with Cache only and \textbf{1.95\% (full SR-GCWS-CS with Cache + Splitting)} in 516.9~ms. The full method reaches \textbf{0.55\%} on \texttt{A-n32-k5}, \textbf{0.61\%} on \texttt{A-n38-k5}, and \textbf{0.45\%} on \texttt{B-n50-k7}, and it runs faster than unsplit cached BR-CWS.}
+  {SR-GCWS-CS for the CVRP: Biased Randomization, Cache, and Splitting}
+  {Biased-Randomized Clarke \& Wright Savings (BR-CWS) quickly improves on deterministic CWS, yet routes often retain internal crossings and savings become diluted on large instances. We reimplement in Python the complete \emph{Simulation in Routing via the Generalized Clarke \& Wright Savings with Cache and Splitting} (SR-GCWS-CS) method of Juan et al.\ (2010, 2011), which combines $O(1)$ geometric biased randomization ($\beta = 0.25$), a \texttt{frozenset}-keyed \texttt{RouteCache} with open-path intra-route 2-opt, and \textbf{Geometric Splitting} into angular sectors around the depot. On eight Augerat and Christofides CVRPLIB benchmarks with up to 100 customers, the mean gap decreases from 5.74\% for CWS and 2.98\% for BR-CWS to 2.25\% with the cache alone and \textbf{1.95\%} for full SR-GCWS-CS in 516.9~ms. The full method runs faster than cached BR-CWS without splitting and reaches \textbf{0.55\%} on \texttt{A-n32-k5}, \textbf{0.61\%} on \texttt{A-n38-k5}, and \textbf{0.45\%} on \texttt{B-n50-k7}.}
   {SR-GCWS-CS; biased-randomized algorithms; route cache; geometric splitting; intra-route 2-opt; CVRP}
 
 \section{Introduction and Selected Paper Context}
 
-Juan et al.~\cite{juan2010,juan2011} introduced the \textbf{SR-GCWS-CS} framework in their CVRP articles. It addresses three structural limitations of classical parallel CWS without relying on heavy, parameter-rich metaheuristics:
+Juan et al.~\cite{juan2010,juan2011} proposed \textbf{SR-GCWS-CS} to overcome three structural limitations of parallel CWS without resorting to a parameter-heavy metaheuristic:
 \begin{enumerate}
-  \item \textbf{Pillar 1, Biased Randomization:} replaces deterministic index-0 savings extraction with a skewed geometric draw ($\beta \in (0, 1)$). This diversifies route topologies while respecting the heuristic priority~\cite{grasas2017}.
-  \item \textbf{Pillar 2, Route Cache and Intra-Route 2-Opt:} stores the shortest 2-opt-polished sequence for every visited customer subset $K = \text{frozenset}(C)$ in an $O(1)$ hash table, so recurring clusters are upgraded instantly.
-  \item \textbf{Pillar 3, Geometric Splitting:} draws randomly rotated polar axes from depot~$0$ and partitions customers into $k \in \{2, 4\}$ angular sectors, either half-planes or quadrants. Each compact sub-problem is solved independently with BR-CWS, and the resulting routes go into the shared global \texttt{RouteCache}.
+  \item \textbf{Pillar 1, Biased Randomization:} rather than always selecting savings index-0, the algorithm samples from a geometric distribution ($\beta \in (0, 1)$), diversifying routes while respecting the heuristic ranking~\cite{grasas2017}.
+  \item \textbf{Pillar 2, Route Cache and Intra-Route 2-Opt:} an $O(1)$ hash table stores the shortest 2-opt sequence found for each customer subset $K = \text{frozenset}(C)$, so a recurring subset is upgraded immediately.
+  \item \textbf{Pillar 3, Geometric Splitting:} randomly rotated axes through depot~$0$ split the customers into $k \in \{2, 4\}$ sectors (half-planes or quadrants). BR-CWS solves each sector independently and stores the resulting routes in the shared \texttt{RouteCache}.
 \end{enumerate}
 
-We reproduce all three pillars of Juan et al.~\cite{juan2010,juan2011} in Python and measure what each one contributes on eight standard CVRPLIB benchmarks.
+We implement the three pillars of Juan et al.~\cite{juan2010,juan2011} in Python and enable them incrementally on eight CVRPLIB benchmarks to isolate the contribution of each.
 
 \section{Paper Implementation: SR-GCWS-CS with Cache and Geometric Splitting}
 
-Algorithm~1 formalizes the complete SR-GCWS-CS procedure of Juan et al.~\cite{juan2011}. Global cached BR-CWS iterations alternate with a Geometric Splitting pass every fourth iteration. Each pass chooses $k \in \{2, 4\}$ sectors and a random angular offset $\phi \sim \mathcal{U}[0, 2\pi)$. A sector contains roughly $n / k$ customers, so its local savings list shrinks by a factor of $k^2$. This cuts runtime and reduces distractions from cross-sector edges, and the compact, high-quality routes found in each sector feed the shared \texttt{RouteCache}.
+Algorithm~1 describes the full procedure of Juan et al.~\cite{juan2011}. Most iterations run cached BR-CWS on the whole instance, and every fourth iteration splits it into $k \in \{2, 4\}$ sectors with a random rotation $\phi \sim \mathcal{U}[0, 2\pi)$. Since each sector holds about $n / k$ customers, its savings list is $k^2$ times shorter, which speeds up the search and avoids distracting cross-sector edges. The compact routes found in each sector are added to the shared \texttt{RouteCache}.
 
 \begin{icsoalg}{Algorithm 1. Complete SR-GCWS-CS Algorithm (Juan et al., 2010, 2011).}
   \item \algkw{procedure} \algfn{SR-GCWS-CS}($\text{instance}, \beta, N_{\text{iter}}$)
@@ -39,7 +39,7 @@ Algorithm~1 formalizes the complete SR-GCWS-CS procedure of Juan et al.~\cite{ju
   \item \algkw{end procedure}
 \end{icsoalg}
 
-In our Python version of this architecture, \texttt{geometric\_split\_sectors} computes the polar angles $\theta_c = \operatorname{atan2}(y_c - y_0, x_c - x_0)$ in $O(n)$. \texttt{RouteCache} maps canonical \texttt{frozenset[int]} keys to 2-opt-polished \texttt{Route} objects with $O(1)$ lookup time. The boolean flag \texttt{use\_splitting} separates SR-GCWS-C (Cache only) from full SR-GCWS-CS (Cache + Splitting) under identical random streams. Listing~1 shows the core splitting and caching routines.
+In our implementation, \texttt{geometric\_split\_sectors} computes each customer's polar angle $\theta_c = \operatorname{atan2}(y_c - y_0, x_c - x_0)$ in $O(n)$, and \texttt{RouteCache} maps canonical \texttt{frozenset[int]} keys to 2-opt-improved \texttt{Route} objects with $O(1)$ lookup. The \texttt{use\_splitting} flag switches between SR-GCWS-C (Cache only) and full SR-GCWS-CS (Cache + Splitting) under the same random stream. Listing~1 shows the splitting and caching routines.
 
 \begin{icsocode}[caption={Implementation of Pillars 2 and 3 of Juan et al.\ (2011): polar Geometric Splitting and \texttt{RouteCache}.}]
 def geometric_split_sectors(instance: CVRPInstance, num_sectors: int, angle_offset: float) -> list[list[int]]:
@@ -64,11 +64,11 @@ class RouteCache:
 
 \section{Computational Experiments and Pillar Ablation}
 
-We compared deterministic CWS, pure BR-CWS, SR-GCWS-C (Cache only), and full SR-GCWS-CS (Cache + Geometric Splitting) on eight CVRPLIB benchmarks. All runs used a matched 400-iteration budget with $\beta = 0.25$ and seed~42. Results appear in Table~\ref{tab:srgcws} and Figures~\ref{fig:srgcws_figs}--\ref{fig:srgcws_e51}.
+We compared deterministic CWS, BR-CWS, SR-GCWS-C (Cache only), and full SR-GCWS-CS (Cache + Geometric Splitting) on eight CVRPLIB benchmarks under the same 400-iteration budget, with $\beta = 0.25$ and seed~42 (Table~\ref{tab:srgcws}, Figures~\ref{fig:srgcws_figs}--\ref{fig:srgcws_e51}).
 
 \begin{table}[H]
 \centering
-\caption{Progressive evaluation of the three SR-GCWS-CS pillars on eight CVRPLIB benchmarks ($\beta = 0.25$, 400 iters, seed 42).}
+\caption{Incremental evaluation of the SR-GCWS-CS pillars on eight CVRPLIB instances ($\beta = 0.25$, 400 iters, seed 42).}
 \label{tab:srgcws}
 \footnotesize
 \setlength{\tabcolsep}{3.6pt}
@@ -92,27 +92,27 @@ We compared deterministic CWS, pure BR-CWS, SR-GCWS-C (Cache only), and full SR-
 \end{tabular}
 \end{table}
 
-Adding the three pillars of Juan et al.~\cite{juan2011} lowers the mean optimality gap step by step, from 5.74\% (CWS) and 2.98\% (BR-CWS) to 2.25\% (Cache only) and \textbf{1.95\% (full SR-GCWS-CS)}. The full method is also \textbf{12.8\% faster} than unsplit SR-GCWS-C, 516.9~ms against 593.1~ms, because the sector sub-problems shrink the savings lists quadratically. Geometric Splitting brings the gap down to \textbf{0.55\%} on \texttt{A-n32-k5} (788.34 vs.\ BKS 784) and \textbf{0.61\%} on \texttt{A-n38-k5} (734.44 vs.\ BKS 730). On \texttt{E-n51-k5} it keeps the optimal 5-vehicle fleet size (Figure~\ref{fig:srgcws_e51}).
+Each pillar of Juan et al.~\cite{juan2011} reduces the mean gap, from 5.74\% for CWS to 2.98\% for BR-CWS, 2.25\% with the cache only, and \textbf{1.95\%} for full SR-GCWS-CS. Because sector savings lists shrink quadratically, the full method is also \textbf{12.8\% faster} than SR-GCWS-C (516.9~ms vs.\ 593.1~ms). Geometric Splitting lowers the gap to \textbf{0.55\%} on \texttt{A-n32-k5} (788.34 vs.\ BKS 784) and \textbf{0.61\%} on \texttt{A-n38-k5} (734.44 vs.\ BKS 730), and preserves the optimal 5-vehicle fleet on \texttt{E-n51-k5} (Figure~\ref{fig:srgcws_e51}).
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.47\linewidth]{../figures/convergence_A-n80-k10.png}
   \hfill
   \includegraphics[width=0.45\linewidth]{../figures/sr_gcws_A-n80-k10.png}
-  \caption{Left: convergence of BR-CWS, SR-GCWS-C, and full SR-GCWS-CS on \texttt{A-n80-k10}. Right: 10-vehicle SR-GCWS-CS solution on \texttt{A-n80-k10} (cost 1,792.51, 1.67\% gap).}
+  \caption{Convergence of the three variants on \texttt{A-n80-k10} (left) and the 10-vehicle SR-GCWS-CS plan for \texttt{A-n80-k10} (right, cost 1,792.51, 1.67\% gap).}
   \label{fig:srgcws_figs}
 \end{figure}
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.46\linewidth]{../figures/sr_gcws_E-n51-k5.png}
-  \caption{Full SR-GCWS-CS solution on \texttt{E-n51-k5} (cost 546.43, gap 4.88\%). It uses the optimal 5 vehicles, against 6 in deterministic CWS.}
+  \includegraphics[width=0.54\linewidth]{../figures/sr_gcws_E-n51-k5.png}
+  \caption{SR-GCWS-CS on \texttt{E-n51-k5} (cost 546.43, gap 4.88\%) with the optimal 5 vehicles, against 6 for CWS.}
   \label{fig:srgcws_e51}
 \end{figure}
 
 \section{Conclusions}
 
-The complete Python implementation of SR-GCWS-CS validates all three pillars of Juan et al.~\cite{juan2010,juan2011}. Together, $O(1)$ geometric biased randomization, hash-based route caching with intra-route 2-opt, and polar Geometric Splitting bring the mean gap on the eight CVRPLIB instances to 1.95\% in 0.52~s. This outperforms both pure BR-CWS and cache-only execution in quality and speed.
+Our implementation validates the three pillars of Juan et al.~\cite{juan2010,juan2011}. Geometric sampling in $O(1)$, a hashed cache of 2-opt-improved routes, and polar splitting together reach a 1.95\% mean gap across the eight CVRPLIB instances in 0.52~s, outperforming both BR-CWS and the cache-only variant in quality and speed.
 
 \begin{icsorefs}
   \bibitem{juan2010} Juan, A.A.; Faulin, J.; Ruiz, R.; Barrios, B.; Caball\'e, S. The SR-GCWS hybrid algorithm for solving the capacitated vehicle routing problem. \textit{Appl.\ Soft Comput.} \textbf{2010}, \textit{10}(1), 215--224.
