@@ -56,11 +56,3 @@
     \def\icso@keys{}%
     \@for\icso@key:=#1\do{\edef\icso@keys{\ifx\icso@keys\@empty\else\icso@keys,\fi\theicsopaper:\expandafter\@firstofone\icso@key\@empty}}%
     \expandafter\icso@cite\expandafter{\icso@keys}}}
-
-% \slides{file}{from}{to}: class slides, three per page
-\newcounter{icsoslide}
-\newcommand{\slides}[3]{%
-  \setcounter{icsoslide}{#2}%
-  \loop
-    \par\vspace{5pt}\noindent\hfil{\setlength{\fboxsep}{0pt}\color{rulegray}\fbox{\includegraphics[page=\value{icsoslide},width=0.79\linewidth]{#1}}}\par
-  \ifnum\value{icsoslide}<#3\relax\stepcounter{icsoslide}\repeat}

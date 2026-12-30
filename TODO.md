@@ -9,7 +9,7 @@ Seguimiento interno de todas las actividades del curso *Metaheuristic Optimizati
 - **Borja Albert Gramaje (A, `@b0rxx`)** — **13/13 actividades + 2 papers extra = 15 PDFs** (`DONE` al 100% en programación, opcionales de programación y resumen INFORMS; pendiente: feedback personal obligatorio de Act. 25 y 2 presentaciones opcionales).
 - **Erik Chao (B)** — **16/16 actividades con paper PDF** (`DONE` en B1, B2 y B3; pendiente: feedback personal obligatorio de Act. 25 y 2 opcionales de vídeo/presentación).
 - **Presentación conjunta** — [`presentations/learnh-vrp-dyn/`](presentations/learnh-vrp-dyn/) (`DONE`, Borja Albert Gramaje y Erik Chao).
-- **Informe conjunto** — [`informe_borja_erik.pdf`](informe_borja_erik.pdf) (105 págs., 31 papers + diapositivas Act. 8 + presentación conjunta; todos los `.tex` con autoría conjunta **Borja Albert Gramaje y Erik Chao**; se recompila con `tectonic informe_borja_erik.tex`).
+- **Informe conjunto** — [`informe_borja_erik.pdf`](informe_borja_erik.pdf) (100 págs., 31 papers + diapositivas Act. 8 + presentación conjunta; todos los `.tex` con autoría conjunta **Borja Albert Gramaje y Erik Chao**; se recompila con `tectonic informe_borja_erik.tex`).
 
 ---
 
@@ -37,7 +37,7 @@ Seguimiento interno de todas las actividades del curso *Metaheuristic Optimizati
 
 ## Presentaciones realizadas
 
-- [x] **`DONE` · Learnheuristics en VRP con entradas dinámicas** · [`presentations/learnh-vrp-dyn/`](presentations/learnh-vrp-dyn/) · [`paper.pdf`](presentations/learnh-vrp-dyn/paper.pdf) · [diapositivas](presentations/learnh-vrp-dyn/presentation.pdf) — Replicación de Arnau, Juan & Serra (2018) (CWS voraz, BR-CWS, D-BR-CWS caja negra + regresión lineal + versión Numba sobre 30 instancias CVRPLIB). Autores: **Borja Albert Gramaje y Erik Chao**.
+- [x] **`DONE` · Learnheuristics en VRP con entradas dinámicas** · [`presentations/learnh-vrp-dyn/`](presentations/learnh-vrp-dyn/) · [`report/paper.pdf`](presentations/learnh-vrp-dyn/report/paper.pdf) · [artículo original](presentations/learnh-vrp-dyn/paper.pdf) · [diapositivas](presentations/learnh-vrp-dyn/presentation.pdf) — Replicación de Arnau, Juan & Serra (2018) (CWS voraz, BR-CWS, D-BR-CWS caja negra + regresión lineal + versión Numba sobre 30 instancias CVRPLIB). Autores: **Borja Albert Gramaje y Erik Chao**.
 
 ---
 

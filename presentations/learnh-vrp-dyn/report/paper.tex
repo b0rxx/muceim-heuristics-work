@@ -1,0 +1,131 @@
+\documentclass[9.5pt]{article}
+\usepackage{../../../shared/paper/icso_paper}
+
+\begin{document}
+
+\icsoheader
+  {Class presentation}
+  {Learnheuristics for the Vehicle Routing Problem with Dynamic Inputs: A Replication of Arnau, Juan and Serra (2018) with Two-Way Merges and 2-opt}
+  {Delivery routes are usually planned as if the cost of each road were fixed, although it depends on how loaded the vehicle is. Arnau et al.\ (2018) study this case, in which the real cost of a route is only known once it is completed. Their learnheuristic builds the routes with a biased-randomized savings heuristic while a linear model learns the costs. We replicate it on the same 30 CVRPLIB instances. In the article, ignoring the load makes the routes 12.02\% more expensive; in our faithful version (v1) the difference is 3.60\%. We then add two changes, evaluating each merge in both directions and a final 2-opt search, and this version (v2) lowers the real cost by another 6.02\%. A control experiment shows that much of the gain can also be reached by repairing the static routes at the end, although v2 is still 3.13\% cheaper.}
+  {learnheuristics; vehicle routing; dynamic inputs; biased randomization; 2-opt}
+
+\section{Introduction}
+
+In the capacitated vehicle routing problem (CVRP), the cost of going from one customer to another is known before planning. Arnau et al.~\cite{arnau2018} drop this assumption. In their version the cost of an edge depends on the load that the vehicle carries through it, so it depends on the routes themselves and cannot be written in a table beforehand. The planner only sees the real cost of a route after building it.
+
+Their answer is a learnheuristic, a metaheuristic that calls a learning model while it builds the solution. Each finished route is an observation, the model is updated with it, and its predictions guide the next decisions. We presented the article in class and replicated its main experiment. The replication left us with two questions that the article does not discuss: whether the direction of a route matters, and how much of the improvement comes from learning during the construction.
+
+\section{Problem Description}
+
+A depot~0 serves $n$ customers with demands $d_i$ using identical vehicles of capacity $C$. Every customer is visited once and no route may exceed $C$. Let $c_{ij}=c_{ji}$ be the average cost of edge $(i,j)$, here the Euclidean distance. The real cost of traversing it in route $k$ is
+\begin{equation}
+  c^*_{ij} = c_{ij}\left(\tfrac{1}{2} + \frac{Q_i^k}{C} + \epsilon\right), \qquad \epsilon \sim U[-10^{-3}, 10^{-3}],
+  \label{eq:bb}
+\end{equation}
+where $Q_i^k$ is the load when the vehicle leaves node $i$. An edge therefore costs half its distance with an empty vehicle and one and a half times with a full one. The algorithm does not know~(\ref{eq:bb}), which acts as a \textit{black box} that only returns the real cost of a complete route. The objective is to minimize the sum of these real costs.
+
+\textbf{Direction.} We assume deliveries, so the vehicle leaves full and returns empty. Under this assumption a route and its reverse have the same length but different costs. Take $C=100$, customers $A$ and $B$ with demands 60 and 10, and distances $c_{0A}=c_{AB}=10$ and $c_{B0}=30$. The route $0\to A\to B\to 0$ costs 33, while $0\to B\to A\to 0$ costs 46, because it carries the heavy order along the longest edge.
+
+\section{The Learnheuristic}
+
+The construction starts from the savings heuristic of Clarke and Wright~\cite{clarke1964}, with one route per customer and merges in decreasing order of savings. Biased randomization~\cite{juan2011,grasas2017} replaces the best merge with the one in position $r$ of the sorted list, drawn with probability proportional to $p(1-p)^{r}$. Repeating the construction gives many different solutions, and the cheapest one is kept.
+
+The dynamic version adds a \textit{white box}, a linear regression that predicts the cost of a route from its distance and its load:
+\begin{equation}
+  \widehat{c}(R) = b_0 \sum_{e\in R} c_e + b_1 \sum_{e\in R} \frac{c_e\,Q_e}{C}.
+  \label{eq:wb}
+\end{equation}
+The saving of a merge is then the real cost of the two current routes minus the predicted cost of the merged one, and the list is recomputed after every merge because both the routes and the model have changed (Algorithm~1). If the model learns~(\ref{eq:bb}) correctly, $b_0=1/2$ and $b_1=1$.
+
+\begin{icsoalg}{Algorithm 1. One construction of the learnheuristic. Lines 3 (second direction) and 10 are our additions (v2).}
+  \item solution $\leftarrow$ one route $0\to i\to 0$ per customer, with its real cost \algcmt{black box}
+  \item \algkw{for} each pair of route ends $(i,j)$ \algkw{do} \algcmt{compute the savings}
+  \item \quad predict the merged route $\dots i\,|\,j\dots$ and also its reverse $\dots j\,|\,i\dots$; keep the cheaper \algcmt{white box}
+  \item \quad saving $\leftarrow$ real cost of both routes $-$ predicted cost of the merged route
+  \item \algkw{while} the list of positive savings is not empty \algkw{do}
+  \item \quad take the edge in position $r \sim \mathrm{Geom}(p)$ and delete it from the list
+  \item \quad \algkw{if} the merge is feasible \algkw{then}
+  \item \quad\quad merge the routes; get the real cost of the new route \algcmt{black box}
+  \item \quad\quad update the regression with this observation; recompute the savings (lines 2--4)
+  \item apply 2-opt to each route using predicted costs; get the real cost of the routes that change
+  \item \algkw{return} solution
+\end{icsoalg}
+
+\section{Our Implementation}
+
+We wrote the algorithm in Python on top of the \code{Node}, \code{Edge}, \code{Route} and \code{Solution} classes of the course. Version v1 follows the two algorithms of the article. Where the article gives no detail we had to choose: only merged routes are used as training data, the noise is drawn again for every edge and every call, and merges with a negative saving are discarded, as in the classical heuristic. As in the article, the regression stops being updated once it has 500 observations.
+
+Version v2 adds two changes. The first one predicts each merge in both directions, which is almost free: in a route with total load $D$, reversing it turns the load of each edge into $D-Q_e$, so the second sum in~(\ref{eq:wb}) follows from the first one without visiting the route again (Listing~\ref{lst:savings}). The second one is a 2-opt search on each finished route. Here the usual shortcut of comparing only the two edges that change is not valid, since reversing a segment also changes the load on all its edges, and each candidate route is evaluated completely.
+
+\begin{icsocode}[caption={Savings of all pairs of route ends at once, with the merged route in both directions.},label={lst:savings}]
+dist, w = merge_routes(i_route, j_route)                      # sum c_e and sum c_e Q_e of  ... i | j ...
+w_rev = (i_route.demand + j_route.demand) * dist - w          # the same route reversed:     ... j | i ...
+ij_cost, ji_cost = white_box.predict_cost(dist, w), white_box.predict_cost(dist, w_rev)
+forward = ij_cost <= ji_cost
+merged_predicted_cost = np.where(forward, ij_cost, ji_cost)
+route_savings = i_route.cost + j_route.cost - merged_predicted_cost
+\end{icsocode}
+
+Recomputing the savings after each merge is the slow part, so all pairs are evaluated together with NumPy. A second version compiled with Numba returns the same costs in the 30 instances and halves the time of v2, from 504~s to 249~s.
+
+\section{Computational Experiments}
+
+\textbf{Setup.} We use the 30 CVRPLIB instances of the article, with 21 to 199 customers and unrounded Euclidean distances. Each method runs 100 constructions with each of 5 seeds and $p=0.2$, and we keep the best solution; the article uses 30 seeds and does not report the number of constructions. The \textit{static} approach is the same heuristic without learning. It plans with distances, and its routes are then charged with~(\ref{eq:bb}). As in the article, SRC is this static real cost, DRC is the real cost of the dynamic approach, and the gap is $(\mathrm{SRC}-\mathrm{DRC})/\mathrm{DRC}$.
+
+\textbf{Replication.} Learning works as described. The coefficients end at $b_0\approx0.5$ and $b_1\approx1$ in every instance and the predicted cost of the final solution matches the real one, with an average gap of 0.00\% as in the article. The static approach is again more expensive, but by less: 3.60\% on average with v1, compared with 12.02\% (Table~\ref{tab:sets}). It is also not worse everywhere, since it beats v1 in 3 of the 30 instances. The likely reason is the load. In the article the real cost of the static routes is always above their distance, by 7\% to 20\%, while in ours the ratio goes from 0.82 to 1.03. Their black box charges more than ours, and the text does not give enough detail to know why.
+
+\begin{table}[H]
+\centering
+\caption{Averages by instance set. Left: gap of the static approach with respect to the dynamic one. Right: change in real cost with respect to the static routes (negative is cheaper). The last column repairs the static routes with 2-opt.}
+\label{tab:sets}
+\footnotesize
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+ & & \multicolumn{3}{c}{Static vs.\ dynamic gap (\%)} & Static & \multicolumn{4}{c}{Learnheuristic vs.\ static (\%)} & Static \\
+\cmidrule(lr){3-5}\cmidrule(lr){7-10}
+Set & Inst. & Article & v1 & v2 & real cost & v1 & directions & 2-opt & v2 & + 2-opt (\%) \\
+\midrule
+A & 7 & 11.99 & 4.17 & 10.98 & 1143.34 & $-$3.89 & $-$8.08 & $-$8.45 & $-$9.78 & $-$7.72 \\
+B & 6 & 16.20 & 3.49 & 8.22 & 922.12 & $-$3.31 & $-$5.80 & $-$7.15 & $-$7.53 & $-$6.45 \\
+E & 8 & 9.16 & 3.85 & 11.12 & 707.64 & $-$3.60 & $-$8.64 & $-$7.61 & $-$9.89 & $-$6.13 \\
+F & 1 & 4.67 & 1.05 & 10.20 & 1168.47 & $-$1.04 & $-$6.19 & $-$6.13 & $-$9.25 & $-$5.23 \\
+M & 2 & 12.07 & $-$0.08 & 9.42 & 1080.26 & 0.12 & $-$6.09 & $-$5.33 & $-$8.55 & $-$3.80 \\
+P & 6 & 12.92 & 4.38 & 10.66 & 715.41 & $-$4.14 & $-$8.63 & $-$7.10 & $-$9.53 & $-$5.46 \\
+\midrule
+\textbf{Average} & 30 & \textbf{12.02} & \textbf{3.60} & \textbf{10.27} & 893.95 & $-$3.38 & $-$7.69 & $-$7.41 & \textbf{$-$9.21} & $-$6.25 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Our changes.} Version v2 is cheaper than v1 in all 30 instances, by 6.02\% on average. Each change alone gives a large part of that, 4.45\% for the two directions and 4.16\% for 2-opt. The gains overlap because reversing a whole route is also a 2-opt move. Figure~\ref{fig:routes} shows the instance with the largest gap. The dynamic solution uses one more route and travels 3.4\% more distance, but the vehicles go on average at 33\% of their capacity instead of 51\%, and that makes it cheaper. Over the whole set, v2 uses more routes than the static approach in 19 instances and never fewer.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.70\linewidth]{../figures/plots/paper_routes.png}
+  \caption{Best static and dynamic (v2) solutions of A-n38-k5. The square is the depot and the line is thicker when the vehicle carries more load.}
+  \label{fig:routes}
+\end{figure}
+
+\textbf{How much is learning?} The static approach never considers the load, so part of the gap could be closed without any learning. As a control, we took the best static solution of each instance and applied the same 2-opt with the exact cost function. This repair alone lowers the real cost by 6.25\% and beats v1 in 27 of the 30 instances. Version v2 is still 3.13\% cheaper than the repaired routes and wins in 29 instances. We read this difference as the value of knowing the load while the customers are being grouped into routes, which 2-opt cannot change afterwards.
+
+\textbf{Best-known solutions.} Figure~\ref{fig:gaps} compares the methods with the best-known solutions (BKS) of CVRPLIB, charged with the same black box and each route in its cheaper direction. The static routes are 6.59\% more expensive and v1 2.91\%, while v2 is 3.32\% cheaper and improves on the BKS in 28 instances. This does not contradict the BKS, which minimize distance and not the cost with load.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.94\linewidth]{../figures/plots/paper_gaps.png}
+  \caption{Real cost of each method with respect to the routes of the BKS (negative is cheaper).}
+  \label{fig:gaps}
+\end{figure}
+
+\section{Conclusions}
+
+The main conclusion of the article holds in our replication: when the decisions change the costs, planning with predicted costs is better than planning with fixed ones. The size of the effect does not hold, and it depends on details that the article leaves open, mainly how the load is measured and in which direction each route is driven. Considering both directions costs almost nothing and gave more than the original learning step. The case is also favorable to the method, because a linear model is learning a linear function with very little noise. The next test should be a nonlinear black box, where the regression could fail and a different learner would be needed.
+
+\begin{icsorefs}
+\bibitem{arnau2018} Arnau, Q.; Juan, A.A.; Serra, I. On the use of learnheuristics in vehicle routing optimization problems with dynamic inputs. \textit{Algorithms} \textbf{2018}, \textit{11}(12), 208.
+\bibitem{clarke1964} Clarke, G.; Wright, J.W. Scheduling of vehicles from a central depot to a number of delivery points. \textit{Oper.\ Res.} \textbf{1964}, \textit{12}(4), 568--581.
+\bibitem{juan2011} Juan, A.A.; Faulin, J.; Jorba, J.; Riera, D.; Masip, D.; Barrios, B. On the use of Monte Carlo simulation, cache and splitting techniques to improve the Clarke and Wright savings heuristics. \textit{J.\ Oper.\ Res.\ Soc.} \textbf{2011}, \textit{62}(6), 1085--1097.
+\bibitem{grasas2017} Grasas, A.; Juan, A.A.; Faulin, J.; de Armas, J.; Ramalhinho, H. Biased randomization of heuristics using skewed probability distributions: a survey and some applications. \textit{Comput.\ Ind.\ Eng.} \textbf{2017}, \textit{110}, 216--228.
+\end{icsorefs}
+
+\end{document}

@@ -5,7 +5,7 @@
   <p>
     <img src="https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.11" />
     <img src="https://img.shields.io/badge/Papers-31_PDFs_(3_pp.)-111111?style=flat-square" alt="31 Papers" />
-    <img src="https://img.shields.io/badge/Joint_Report-105_pages-333333?style=flat-square" alt="Joint Report 105 pages" />
+    <img src="https://img.shields.io/badge/Joint_Report-100_pages-333333?style=flat-square" alt="Joint Report 100 pages" />
     <img src="https://img.shields.io/badge/pytest-78%2F78_passing-0A9EDC?style=flat-square&logo=pytest&logoColor=white" alt="pytest 78/78 passing" />
     <img src="https://img.shields.io/badge/Ruff-0_errors-242424?style=flat-square&logo=ruff&logoColor=white" alt="Ruff 0 errors" />
     <img src="https://img.shields.io/badge/LaTeX-Tectonic-008080?style=flat-square&logo=latex&logoColor=white" alt="LaTeX Tectonic" />
@@ -23,9 +23,9 @@
 
 | What to inspect | Path | Description |
 |-----------------|------|-------------|
-| **Unified Joint Report (PDF)** | [`informe_borja_erik.pdf`](informe_borja_erik.pdf) | **105 pages**: cover, table of contents by topic, all **31 papers** (29 course activities + INFORMS TS summary + DEAP TOP extension), Act. 8 slides, and the joint class presentation. |
+| **Unified Joint Report (PDF)** | [`informe_borja_erik.pdf`](informe_borja_erik.pdf) | **100 pages**: cover, table of contents by topic, all **31 papers** (29 course activities + INFORMS TS summary + DEAP TOP extension), Act. 8 slides, and the joint class presentation. |
 | **Joint Report LaTeX Source** | [`informe_borja_erik.tex`](informe_borja_erik.tex) | Compiles directly from each activity's `report/paper.tex` via [`shared/paper/icso_report.sty`](shared/paper/icso_report.sty) with zero duplicated prose. |
-| **Joint Class Presentation** | [`presentations/learnh-vrp-dyn/`](presentations/learnh-vrp-dyn/) | Replication of Arnau, Juan & Serra (2018) on 30 CVRPLIB instances ([`paper.pdf`](presentations/learnh-vrp-dyn/paper.pdf), [`presentation.pdf`](presentations/learnh-vrp-dyn/presentation.pdf), Python + Numba code). |
+| **Joint Class Presentation** | [`presentations/learnh-vrp-dyn/`](presentations/learnh-vrp-dyn/) | Replication of Arnau, Juan & Serra (2018) on 30 CVRPLIB instances ([`report/paper.pdf`](presentations/learnh-vrp-dyn/report/paper.pdf), [`presentation.pdf`](presentations/learnh-vrp-dyn/presentation.pdf), Python + Numba code). |
 | **Shared SOLID Core** | [`shared/`](shared/) | Reusable interfaces, biased randomization ($O(1)$ geometric & triangular), benchmark fetchers, 11 problem/algorithm packages, and LaTeX templates. |
 | **Internal Team Tracking** | [`TODO.md`](TODO.md) · [`exercises.md`](exercises.md) | Activity checklist and detailed sub-task breakdown across the 29 course activities (2026–27 syllabus). |
 
@@ -84,7 +84,7 @@ flowchart LR
   Alg --> Routing["Routing & Metaheuristics<br/>01b · 02b · 03a · 03c · 04 · 05 · 06 · 11/ga-*"]
   Alg --> SimX["Modeling, Scheduling, Simulation & X-Heuristics<br/>01a · 01d · 02a · 03a · 05 · 07 · 08 · 09 · 10 · 11/agile · 12"]
   Alg -.-> Tests["tests/<br/>78 offline pytest cases + ruff"]
-  Routing --> Report["informe_borja_erik.pdf<br/>(105 pp. via icso_report.sty)"]
+  Routing --> Report["informe_borja_erik.pdf<br/>(100 pp. via icso_report.sty)"]
   SimX --> Report
 ```
 
@@ -92,7 +92,7 @@ flowchart LR
 
 ```text
 work-papers/
-├── informe_borja_erik.pdf        # Unified submission report (105 pages)
+├── informe_borja_erik.pdf        # Unified submission report (100 pages)
 ├── informe_borja_erik.tex        # Master LaTeX file importing each report/paper.tex
 ├── README.md                     # Repository overview and navigation guide
 ├── TODO.md                       # Internal team checklist
@@ -177,7 +177,7 @@ All unit and integration tests run 100% offline using minimal fixtures in `tests
   ```bash
   tectonic 04/pjs-top/report/paper.tex
   ```
-- **Recompile the 105-page unified report**:
+- **Recompile the 100-page unified report**:
   ```bash
   tectonic informe_borja_erik.tex
   ```
