@@ -1,4 +1,0 @@
-gamma,cars,rsus,opt_cost,opt_active_rsus,opt_time_ms,greedy_cost,ao_cost,ao_active_rsus,ao_wall_clock_ms,gap_greedy_opt_pct,gap_ao_opt_pct,speedup_vs_milp
-10,50,16,140.5335,12,25.86,140.5335,140.5335,12,0.056,0.0,0.0,462.0
-30,50,16,348.6004,12,14.52,348.6004,348.6004,12,0.098,-0.0,-0.0,148.0
-50,50,16,553.2152,15,14.09,553.2152,553.2152,15,0.054,0.0,0.0,261.6
