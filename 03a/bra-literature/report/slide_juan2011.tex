@@ -16,13 +16,13 @@
 \vspace{0.6em}
 \footnotesize
 \begin{minipage}[t]{0.52\linewidth}
-\textbf{Problem.} Capacitated vehicle routing: serve all customers from one depot with capacitated vehicles at minimum distance.
+\textbf{Problem.} In the CVRP, vehicles of limited capacity serve all customers from one depot at minimum distance.
 
 \medskip
-\textbf{Biased randomization of CWS.} At every merge, the edge is drawn from the sorted savings list with a \textbf{geometric} distribution whose parameter is itself drawn from $U(a,b)$: thousands of different ``good'' CWS solutions in seconds.
+\textbf{Biased randomization of CWS.} At every merge, the edge is drawn from the sorted savings list with a geometric distribution whose parameter is itself drawn from $U(a,b)$. This gives thousands of different ``good'' CWS solutions in seconds.
 
 \medskip
-\textbf{Two accelerators.} \emph{Cache}: a hash table keeps the best order found for every set of nodes served by one route, and reuses it (learning from the past). \emph{Splitting}: 56 geometric policies divide the best solution into regions solved again as smaller VRPs (divide and conquer).
+\textbf{Two accelerators.} The \emph{cache} is a hash table that keeps the best order found for every set of nodes served by one route and reuses it (learning from the past). In the \emph{splitting}, 56 geometric policies divide the best solution into regions that are solved again as smaller VRPs (divide and conquer).
 \end{minipage}
 \hfill\begin{minipage}[t]{0.45\linewidth}
 \textbf{Experiments.} 33 classical CVRP benchmarks (sets A, B, E, F, M, P; 63 nodes on average), multi-threaded C implementation.
@@ -39,7 +39,7 @@ Average time & 29~s \\
 \end{tabular}
 
 \medskip
-\textbf{Take-away.} BR turns the classical savings heuristic into a fast, parallelizable metaheuristic with almost no tuning; memory and decomposition make it competitive with SA, TS, GA or ACO.
+\textbf{Take-away.} BR turns the classical savings heuristic into a fast, parallelizable metaheuristic with almost no tuning. Memory and decomposition make it competitive with SA, TS, GA or ACO.
 \end{minipage}
 
 \end{document}

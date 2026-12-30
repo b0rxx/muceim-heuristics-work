@@ -1,0 +1,115 @@
+% Joint report: every course paper by topic plus the class presentations.
+% Build from this folder with: tectonic informe_borja_erik.tex
+% informe_borja.tex defines \soloborja and loads this same file, which adds his individual presentation.
+\documentclass{article}
+\usepackage{shared/paper/icso_report}
+\newcommand{\borja}{Borja Albert Gramaje}
+\newcommand{\erik}{Erik Chao}
+
+\begin{document}
+\begin{titlepage}
+  \centering
+  \vspace*{4.2cm}
+  {\small\itshape\color{icsogray} Master's Degree in MUCEIM --- Universitat Polit\`ecnica de Val\`encia (UPV)\par}
+  \vspace{1.1cm}
+  {\color{icsoblack}\rule{\linewidth}{0.9pt}\par}
+  \vspace{0.7cm}
+  {\fontsize{25}{30}\selectfont\bfseries Metaheuristic Optimization\par}
+  \vspace{0.35cm}
+  {\Large Heuristic Algorithms in Transport and Finance\par}
+  \vspace{0.35cm}
+  {\large Homework and Lab Report (TRA + LAB)\par}
+  \vspace{0.7cm}
+  {\color{icsoblack}\rule{\linewidth}{0.9pt}\par}
+  \vspace{1.4cm}
+  \ifdefined\soloborja
+    {\Large\bfseries\borja\par}
+    \vspace{0.35cm}
+    {\normalsize Team: \borja\ \& \erik\par}
+  \else
+    {\Large\bfseries\borja\par\vspace{0.2cm}\erik\par}
+  \fi
+  \vspace{1.4cm}
+  {\normalsize Prof.\ Dr.\ Angel A.\ Juan\par\vspace{0.15cm}Academic year 2026--27 --- December 2026\par}
+  \vfill
+  \begin{minipage}{0.84\linewidth}\small\centering\color{icsogray}
+    The papers follow the order of the course topics, and each one names the team member who led it.
+    \ifdefined\soloborja The last two items are the class presentations: one by the team and one by \borja\ alone.\else
+    The last item is the class presentation we gave together.\fi
+  \end{minipage}
+  \vspace*{1cm}
+\end{titlepage}
+
+\setcounter{page}{2}
+\renewcommand{\icsotopic}{Contents}
+\section*{Contents}
+\makeatletter\@starttoc{toc}\makeatother
+
+\topic{Topic 01a}{Optimization Modeling 101}
+\paper{Act.~1}{\erik}{01a/portfolio-qp/report}{paper}
+\topic{Topic 01b}{Metaheuristic Optimization}
+\paper{Act.~2}{\borja}{01b/greedy-tsp/report}{paper}
+\topic{Topic 01d}{Modern X-Heuristics}
+\paper{Act.~3}{\erik}{01d/x-heuristics-review/report}{paper}
+\topic{Topic 02a}{Random Search}
+\paper{Act.~4}{\erik}{02a/knapsack-rs-greedy/report}{paper}
+\topic{Topic 02b}{VRP and CWS Heuristic}
+\paper{Act.~5}{\borja}{02b/cws-vrp/report}{paper}
+\topic{Topic 03a}{Biased-Randomized Algorithms}
+\paper{Act.~6}{\borja}{03a/bra-analysis/report}{paper}
+\paper{Act.~7}{\borja}{03a/bra-tsp/report}{paper}
+\paper{Act.~8}{\erik}{03a/bra-literature/report}{paper}
+\topic{Topic 03c}{BRAs Selected Applications}
+\paper{Act.~9}{\borja}{03c/bra-selected-app/report}{paper}
+\topic{Topic 04}{GRASP and PJS Heuristic TOP}
+\paper{Act.~10}{\borja}{04/grasp-tsp/report}{paper}
+\paper{Act.~11}{\borja}{04/pjs-top/report}{paper}
+\topic{Topic 05}{ILS, TS and NEH Heuristic PFSP}
+\paper{Act.~12}{\borja}{05/ils-tsp/report}{paper}
+\paper{Act.~13}{\borja}{05/ts-tsp/report}{paper}
+\paper{Act.~13}{\borja}{05/ts-tsp/report}{informs_ts_summary}
+\paper{Act.~14}{\erik}{05/pfsp-neh/report}{paper}
+\topic{Topic 06}{Recent Applications of BRAs}
+\paper{Act.~15}{\borja}{06/grasp-ils-bra/report}{paper}
+\topic{Topic 07}{Simulation Modeling 101}
+\paper{Act.~16}{\erik}{07/sim-intro-summary/report}{paper}
+\paper{Act.~17}{\erik}{07/input-modeling/report}{paper}
+\paper{Act.~18}{\erik}{07/mcs-spreadsheet/report}{paper}
+\paper{Act.~19}{\erik}{07/des-simulation/report}{paper}
+\topic{Topic 08}{Simheuristics Theory \& Practice}
+\paper{Act.~20}{\erik}{08/simheuristics/report}{paper}
+\topic{Topic 09}{Learnheuristics}
+\paper{Act.~21}{\erik}{09/learnheuristics/report}{paper}
+\topic{Topic 10}{Discrete-Event Heuristics}
+\paper{Act.~22a}{\erik}{10/deh/report}{paper}
+\topic{Topic 11}{Agile Optimization}
+\paper{Act.~22b}{\erik}{11/agile-optimization/report}{paper}
+\topic{Topic 12}{Genetic Algorithms I}
+\paper{Act.~23}{\erik}{12/ga-onemax/report}{paper}
+\paper{Act.~24}{\erik}{12/ga-knapsack/report}{paper}
+\paper{Act.~25}{\erik}{12/ga-portfolio/report}{paper}
+\topic{Topic 13}{Genetic Algorithms II}
+\paper{Act.~26}{\borja}{11/ga-tsp/report}{paper}
+\paper{Act.~27}{\borja}{11/ga-vrp-deap/report}{paper}
+\paper{Act.~28}{\borja}{11/ga-cvrp-custom/report}{paper}
+\paper{Act.~28}{\borja}{11/ga-top-deap/report}{paper}
+
+\topic{Class Presentations}{Paper Replications}
+\begingroup
+\startpaper{Team}{\borja\ \& \erik}
+\icsoheader
+  {Class presentation}
+  {Learnheuristics for the Vehicle Routing Problem with Dynamic Inputs: A Presentation and Replication of Arnau, Juan and Serra (2018)}
+  {Delivery routes are usually planned as if the price of each road were fixed, although in fact it depends on how loaded the vehicle is. Arnau et al.\ (\textit{Algorithms} 11(12), 208, doi:10.3390/a11120208) study this case, where the real cost is only known once a route is completed. Their learnheuristic builds the routes with a biased-randomized savings heuristic while a linear model learns the costs. We explain the method and replicate it on the same 30 CVRPLIB instances. In the paper, ignoring the load makes the routes 12.02\% more expensive, but in our faithful version (v1) the difference is only 3.52\%. We also wrote an extended version (v2) that evaluates both directions of each route and applies a 2-opt search. Its real cost is another 6.10\% lower than that of v1.}
+  {learnheuristics; vehicle routing; dynamic inputs; biased randomization; 2-opt}
+\slides{presentations/learnh-vrp-dyn/presentation.pdf}{1}{21}
+\clearpage
+\endgroup
+
+\ifdefined\soloborja
+  \begingroup
+  \renewcommand{\icsoteam}{\borja\ (individual work)}
+  \paper{Indiv.}{\borja}{presentations/ao-uflp-iov/report}{paper}
+  \endgroup
+\fi
+\end{document}

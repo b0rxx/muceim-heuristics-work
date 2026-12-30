@@ -6,16 +6,16 @@
 \icsoheader
   {Activity 2 --- Greedy Heuristics}
   {Greedy Nearest-Neighbor Heuristics for the Symmetric TSP}
-  {The Traveling Salesman Problem (TSP) is an NP-hard combinatorial problem found in freight routing, printed-circuit drilling, and production sequencing. Exact branch-and-cut solvers are often too slow for large instances or real-time use, so greedy constructive heuristics are used to produce a baseline tour that metaheuristics can refine. We formulate the symmetric TSP under the Euclidean, geographical, and explicit TSPLIB95 distance conventions and present a Python implementation of single-start and exhaustive multi-start Nearest Neighbor (NN), together with its pseudocode. We evaluate both on seven benchmarks from \texttt{burma14} to \texttt{ch150}, measuring wall-clock time and the gap to the published Best-Known Solutions (BKS). Single-start NN finishes in under 1.2~ms on every instance with a mean gap of 23.50\%. Multi-start NN lowers that gap by 9.17 percentage points to 14.33\% within 175~ms, reaching 8.47\% on \texttt{berlin52} and 8.96\% on \texttt{ch150}.}
+  {A routing tool that must answer almost at once cannot wait for an exact solver. It needs a cheap Traveling Salesman Problem (TSP) tour that is reasonably good and can be improved later, and Greedy Nearest Neighbor (NN) construction is the simplest source of one. We formulate the symmetric TSP under the Euclidean, geographical, and explicit TSPLIB95 distance conventions and implement single-start and exhaustive multi-start NN in Python, with pseudocode. On seven benchmarks, from \texttt{burma14} to \texttt{ch150}, we measure wall-clock time and the gap to the published Best-Known Solutions (BKS). Single-start NN finishes in under 1.2~ms on every instance, but its tours are 23.50\% above BKS on average. Starting from every city gives a mean gap of 14.33\%, which is 9.17 percentage points lower, in about 175~ms on the largest instance. The best results are 8.47\% on \texttt{berlin52} and 8.96\% on \texttt{ch150}.}
   {traveling salesman problem; greedy heuristic; nearest neighbor; TSPLIB95; computational benchmark}
 
 \section{Introduction}
 
-The Traveling Salesman Problem (TSP) asks for a shortest Hamiltonian cycle through every city and is NP-hard in the worst case. Such routing and sequencing decisions are central to freight logistics, urban mobility, telecommunications, and automated manufacturing~\cite{junger1995}. Polyhedral branch-and-cut solvers can handle very large static benchmarks~\cite{junger1995}, but operational settings often require a feasible tour almost immediately. Hybrid metaheuristics and learning-assisted methods likewise need a cheap initial tour~\cite{alanzi2025}.
+The Traveling Salesman Problem (TSP) asks for a shortest Hamiltonian cycle through every city and is NP-hard in the worst case, yet it sits behind many routing and sequencing decisions in freight logistics, urban mobility, telecommunications, and automated manufacturing~\cite{junger1995}. Polyhedral branch-and-cut solvers can handle very large static benchmarks~\cite{junger1995}, but in operational settings we often need a feasible tour almost at once, and hybrid metaheuristics and learning-assisted methods also start from a cheap initial tour~\cite{alanzi2025}.
 
-Greedy constructive heuristics meet this need by extending a tour one locally optimal step at a time. The Nearest-Neighbor (NN) rule starts at an origin city, moves to the closest unvisited city at each step, and closes the cycle once all cities are visited. Since each step ignores the overall layout, the tour depends on its starting city, and isolated cities left for the end are usually connected by costly closing arcs.
+Greedy constructive heuristics fit this need because they build a tour one locally best step at a time. The Nearest-Neighbor (NN) rule starts at an origin city, always moves to the closest unvisited city, and closes the cycle once every city has been visited. Since no step looks at the overall layout, the tour depends on the starting city, and isolated cities left for the end are usually joined by costly closing arcs.
 
-We formulate the symmetric TSP with the TSPLIB95 metrics~\cite{tsplib95} and compare our Python implementations of single-start and exhaustive multi-start NN. Across seven benchmarks, we examine tour quality, runtime, and the shape of the resulting tours.
+We compare our Python implementations of single-start and exhaustive multi-start NN on seven TSPLIB95 benchmarks~\cite{tsplib95}, in terms of tour quality, runtime, and the shape of the tours, to find out how much the choice of starting city changes the result.
 
 \section{Problem Description and Methodology}
 
@@ -24,9 +24,9 @@ Let $G = (V, E)$ be a complete undirected graph with cities $V = \{0, 1, \dots, 
   \min_{\pi \in S_n} \; Z(\pi) = \sum_{k=0}^{n-1} c_{\pi_k, \pi_{(k+1) \bmod n}}, \qquad
   \text{Gap (\%)} = 100 \times \frac{Z(\pi) - \text{BKS}}{\text{BKS}}.
 \end{equation}
-The benchmarks use three TSPLIB95 edge-weight types~\cite{tsplib95}. \texttt{EUC\_2D} rounds the Euclidean distance as $\lfloor \sqrt{\Delta x^2 + \Delta y^2} + 0.5 \rfloor$, \texttt{GEO} gives the great-circle distance in kilometers, and \texttt{EXPLICIT} supplies the matrix directly, as in the \texttt{UPPER\_ROW} instance \texttt{bayg29}.
+The benchmarks use three TSPLIB95 edge-weight types~\cite{tsplib95}. \texttt{EUC\_2D} rounds the Euclidean distance as $\lfloor \sqrt{\Delta x^2 + \Delta y^2} + 0.5 \rfloor$, and \texttt{GEO} gives the great-circle distance in kilometers. With \texttt{EXPLICIT} the file supplies the matrix directly, as in the \texttt{UPPER\_ROW} instance \texttt{bayg29}.
 
-Both variants are deterministic. \emph{Single-Start NN} always begins at city~$0$ and runs in $O(n^2)$. \emph{Multi-Start NN} (Algorithm~1) starts once from each $s \in V$ and returns the shortest tour in $O(n^3)$, reducing the dependence on the starting city without any tunable parameter.
+Both variants are deterministic and have no tunable parameter. \emph{Single-Start NN} always begins at city~$0$ and runs in $O(n^2)$, whereas \emph{Multi-Start NN} (Algorithm~1) starts once from each $s \in V$ and returns the shortest of the $n$ tours. This reduces the dependence on the starting city but costs $O(n^3)$ time.
 
 \begin{icsoalg}{Algorithm 1. Exhaustive Multi-Start Nearest-Neighbor Heuristic for the Symmetric TSP.}
   \item \algkw{procedure} \algfn{MultiStartNN}($D, n$) \algcmt{Precomputed symmetric distance matrix $D \in \mathbb{R}^{n \times n}$}
@@ -45,7 +45,7 @@ Both variants are deterministic. \emph{Single-Start NN} always begins at city~$0
 
 \section{Our Implementation}
 
-Problem data and search logic are kept separate. Each benchmark is loaded once into an immutable \texttt{TSPInstance} that stores the distance matrix $D$ as a contiguous NumPy array, so no square roots or trigonometric functions are evaluated during construction. \texttt{NearestNeighborSolver} and \texttt{MultiStartNearestNeighborSolver} share an interface and break distance ties deterministically by vertex index. Each verifies that the returned tour is a Hamiltonian permutation of $\{0,\dots,n-1\}$. Listing~1 shows the construction routine and the multi-start loop.
+We keep problem data and search logic apart: each benchmark is loaded once into an immutable \texttt{TSPInstance} that stores the distance matrix $D$ as a contiguous NumPy array, so no square roots or trigonometric functions are evaluated during construction. \texttt{NearestNeighborSolver} and \texttt{MultiStartNearestNeighborSolver} share an interface, break distance ties by vertex index, and each checks that the returned tour is a Hamiltonian permutation of $\{0,\dots,n-1\}$. Construction reduces to a single minimum over the unvisited set (Listing~1), and the multi-start version only wraps it in a loop that keeps the best tour.
 
 \begin{icsocode}[caption={Core Nearest-Neighbor construction and exhaustive multi-start loop in Python.}]
 def build_nearest_neighbor_tour(instance: TSPInstance, start_city: int = 0) -> TSPSolution:
@@ -71,7 +71,7 @@ def multi_start_nn(instance: TSPInstance) -> TSPSolution:
 
 \section{Computational Experiments and Analysis of Results}
 
-We ran the experiments in Python~3.11 with NumPy~2.4 on seven TSPLIB95 benchmarks from $n = 14$ to $n = 150$. Since some runs take less than a millisecond, each runtime is the mean of five warm executions. Table~\ref{tab:greedy_results} reports costs, gaps to BKS, and mean runtimes, while Figures~\ref{fig:greedy_summary}--\ref{fig:greedy_tours} show the scaling and the resulting tours.
+We ran the experiments in Python~3.11 with NumPy~2.4 on seven TSPLIB95 benchmarks, from $n = 14$ to $n = 150$. Because some runs take less than a millisecond, each runtime in Table~\ref{tab:greedy_results} is the mean of five warm executions.
 
 \begin{table}[H]
 \centering
@@ -95,7 +95,7 @@ We ran the experiments in Python~3.11 with NumPy~2.4 on seven TSPLIB95 benchmark
 \end{tabular}
 \end{table}
 
-Single-start NN solves every instance in under 1.2~ms (0.33~ms on average), consistent with its $O(n^2)$ complexity, but its tours are 19.07\% to 30.66\% longer than BKS, with a mean gap of 23.50\%. Trying all $n$ starts reduces the mean by \textbf{9.17 percentage points} to 14.33\% and takes less than 0.18~s even at $n = 150$. The improvement is particularly visible on \texttt{ch150} (25.48\% $\rightarrow$ 8.96\%), \texttt{kroA100} (30.66\% $\rightarrow$ 16.05\%), and \texttt{berlin52} (19.07\% $\rightarrow$ 8.47\%). Figure~\ref{fig:greedy_tours} shows the source of the remaining gap: NN connects dense clusters early, and the isolated cities left for last are reached through long arcs that cross back toward the origin.
+Single-start NN is fast, solving every instance in under 1.2~ms (0.33~ms on average), as its $O(n^2)$ complexity suggests. Its tours are poor, between 19.07\% and 30.66\% longer than BKS, with a mean gap of 23.50\%. Trying all $n$ starts lowers the mean gap to 14.33\% (9.17 percentage points less) and still takes under 0.18~s at $n = 150$, although the runtime now grows much faster with $n$ (Figure~\ref{fig:greedy_summary}). The largest improvement is on \texttt{ch150}, where the gap falls from 25.48\% to 8.96\%, and \texttt{kroA100} and \texttt{berlin52} also improve, to 16.05\% and 8.47\%. The remaining gap is probably due to NN connecting dense clusters early and reaching the isolated cities left for last through long arcs that cross back toward the origin, as the tours in Figure~\ref{fig:greedy_tours} suggest.
 
 \begin{figure}[H]
   \centering
@@ -115,7 +115,7 @@ Single-start NN solves every instance in under 1.2~ms (0.33~ms on average), cons
 
 \section{Conclusions}
 
-Selecting the best starting city lowers the mean NN gap from 23.50\% to 14.33\% with no hyperparameters, raising the average runtime from 0.33~ms to 37.66~ms. NN is therefore best suited to strict time limits or as a seed for biased-randomized algorithms, local-search metaheuristics, and learning-assisted hybrids~\cite{alanzi2025}. Its limitation is inherent to greedy construction, which still leaves detours and crossings near the end of the tour.
+The single-start tour comes almost for free and is far from the best known. Trying every starting city gives a better tour with no parameter to tune, at the price of a runtime that grows roughly with $n^3$ (37.66~ms on average against 0.33~ms). The excess that remains in the multi-start tours probably comes from the same detours and crossings near the end of the tour, which a better choice of start cannot remove. In practice the single-start version fits strict time limits, and the multi-start tour is a sensible seed for biased-randomized algorithms, local-search metaheuristics, and learning-assisted hybrids~\cite{alanzi2025}.
 
 \begin{icsorefs}
   \bibitem{junger1995} J\"unger, M.; Reinelt, G.; Rinaldi, G. The traveling salesman problem. In \textit{Handbooks in Operations Research and Management Science}; Elsevier: Amsterdam, The Netherlands, 1995; Volume~7, pp.~225--330.

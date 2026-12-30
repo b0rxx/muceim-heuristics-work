@@ -6,27 +6,22 @@
 \icsoheader
   {Activity 13 --- Tabu Search for TSP (Baseline \& Adaptive Enhancement)}
   {Short-Term and Adaptive Memory Tabu Search for the Symmetric Traveling Salesman Problem}
-  {Tabu Search (TS) escapes local optima by recording attributes of past moves rather than restarting blindly. Starting from a short-term memory (STM) Tabu Search over 2-opt edges, with $O(1)$ deltas and global aspiration, we follow the four pillars of adaptive memory to build \textbf{Adaptive-TS}. It randomizes the tenure in $[\theta_{\min}, \theta_{\max}]$, applies a Long-Term Memory (LTM) penalty to frequently used edges only on non-improving moves ($\Delta \ge 0$), restarts in a new region after stagnation, and performs \textbf{Path Relinking} between elite tours. On the TSPLIB95 instances \texttt{bayg29}, \texttt{eil51}, \texttt{berlin52}, \texttt{st70}, and \texttt{kroA100}, STM-TS averages a 3.65\% gap in 259~ms. Adaptive-TS more than halves this gap to \textbf{1.61\%} in 472~ms, improves all five instances, reaches the 0.00\% optimum on \texttt{bayg29} (1,610), and reduces \texttt{st70} from 8.74\% to 2.37\%.}
+  {A Tabu Search that remembers only its recent moves can stall in deep 2-opt valleys. We start from a short-term memory (STM) version over 2-opt edges, with $O(1)$ deltas and global aspiration, and add the remaining pillars of adaptive memory to build Adaptive-TS. The new solver draws the tenure at random from $[\theta_{\min}, \theta_{\max}]$ and penalizes frequently used edges with a Long-Term Memory (LTM) term, but only on non-improving moves ($\Delta \ge 0$). After stagnation it restarts in a new region, and at the end it runs Path Relinking between elite tours. On the TSPLIB95 instances \texttt{bayg29}, \texttt{eil51}, \texttt{berlin52}, \texttt{st70}, and \texttt{kroA100}, STM-TS has an average gap of 3.65\%, and Adaptive-TS reduces it to 1.61\% with almost twice the run time. It improves all five instances and finds the optimum of \texttt{bayg29}, but \texttt{berlin52} stays 3.53\% above the optimum.}
   {tabu search; short-term memory; long-term memory; path relinking; 2-opt neighborhood; TSPLIB95}
 
 \section{Introduction and Problem Formulation}
 
-Steepest descent stops once no neighbor improves the current tour. Tabu Search (TS)~\cite{glover1997} continues through \emph{adaptive memory}, moving at each iteration to the best admissible 2-opt neighbor even if it is worse than the current solution. To prevent immediate reversals, recently removed edges cannot be reinserted for a tenure of $\theta$ iterations. Global aspiration overrides this restriction when the move yields a new best tour, $Z(\pi^{(t)}) + \Delta_{2\text{-opt}}(i, j) < Z(\pi^*)$.
+Steepest descent stops as soon as no neighbor improves the current tour, whereas Tabu Search (TS)~\cite{glover1997} keeps going: at each iteration it moves to the best admissible 2-opt neighbor, even if that neighbor is worse than the current tour. To avoid walking straight back it uses \emph{adaptive memory}. Recently removed edges cannot be inserted again for a tenure of $\theta$ iterations, unless global aspiration lifts the restriction because the move gives a new best tour, $Z(\pi^{(t)}) + \Delta_{2\text{-opt}}(i, j) < Z(\pi^*)$.
 
-The search starts from a Nearest-Neighbor tour $\pi^{(0)}$ on the symmetric distance matrix $D$. A 2-opt move $(i, j)$ removes $(a, b) = (\pi_{i-1}, \pi_i)$ and $(c, d) = (\pi_j, \pi_{j+1})$ and inserts $(a, c)$ and $(b, d)$. The $n \times n$ integer matrix $\tau[u, v]$ stores the iteration at which each edge leaves tabu status, $\tau[a, b] = \tau[b, a] = \tau[c, d] = \tau[d, c] = t + \theta$. A move is forbidden when both inserted edges are still tabu, that is, $\tau[a, c] \ge t$ and $\tau[b, d] \ge t$.
+The search starts from a Nearest-Neighbor tour $\pi^{(0)}$ on the symmetric distance matrix $D$, and a 2-opt move $(i, j)$ removes $(a, b) = (\pi_{i-1}, \pi_i)$ and $(c, d) = (\pi_j, \pi_{j+1})$ and inserts $(a, c)$ and $(b, d)$. To enforce the tabu status we keep an $n \times n$ integer matrix $\tau[u, v]$ with the iteration at which each edge leaves tabu status. After a move at iteration $t$ we set $\tau[a, b] = \tau[b, a] = \tau[c, d] = \tau[d, c] = t + \theta$, and a move is forbidden when both inserted edges are still tabu, that is, $\tau[a, c] \ge t$ and $\tau[b, d] \ge t$.
 
 \section{Baseline Implementation and Proposed Enhancement (LTM + Path Relinking)}
 
 \subsection{Baseline Paper Implementation: Short-Term Memory Tabu Search (STM-TS)}
-The baseline \texttt{TabuSearchTSPSolver} uses only recency-based short-term memory. It scans the full $O(n^2)$ 2-opt neighborhood with incremental $O(1)$ deltas, fixes the tenure at $\theta = \max(7, \lfloor 0.30 n \rfloor)$, and applies exact global aspiration. Although fast ($\approx 259$~ms on average), it lacks frequency information for diversification and stalls in deep 2-opt valleys: on \texttt{berlin52} it ends at 7,842 for every $\theta \in \{7, 15, 25, 35\}$.
+The baseline \texttt{TabuSearchTSPSolver} uses only recency-based short-term memory. It scans the full $O(n^2)$ 2-opt neighborhood and computes each delta incrementally in $O(1)$, with the tenure fixed at $\theta = \max(7, \lfloor 0.30 n \rfloor)$ and exact global aspiration. That makes it fast, about 260.5~ms on average, but without frequency information it has nothing to diversify the search with and it can stall in deep 2-opt valleys. On \texttt{berlin52}, for example, its result is 7,842 for every $\theta \in \{7, 15, 25, 35\}$.
 
 \subsection{Our Proposed Enhancement: Adaptive-TS with LTM Frequencies and Path Relinking}
-To escape these plateaus, \texttt{AdaptiveTabuSearchTSPSolver} incorporates the long-term memory and path relinking pillars of Tabu Search~\cite{glover1997,gendreau2010} through three mechanisms (Algorithm~1 and Listing~1):
-\begin{enumerate}
-  \item \textbf{Randomized tenure:} a new $\theta \sim \mathcal{U}[\theta_{\min}, \theta_{\max}]$ is drawn after each accepted move to break deterministic cycles.
-  \item \textbf{Long-Term Memory (LTM) frequency penalty:} an $n \times n$ matrix $\text{freq}[u, v]$ counts transitions. \emph{Only non-improving moves} ($\Delta \ge 0$) are scored as $v' = \Delta + \lambda \cdot \bar{d} \cdot (\text{freq}[a,c] + \text{freq}[b,d])/t$, while improving moves ($\Delta < 0$) remain unpenalized. After 35 iterations without improvement, a double-bridge kick followed by 2-opt descent relocates the search to another basin, and distinct local optima are stored in an elite pool $\mathcal{E}$.
-  \item \textbf{Path Relinking:} for pairs $(x_{\text{init}}, x_{\text{guide}}) \in \mathcal{E}$, vertices are greedily aligned using the cheapest swaps or reversals, and 2-opt refines the best tour encountered along the path.
-\end{enumerate}
+To escape these plateaus, \texttt{AdaptiveTabuSearchTSPSolver} adds the long-term memory and path relinking pillars of Tabu Search~\cite{glover1997,gendreau2010} (Algorithm~1 and Listing~1). Instead of a fixed tenure, after each accepted move we draw a new $\theta \sim \mathcal{U}[\theta_{\min}, \theta_{\max}]$, to break deterministic cycles. Frequencies are the second ingredient: an $n \times n$ matrix $\text{freq}[u, v]$ counts how often each transition has been used, and the count enters the score of a move only when the move is non-improving ($\Delta \ge 0$), with $v' = \Delta + \lambda \cdot \bar{d} \cdot (\text{freq}[a,c] + \text{freq}[b,d])/t$. Improving moves ($\Delta < 0$) are never penalized. After 35 iterations without improvement, a double-bridge kick followed by a 2-opt descent moves the search to another basin, and each distinct local optimum goes into an elite pool $\mathcal{E}$. Path Relinking then works on pairs $(x_{\text{init}}, x_{\text{guide}}) \in \mathcal{E}$, aligning the vertices greedily with the cheapest swaps or reversals, and 2-opt refines the best tour found along the path.
 
 \begin{icsoalg}{Algorithm 1. Enhanced Adaptive Tabu Search (STM + LTM Frequencies + Path Relinking) for TSP.}
   \item \algkw{procedure} \algfn{AdaptiveTS-TSP}($D, N_{\text{iter}}, [\theta_{\min}, \theta_{\max}], \lambda$)
@@ -63,7 +58,7 @@ for k in range(1, n - 1):
 
 \section{Computational Experiments and Analysis of Results}
 
-Both solvers were evaluated on five TSPLIB95 benchmarks~\cite{tsplib95} with the same iteration budget: 400 iterations for $n \le 70$ and 250 for \texttt{kroA100}. Adaptive-TS used seed~42. Table~\ref{tab:ts_results} lists the results of both solvers, and Figure~\ref{fig:ts_figs} plots their trajectories.
+We ran both solvers on five TSPLIB95 benchmarks~\cite{tsplib95} with the same iteration budget, 400 iterations for $n \le 70$ and 250 for \texttt{kroA100}, and Adaptive-TS used seed~42.
 
 \begin{table}[H]
 \centering
@@ -88,7 +83,7 @@ Both solvers were evaluated on five TSPLIB95 benchmarks~\cite{tsplib95} with the
 \end{tabular}
 \end{table}
 
-Adaptive-TS outperforms STM-TS on \textbf{5 out of 5 instances} and reduces the mean gap from \textbf{3.65\% to 1.61\%} ($-56\%$ relative error) in under half a second on average. It finds the \textbf{exact global optimum on \texttt{bayg29}} (1,610, 0.00\% gap), lowers \texttt{st70} from 8.74\% to \textbf{2.37\%} and \texttt{kroA100} to 1.47\%, and escapes the 7,842 plateau on \texttt{berlin52} (Figure~\ref{fig:ts_figs}).
+Table~\ref{tab:ts_results} shows Adaptive-TS ahead of STM-TS on all five instances. The mean gap falls from 3.65\% to 1.61\%, a relative reduction of 56\%, while the average run time grows from 260.5 to 472~ms. The clearest improvement is on \texttt{st70}, from 8.74\% to 2.37\%. \texttt{bayg29} reaches the optimum (1,610, a gap of 0.00\%), and \texttt{kroA100} ends at 1.47\%. The weakest result is \texttt{berlin52}, where the solver leaves the 7,842 plateau (Figure~\ref{fig:ts_figs}) but 7,808 is still 3.53\% above the optimum.
 
 \begin{figure}[H]
   \centering
@@ -101,7 +96,7 @@ Adaptive-TS outperforms STM-TS on \textbf{5 out of 5 instances} and reduces the 
 
 \section{Conclusions}
 
-Edge-based short-term Tabu Search stalls when it relies on recency alone. Adding frequency penalties on non-improving moves, randomized tenures, diversified restarts, and Path Relinking between elite tours reduces the mean TSPLIB95 gap from 3.65\% to 1.61\% under the same iteration budget, supporting the combined use of several forms of adaptive memory~\cite{glover1997}.
+Adaptive-TS lowered the mean gap from 3.65\% to 1.61\% with the same iteration budget, but our experiment cannot say which of its parts did the work, since the frequency penalties, randomized tenures, restarts and Path Relinking were always added together. The result is consistent with the idea of combining several forms of adaptive memory~\cite{glover1997}. Two points remain open: a comparison at equal run time, because the run time almost doubles, and a separate test of each component to understand why \texttt{berlin52} is still 3.53\% above the optimum.
 
 \begin{icsorefs}
   \bibitem{glover1997} Glover, F.; Laguna, M. \textit{Tabu Search}; Kluwer Academic Publishers: Boston, MA, USA, 1997.

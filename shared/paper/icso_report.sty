@@ -1,0 +1,66 @@
+% Joins the course papers into one report: each paper keeps its own .tex as the only source.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{shared/paper/icso_report}[2026/12/30 ICSO-UPV joint report]
+\PassOptionsToPackage{hypertexnames=false}{hyperref}
+\RequirePackage{shared/paper/icso_paper}
+\RequirePackage{docmute}
+\RequirePackage{import}
+
+% Contents: topics and papers only (paper sections stay out)
+\setcounter{tocdepth}{0}
+\newcommand{\toclevel@topic}{-1}
+\newcommand{\toclevel@paper}{0}
+\newcommand{\l@topic}[2]{\addpenalty{-\@highpenalty}\vspace{4.5pt}\noindent{\small\bfseries #1}\par\nobreak}
+\newcommand{\l@paper}[2]{{\small\leftskip 5.3em\rightskip 2.2em\parfillskip -2.2em\parindent 0pt
+  \hskip -4.3em #1\nobreak\leaders\hbox{$\m@th\mkern 4mu\hbox{.}\mkern 4mu$}\hfill\nobreak\hb@xt@2em{\hfil #2}\par}}
+
+% Page numbers run through the whole report; the header shows the topic
+\newcommand{\icsotopic}{}
+\fancyhead[L]{\footnotesize\itshape\color{icsogray}\icsotopic}
+\fancyhead[R]{\footnotesize\color{icsogray}\thepage\ of \pageref{LastPage}}
+\fancypagestyle{firstpage}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0.7pt}%
+  \renewcommand{\headrule}{\hbox to\headwidth{\color{icsoblack}\leaders\hrule height \headrulewidth\hfill}}%
+  \fancyhead[L]{\footnotesize\bfseries\color{icsoblack}\icsotopic}%
+  \fancyhead[R]{\footnotesize\color{icsogray}\thepage\ of \pageref{LastPage}}%
+  \fancyfoot[L]{\scriptsize\color{icsogray}\itshape MUCEIM (UPV) --- Team: \icsoteam}%
+  \fancyfoot[R]{\scriptsize\color{icsogray} December 2026}}
+
+\newcounter{icsopaper}
+\newif\ificsonewtopic
+\newcommand{\topic}[2]{\clearpage\gdef\icsotopic{#1 --- #2}\icsonewtopictrue}
+
+% \paper{Activity}{Author}{directory}{file}
+\newcommand{\icsoactivity}{}
+\newcommand{\startpaper}[2]{%
+  \clearpage\stepcounter{icsopaper}%
+  \ificsonewtopic\phantomsection\addcontentsline{toc}{topic}{\icsotopic}\global\icsonewtopicfalse\fi
+  \setcounter{section}{0}\setcounter{figure}{0}\setcounter{table}{0}\setcounter{equation}{0}%
+  \setcounter{footnote}{0}\setcounter{lstlisting}{0}%
+  \renewcommand{\icsoactivity}{#1}\seticsoauthor{#2}}
+\newcommand{\paper}[4]{\begingroup\startpaper{#1}{#2}\subimport{#3/}{#4}\clearpage\endgroup}
+
+\let\icso@header\icsoheader
+\renewcommand{\icsoheader}[4]{%
+  \phantomsection
+  \addcontentsline{toc}{paper}{\texorpdfstring{\makebox[4.3em][l]{\icsoactivity}#2 {\itshape(\icsoauthor)}}{\icsoactivity\space - #2 (\icsoauthor)}}%
+  \icso@header{#1}{#2}{#3}{#4}}
+
+% Several papers cite the same work with the same key, so keys are made unique per paper
+\AtBeginDocument{%
+  \let\icso@bibitem\@bibitem
+  \def\@bibitem#1{\icso@bibitem{\theicsopaper:#1}}%
+  \let\icso@cite\cite
+  \protected\def\cite#1{%
+    \def\icso@keys{}%
+    \@for\icso@key:=#1\do{\edef\icso@keys{\ifx\icso@keys\@empty\else\icso@keys,\fi\theicsopaper:\expandafter\@firstofone\icso@key\@empty}}%
+    \expandafter\icso@cite\expandafter{\icso@keys}}}
+
+% \slides{file}{from}{to}: class slides, three per page
+\newcounter{icsoslide}
+\newcommand{\slides}[3]{%
+  \setcounter{icsoslide}{#2}%
+  \loop
+    \par\vspace{5pt}\noindent\hfil{\setlength{\fboxsep}{0pt}\color{rulegray}\fbox{\includegraphics[page=\value{icsoslide},width=0.79\linewidth]{#1}}}\par
+  \ifnum\value{icsoslide}<#3\relax\stepcounter{icsoslide}\repeat}

@@ -40,14 +40,15 @@
 
 - **Borja Albert Gramaje (A, `@b0rxx`)** — **13/13 actividades + 2 papers extra = 15 PDFs** (`DONE` al 100% en programación, opcionales de programación y resumen INFORMS; solo quedan 3 tareas `PENDING` no-programación).
 - **Erik Chao (B)** — **16/16 actividades con paper PDF** (B1, B2 y B3 completos; `PENDING` el feedback personal obligatorio de Act. 25 y los opcionales de vídeo/presentación).
-- **Presentaciones realizadas** — [`presentations/learnh-vrp-dyn/`](presentations/learnh-vrp-dyn/) (Borja Albert Gramaje y Erik Chao; `DONE`, replicación Arnau, Juan & Serra 2018 sobre 30 CVRPLIB + Numba) y [`presentations/ao-uflp-iov/`](presentations/ao-uflp-iov/) (Borja Albert Gramaje; `DONE`, optimización ágil, Martins et al.).
+- **Presentaciones realizadas** — [`presentations/learnh-vrp-dyn/`](presentations/learnh-vrp-dyn/) (Borja Albert Gramaje y Erik Chao; `DONE`, replicación Arnau, Juan & Serra 2018 sobre 30 CVRPLIB + Numba).
+
+- **Informe conjunto** — [`informe_borja_erik.pdf`](informe_borja_erik.pdf) (todos los papers por tema + presentación conjunta). Lee los `paper.tex` de cada actividad; se regenera desde la raíz con `tectonic informe_borja_erik.tex`.
 
 > El desglose sub-tarea a sub-tarea de las 29 actividades vive en [`exercises.md`](exercises.md).
 
 ## Presentaciones realizadas
 
-- [x] **`DONE` · Learnheuristics en VRP con entradas dinámicas** · [`presentations/learnh-vrp-dyn/`](presentations/learnh-vrp-dyn/) · [`paper.pdf`](presentations/learnh-vrp-dyn/paper.pdf) — Replicación de Arnau, Juan & Serra (2018) (CWS voraz, BR-CWS, D-BR-CWS caja negra + regresión lineal + versión Numba sobre 30 instancias CVRPLIB). Autores: **Borja Albert Gramaje y Erik Chao**.
-- [x] **`DONE` · Optimización ágil para el UFLP en Internet de los vehículos** · [`presentations/ao-uflp-iov/`](presentations/ao-uflp-iov/) · [`paper.pdf`](presentations/ao-uflp-iov/paper.pdf) — Replicación de Martins et al. Autor: **Borja Albert Gramaje**.
+- [x] **`DONE` · Learnheuristics en VRP con entradas dinámicas** · [`presentations/learnh-vrp-dyn/`](presentations/learnh-vrp-dyn/) · [`paper.pdf`](presentations/learnh-vrp-dyn/paper.pdf) · [diapositivas](presentations/learnh-vrp-dyn/presentation.pdf) — Replicación de Arnau, Juan & Serra (2018) (CWS voraz, BR-CWS, D-BR-CWS caja negra + regresión lineal + versión Numba sobre 30 instancias CVRPLIB). Autores: **Borja Albert Gramaje y Erik Chao**.
 
 ## Checklist de tareas — Borja Albert Gramaje (A)
 
@@ -160,7 +161,6 @@ work-papers/
 │   └── <ejercicio>/              # src/, main.py, todo.md, results/, figures/, report/paper.{tex,pdf}
 ├── tests/                        # Suite pytest (9/9 offline usando tests/fixtures/)
 └── presentations/
-    ├── ao-uflp-iov/              # Optimización ágil para el UFLP (Borja Albert Gramaje)
     └── learnh-vrp-dyn/           # Arnau, Juan & Serra (2018) + 30 CVRPLIB (Borja Albert Gramaje y Erik Chao)
 ```
 

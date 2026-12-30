@@ -6,19 +6,19 @@
 \icsoheader
   {Activity 10 --- GRASP for TSP (incl.\ Optional Activities)}
   {GRASP and Biased-Randomized GRASP with 2-Opt for the Symmetric TSP}
-  {Greedy Randomized Adaptive Search Procedures (GRASP) alternate randomized greedy construction and local search over independent starts. After reviewing BR-GRASP by Ferone et al.\ (2019), which we rate 9/10, we implement GRASP and Biased-Randomized GRASP (BR-GRASP) in Python for the symmetric Traveling Salesman Problem (TSP). As optional work, we analyze the circular exclusion in \texttt{stochasticTwoOpt()}, replace bounded stochastic sampling with deterministic first-improvement 2-opt evaluated in $O(1)$, add geometric biased randomization ($\beta = 0.35$), and benchmark five TSPLIB95 instances. Full 2-opt with $O(1)$ deltas reduces the mean gap from 49.91\% to 0.97\%, and BR-GRASP lowers it to 0.59\%, finding the optima (0.00\% gap) of \texttt{bayg29} (1,610) and \texttt{berlin52} (7,542).}
+  {Greedy Randomized Adaptive Search Procedures (GRASP) alternate a randomized greedy construction with a local search and repeat the pair over independent starts. We review BR-GRASP by Ferone et al.\ (2019), which we rate 9/10, implement GRASP and Biased-Randomized GRASP (BR-GRASP) in Python for the symmetric Traveling Salesman Problem (TSP), and analyze the circular exclusion in \texttt{stochasticTwoOpt()}. We then replace its bounded stochastic sampling with a deterministic first-improvement 2-opt whose moves are evaluated in $O(1)$, and add geometric biased randomization ($\beta = 0.35$). On five TSPLIB95 instances the mean gap is 49.91\% with the stochastic 2-opt and 0.97\% with the full 2-opt. BR-GRASP brings it to 0.59\% and finds the optima of \texttt{bayg29} (1,610) and \texttt{berlin52} (7,542).}
   {GRASP; biased randomization; BR-GRASP; stochastic 2-opt; optional activity; 2-opt; TSPLIB95}
 
 \section{Introduction and Literature Review (Rated Summary)}
 
-Tours produced by Nearest Neighbor or a standalone BRA often contain crossings that only neighborhood search can remove. Greedy Randomized Adaptive Search Procedures (GRASP)~\cite{festa2002,resende2016} address this over $N_{\text{iter}}$ independent iterations, each of which builds a tour with a Restricted Candidate List (RCL) to diversify the starting point and then applies local search until a local minimum is reached.
+Tours built by Nearest Neighbor or by a standalone BRA often contain crossings, and only a neighborhood search can remove them. Greedy Randomized Adaptive Search Procedures (GRASP)~\cite{festa2002,resende2016} combine both ideas over $N_{\text{iter}}$ independent iterations. Each one builds a tour with a Restricted Candidate List (RCL), which diversifies the starting point, and then applies local search until it reaches a local minimum.
 
 \subsection{Critical Review of Ferone et al.\ (2019) --- Score: 9 / 10}
-\textbf{Ferone, Gruler, Festa, and Juan (2019)}~\cite{ferone2019} extend GRASP in two ways. Instead of discarding candidates beyond an RCL threshold $\alpha$ and sampling uniformly from the rest, \emph{Biased-Randomized GRASP (BR-GRASP)} keeps the entire ranked list and samples it with a geometric distribution, so every candidate remains possible and better-ranked ones are always more likely. They also incorporate Monte Carlo simulation into the objective (\emph{Sim-GRASP}) to handle stochastic costs. Under equal time budgets, BR-GRASP reduces both the mean gap and the cross-run variance on routing and facility-location benchmarks. We rate the paper \textbf{9/10}: the method is clearly presented and directly implementable, although the sensitivity to the Monte Carlo sample size could have been examined in more depth.
+Ferone, Gruler, Festa, and Juan (2019)~\cite{ferone2019} extend GRASP with \emph{Biased-Randomized GRASP (BR-GRASP)}. Classic GRASP discards every candidate beyond an RCL threshold $\alpha$ and samples uniformly from the rest. BR-GRASP keeps the whole ranked list and samples it with a geometric distribution. Every candidate stays possible, and better-ranked ones are always more likely. They also add Monte Carlo simulation to the objective (\emph{Sim-GRASP}) to handle stochastic costs. With equal time budgets, BR-GRASP lowers both the mean gap and the variance across runs on routing and facility-location benchmarks. We rate the paper 9/10 because the method is clearly presented and easy to implement. We would only have liked a deeper study of how sensitive it is to the Monte Carlo sample size.
 
 \section{Problem Formulation and Unified GRASP / BR-GRASP Framework}
 
-On a symmetric TSP graph $G = (V, E)$ with distance matrix $D$, we pair two construction rules with two local searches (Algorithm~1). The value-based rule forms $\text{RCL} = \{w \in U : D[u, w] \le c_{\min} + \alpha(c_{\max} - c_{\min})\}$ and samples uniformly from it, while the BR rule sorts $U$ by distance and draws an index with the $O(1)$ geometric sampler ($\beta = 0.35$). In deterministic 2-opt, reversing $\pi[i..j]$ changes the tour length by an exact amount computed in $O(1)$:
+On a symmetric TSP graph $G = (V, E)$ with distance matrix $D$, Algorithm~1 combines two construction rules with two local searches. The value-based rule forms $\text{RCL} = \{w \in U : D[u, w] \le c_{\min} + \alpha(c_{\max} - c_{\min})\}$ and samples uniformly from it, whereas the BR rule sorts $U$ by distance and draws an index with the $O(1)$ geometric sampler ($\beta = 0.35$). Since reversing $\pi[i..j]$ in the deterministic 2-opt changes the tour length by an exact amount, we can compute that change in $O(1)$:
 \begin{equation}
   \Delta_{2\text{-opt}}(i, j) = D[\pi_{i-1}, \pi_j] + D[\pi_i, \pi_{j+1}] - D[\pi_{i-1}, \pi_i] - D[\pi_j, \pi_{j+1}].
 \end{equation}
@@ -37,7 +37,7 @@ On a symmetric TSP graph $G = (V, E)$ with distance matrix $D$, we pair two cons
 
 \section{Our Implementation and Optional Activity 1: \texttt{stochasticTwoOpt()}}
 
-\texttt{GRASPTSPSolver} receives its construction rule (RCL or a geometric \texttt{BiasedSampler}) and its \texttt{LocalSearchOperator} (\texttt{StochasticTwoOptSearch} or \texttt{TwoOptLocalSearch}) at initialization, so all ablations share the same multi-start loop. Listing~1 shows the RCL builder, the $O(1)$ 2-opt delta, and the stochastic 2-opt step analyzed in Optional Activity~1.
+\texttt{GRASPTSPSolver} receives its construction rule at initialization, either the RCL or a geometric \texttt{BiasedSampler}, together with its \texttt{LocalSearchOperator}, either \texttt{StochasticTwoOptSearch} or \texttt{TwoOptLocalSearch}, so that all ablations share the same multi-start loop. The RCL builder, the $O(1)$ 2-opt delta and the stochastic 2-opt step analyzed in Optional Activity~1 appear in Listing~1.
 
 \begin{icsocode}[caption={Exact $O(1)$ 2-opt delta evaluation and circular-exclusion logic in \texttt{stochastic\_two\_opt\_step}.}]
 def two_opt_delta(dm: np.ndarray, tour: list[int], i: int, j: int) -> float:
@@ -61,11 +61,11 @@ def stochastic_two_opt_step(tour: list[int], rng: np.random.Generator) -> list[i
 \end{icsocode}
 
 \subsection{Optional Activity 1: The ``Hidden'' Logic Behind \texttt{stochasticTwoOpt()}}
-Lines~10--14 of Listing~1 exclude $\mathcal{E}(c_1) = \{c_1, (c_1 - 1) \bmod n, (c_1 + 1) \bmod n\}$ when sampling the second cut of a random 2-opt move. Choosing $c_2 = c_1$ reverses an empty slice, and $c_2 = (c_1 \pm 1) \bmod n$ either reverses a single vertex or cuts two edges sharing a node, leaving the undirected edge set unchanged. Modular arithmetic also excludes $(0, n-1)$, which would reverse $n-1$ consecutive nodes across the closing edge $(v_{n-1}, v_0)$ and produce the same cycle in reverse.
+The sampling loop in Lines~10--14 of Listing~1 rejects every second cut that falls in $\mathcal{E}(c_1) = \{c_1, (c_1 - 1) \bmod n, (c_1 + 1) \bmod n\}$, because none of those values changes the tour. A second cut equal to the first leaves an empty slice to reverse. A cut next to the first either flips a single vertex or removes two edges that meet at one node, so the undirected edge set survives either way. The modular arithmetic is needed for the pair $(0, n-1)$ as well. Its two positions are far apart in the array, but they lie on both sides of the closing edge $(v_{n-1}, v_0)$, and reversing $n-1$ consecutive nodes there only returns the same cycle read backwards.
 
 \section{Optional Activities 2 \& 3: Enhancements and TSPLIB95 Experiments}
 
-We ran each of the three configurations for 80 iterations with seed~42 on five TSPLIB95 instances~\cite{tsplib95}. Table~\ref{tab:grasp_results} and Figures~\ref{fig:grasp_figs}--\ref{fig:grasp_tour} report costs, gaps to BKS, and runtimes.
+Each of the three configurations ran for 80 iterations with seed~42 on five TSPLIB95 instances~\cite{tsplib95}, and Table~\ref{tab:grasp_results} gives the costs, the gaps to the BKS, and the runtimes.
 
 \begin{table}[H]
 \centering
@@ -90,7 +90,7 @@ We ran each of the three configurations for 80 iterations with seed~42 on five T
 \end{tabular}
 \end{table}
 
-An $n$-city tour admits $n(n-3)/2$ valid 2-opt moves (4,850 on \texttt{kroA100}), so halting stochastic 2-opt after 50 consecutive failed draws stops far from 2-optimality and leaves a mean gap of 49.91\%. Deterministic first-improvement 2-opt cuts this by \textbf{48.94 percentage points} to 0.97\%. Replacing the uniform RCL ($\alpha = 0.20$) with geometric sampling ($\beta = 0.35$) further lowers the gap to \textbf{0.59\%} and reaches the global optima of \texttt{bayg29} and \texttt{berlin52}. The shorter initial tours also require fewer local-search passes, making the run \textbf{14\% faster} (2.91~s vs.\ 3.39~s).
+The stochastic 2-opt stops far from a local optimum. An $n$-city tour admits $n(n-3)/2$ valid 2-opt moves (4,850 on \texttt{kroA100}), yet the search gives up after 50 consecutive failed draws. The mean gap stays at 49.91\% (111.18\% on \texttt{kroA100}). Deterministic first-improvement 2-opt removes 48.94 percentage points of that gap and leaves 0.97\%, at the price of a longer run: 3.39~s on average against 247.5~ms. Replacing the uniform RCL ($\alpha = 0.20$) with geometric sampling ($\beta = 0.35$) lowers the mean gap further to 0.59\% and reaches the global optima of \texttt{bayg29} and \texttt{berlin52} (Figures~\ref{fig:grasp_figs} and~\ref{fig:grasp_tour}). The run is 14\% faster (2.91~s against 3.39~s), probably because the initial tours are shorter and local search needs fewer passes. The improvement is not general: on \texttt{eil51} both versions reach 0.94\%, and on \texttt{st70} and \texttt{kroA100} the uniform RCL is slightly better.
 
 \begin{figure}[H]
   \centering
@@ -108,7 +108,7 @@ An $n$-city tour admits $n(n-3)/2$ valid 2-opt moves (4,850 on \texttt{kroA100})
 
 \section{Conclusions}
 
-Bounded stochastic 2-opt does not scale beyond small teaching instances, whereas deterministic 2-opt with $O(1)$ deltas brings the mean gap from 49.91\% to below 1\%. Adding geometric biased-randomized construction (BR-GRASP) lowers it to 0.59\% on five TSPLIB95 instances, recovers the optima of \texttt{bayg29} and \texttt{berlin52}, and saves 14\% of the runtime, consistent with Ferone et al.~\cite{ferone2019}.
+The weak part of the course code was the bounded stochastic 2-opt. Stopping after 50 failed draws left tours almost 50\% above the best known solutions, and the construction rule could not compensate for that. Once the local search was a deterministic 2-opt with $O(1)$ deltas the mean gap fell below 1\%, and biased randomization only refined this result, with the optima of \texttt{bayg29} and \texttt{berlin52} and a 14\% shorter run. The direction agrees with the findings of Ferone et al.~\cite{ferone2019}, although the uniform RCL still won on two of our five instances, and a sample that small does not allow a stronger claim.
 
 \begin{icsorefs}
   \bibitem{festa2002} Festa, P. Greedy randomized adaptive search procedures. \textit{AIRO News} \textbf{2002}, \textit{7}(4), 7--11.

@@ -16,13 +16,13 @@
 \vspace{0.6em}
 \footnotesize
 \begin{minipage}[t]{0.52\linewidth}
-\textbf{Problem.} CARP: demands lie on the edges of a sparse road graph (waste collection, winter gritting, meter reading); vehicles of limited capacity leave and return to a depot.
+\textbf{Problem.} In the CARP, demands lie on the edges of a sparse road graph (waste collection, winter gritting, meter reading), and vehicles of limited capacity leave from a depot and return to it.
 
 \medskip
-\textbf{Idea.} \emph{SHARP}: a Clarke--Wright-style savings heuristic for arcs (merge routes that serve edges, ranked by distance saving), instead of the classical Path Scanning heuristic (PSH).
+\textbf{Idea.} \emph{SHARP} is a Clarke--Wright-style savings heuristic for arcs: it merges routes that serve edges, ranked by distance saving. It replaces the classical Path Scanning heuristic (PSH).
 
 \medskip
-\textbf{Biased randomization.} \emph{RandSHARP} / \emph{RandPSH}: multi-start; the next merge/edge is drawn from the \emph{whole} sorted list with a \textbf{geometric} distribution: the top candidate is the most likely, but every run differs. One parameter, no local search.
+\textbf{Biased randomization.} \emph{RandSHARP} and \emph{RandPSH} are multi-start versions that draw the next merge or edge from the \emph{whole} sorted list with a geometric distribution. The top candidate is the most likely, but every run differs. They have one parameter and no local search.
 \end{minipage}
 \hfill\begin{minipage}[t]{0.45\linewidth}
 \textbf{Experiments.} 87 instances (gdb, val, egl, kshs), 10 replicas of 180~s, BEST10 and AVG10 gaps to the BKS.
@@ -40,7 +40,7 @@ RandPSH & 4.62\% & 5.20\% \\
 \end{tabular}
 
 \medskip
-\textbf{Take-away.} A good constructive heuristic + skewed random sampling = a competitive, almost parameter-free algorithm; ANOVA confirms RandSHARP $>$ RandPSH.
+\textbf{Take-away.} A good constructive heuristic with skewed random sampling gives a competitive algorithm with almost no parameters. An ANOVA confirms that RandSHARP is better than RandPSH.
 \end{minipage}
 
 \end{document}

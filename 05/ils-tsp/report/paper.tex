@@ -6,25 +6,25 @@
 \icsoheader
   {Activity 12 --- ILS for TSP (incl.\ Optional Activities)}
   {Double-Bridge ILS for the TSP and an Analysis of \texttt{stochasticTwoOpt()}}
-  {Iterated Local Search (ILS) moves between local optima by perturbing a solution, reapplying local search, and deciding whether to accept the result. We review Louren\c{c}o et al.\ (2010), rated 9.5/10, and explain the circular exclusion rule of \texttt{stochasticTwoOpt()}. Our Python ILS combines a non-sequential 4-opt double-bridge kick with a pluggable local search, either stochastic or full 2-opt with $O(1)$ deltas, and optional Simulated Annealing (SA) acceptance. Over 250 iterations on five TSPLIB95 benchmarks, replacing stochastic 2-opt with deterministic first-improvement 2-opt reduces the mean gap from 26.57\% to 0.23\%. The global optima (0.00\% gap) are found for \texttt{bayg29} (1,610) and \texttt{berlin52} (7,542), and with SA acceptance also for \texttt{kroA100} (21,282).}
+  {Iterated Local Search (ILS) walks from one local optimum to the next. It perturbs the current solution, repairs it with local search, and decides whether the result is worth keeping. In this paper we review the chapter by Louren\c{c}o et al.\ (2010), which we rate 9.5/10. We also explain why \texttt{stochasticTwoOpt()} excludes certain positions when it draws its second cut, and we implement ILS in Python for the symmetric TSP. Our version perturbs with a double-bridge kick and lets us swap the local search, so we can compare a stochastic 2-opt with a full 2-opt that evaluates each move in $O(1)$. It can also accept worse tours through Simulated Annealing (SA). The choice of local search has by far the largest effect. Over 250 iterations on five TSPLIB95 instances the mean gap is 26.57\% with the stochastic 2-opt and 0.23\% with the full 2-opt, and the full 2-opt solves \texttt{bayg29} (1,610) and \texttt{berlin52} (7,542) to optimality. The optimum of \texttt{kroA100} (21,282) only appears once we add SA acceptance.}
   {iterated local search; double-bridge perturbation; stochastic 2-opt; simulated annealing; TSPLIB95}
 
 \section{Introduction and Literature Review (Rated Summary)}
 
-Iterated Local Search (ILS)~\cite{lourenco2010,juan2014} exploits the fact that good local optima tend to share structure. Whereas multi-start methods such as GRASP rebuild a solution at every iteration, ILS perturbs a local minimum just enough to reach a neighboring basin while preserving most of its good edges. It then reapplies local search, and an acceptance rule decides whether to move to the new solution.
+The local optima of a TSP instance tend to look alike, and the best ones share many of their edges. A multi-start method such as GRASP cannot take advantage of this because it builds every solution from scratch. Iterated Local Search (ILS)~\cite{lourenco2010,juan2014} does: it disturbs a local minimum just enough to land in a neighboring basin, so that most of the good edges survive, and then runs local search again. An acceptance rule decides whether the search continues from the new solution or goes back to the old one.
 
 \subsection{Critical Review of Louren\c{c}o et al.\ (2010) --- Score: 9.5 / 10}
-\textbf{Louren\c{c}o, Martin, and St\"utzle (2010)}~\cite{lourenco2010} decompose ILS into four independent components: initial solution generation, local search, perturbation, and acceptance. Perturbation strength is decisive, since a weak kick returns to the same minimum and an overly strong one behaves like a random restart. The non-sequential 4-opt \emph{double-bridge} is well suited to the TSP because it modifies only four edges and cannot be undone by a single 2-opt move. We rate the chapter \textbf{9.5/10} for its rigor and lasting practical value.
+Louren\c{c}o, Martin, and St\"utzle (2010)~\cite{lourenco2010} describe ILS as four parts that can be designed separately, namely the initial solution, the local search, the perturbation, and the acceptance rule. Most of the difficulty lies in how strong the perturbation should be, since a weak kick falls back into the same minimum while a very strong one amounts to a random restart. For the TSP, the non-sequential 4-opt \emph{double-bridge} is a good compromise because it changes only four edges and yet no single 2-opt move can undo it. We rate the chapter 9.5/10 because it is rigorous and its advice remains useful when implementing an ILS.
 
 \section{The ``Hidden'' Logic Behind \texttt{stochasticTwoOpt()} and ILS Formulation}
 
-On a symmetric tour $\pi = (v_0, \dots, v_{n-1})$, 2-opt removes two non-adjacent edges and reverses the path between them. After $c_1 \in \{0, \dots, n-1\}$ is drawn uniformly, the second cut must satisfy $c_2 \notin \mathcal{E}(c_1)$, where
+A 2-opt move on a symmetric tour $\pi = (v_0, \dots, v_{n-1})$ removes two non-adjacent edges and reverses the path between them. The course function draws the first cut $c_1 \in \{0, \dots, n-1\}$ uniformly, but it does not allow every value for the second one, which must satisfy $c_2 \notin \mathcal{E}(c_1)$ with
 \begin{equation}
   \mathcal{E}(c_1) = \bigl\{\, c_1,\; (c_1 - 1) \bmod n,\; (c_1 + 1) \bmod n \,\bigr\}.
 \end{equation}
-These exclusions rule out three null moves. \emph{(i)} $c_2 = c_1$ reverses an empty slice. \emph{(ii)} $c_2 = (c_1 \pm 1) \bmod n$ reverses a single node or removes two edges sharing a vertex, leaving the edge set unchanged. \emph{(iii)} $(0, n-1)$, across the closing edge $(v_{n-1}, v_0)$, reverses $n-1$ consecutive vertices and produces the same tour in the opposite direction.
+The excluded values would waste an iteration. When $c_2 = c_1$ there is nothing to reverse, and when $c_2 = (c_1 \pm 1) \bmod n$, the move either reverses a single node or removes two edges that share a vertex, so in both cases the tour keeps the same edges. The modulo is there for the pair $(0, n-1)$, whose positions look far apart but are joined by the closing edge $(v_{n-1}, v_0)$. Cutting there reverses $n-1$ consecutive vertices, which is the same tour read backwards.
 
-In Algorithm~1, the double-bridge kick rearranges the tour as $(A,B,C,D) \mapsto (A,D,C,B)$, and an optional linearly cooled SA rule accepts with $P(\text{accept}) = \exp(-\Delta / T_k)$.
+The complete ILS is given in Algorithm~1. Its double-bridge kick rearranges the four segments of the tour as $(A,B,C,D) \mapsto (A,D,C,B)$, and the optional SA rule accepts a worse tour with probability $P(\text{accept}) = \exp(-\Delta / T_k)$ under a temperature that cools linearly.
 
 \begin{icsoalg}{Algorithm 1. Modular Iterated Local Search (ILS) for the Symmetric TSP.}
   \item \algkw{procedure} \algfn{ILS-TSP}($D, N_{\text{iter}}, \text{LocalSearchOp}, \text{PerturbOp}, T_0$)
@@ -42,7 +42,7 @@ In Algorithm~1, the double-bridge kick rearranges the tour as $(A,B,C,D) \mapsto
 
 \section{Our Implementation}
 
-\texttt{ILSTSPSolver} takes a \texttt{LocalSearchOperator}, a \texttt{PerturbationOperator}, and an initial temperature $T_0$. With $T_0 = 0$ only non-worsening tours are accepted, and $T_0 > 0$ enables linearly cooled Metropolis acceptance. All randomness comes from an explicit \texttt{np.random.Generator}, so runs are exactly reproducible, and every returned tour is verified to be Hamiltonian. Listing~1 shows the double-bridge kick and the acceptance rule.
+\texttt{ILSTSPSolver} receives a \texttt{LocalSearchOperator}, a \texttt{PerturbationOperator}, and an initial temperature $T_0$. Every variant in our experiments is the same solver with different arguments. Setting $T_0 = 0$ means that a tour is accepted only if it is not worse than the current one, whereas any $T_0 > 0$ switches on the Metropolis rule with linear cooling. Runs can be repeated exactly because all randomness comes from one explicit \texttt{np.random.Generator}, and the solver checks that each tour it returns is Hamiltonian. Listing~1 contains the kick and the acceptance rule.
 
 \begin{icsocode}[caption={Double-bridge 4-opt perturbation and linearly cooled SA acceptance inside \texttt{ILSTSPSolver}.}]
 def double_bridge_perturb(instance: TSPInstance, sol: TSPSolution,
@@ -66,7 +66,7 @@ def accept(cand_cost: float, curr_cost: float, it: int, max_it: int,
 
 \section{Optional Activities: ILS Enhancements and TSPLIB95 Experiments}
 
-We ran three ILS configurations for 250 iterations with seed~42 on five TSPLIB95 instances~\cite{tsplib95}. Table~\ref{tab:ils_results} and Figures~\ref{fig:ils_figs}--\ref{fig:ils_tour} show costs, gaps, and runtimes.
+We tried three configurations on five TSPLIB95 instances~\cite{tsplib95}, always with 250 iterations and seed~42. Table~\ref{tab:ils_results} gives their costs, gaps, and runtimes, while Figures~\ref{fig:ils_figs} and~\ref{fig:ils_tour} look at \texttt{berlin52} in more detail.
 
 \begin{table}[H]
 \centering
@@ -91,7 +91,9 @@ We ran three ILS configurations for 250 iterations with seed~42 on five TSPLIB95
 \end{tabular}
 \end{table}
 
-Even with bounded stochastic 2-opt, ILS outperforms stochastic GRASP (26.57\% vs.\ 49.91\% mean gap), although its performance degrades sharply for $n \ge 50$. Applying deterministic first-improvement 2-opt after each double-bridge kick brings the mean gap to \textbf{0.23\%} in 1.66~s and solves \texttt{bayg29} and \texttt{berlin52} to their proven optima. Linearly cooled SA ($T_0 = 25$) occasionally accepts a worse basin and reaches the global optimum \textbf{21,282 (0.00\% gap) on \texttt{kroA100}} with less than 3\% additional runtime.
+With the bounded stochastic 2-opt, ILS already does better than GRASP with the same local search, whose mean gap was 49.91\%, but a mean gap of 26.57\% is still poor and the table shows it getting much worse from $n \ge 50$ on. A deterministic first-improvement 2-opt after each kick brings the mean gap down to 0.23\% and solves \texttt{bayg29} and \texttt{berlin52} to their proven optima, although the average run now takes 1.66~s.
+
+Accepting worse tours helps in a more limited way. With SA and $T_0 = 25$ the search leaves the basin where it was stuck on \texttt{kroA100} and finds the global optimum of 21,282, for less than 3\% more runtime. On \texttt{eil51} and \texttt{st70}, however, the result is slightly further from the best-known cost, so its mean gap (0.35\%) is not better than that of the plain version.
 
 \begin{figure}[H]
   \centering
@@ -109,7 +111,7 @@ Even with bounded stochastic 2-opt, ILS outperforms stochastic GRASP (26.57\% vs
 
 \section{Conclusions}
 
-Double-bridge ILS with deterministic $O(1)$-delta 2-opt is near-optimal on all five TSPLIB95 benchmarks, with a 0.23\% mean gap and exact 0.00\% optima on \texttt{bayg29}, \texttt{berlin52}, and \texttt{kroA100}. The analysis of \texttt{stochasticTwoOpt()} shows why cuts must be excluded modulo the tour length to obtain valid moves and why exhaustive 2-opt is needed to remain competitive on larger instances.
+Most of the improvement in our ILS came from the local search that follows the kick: changing from the stochastic to the full 2-opt took the mean gap from 26.57\% to 0.23\%, whereas SA acceptance found the optimum of \texttt{kroA100} and still left the mean slightly higher, at 0.35\%. The bounded stochastic search falls behind quickly as the instances grow. Studying \texttt{stochasticTwoOpt()} also showed why its second cut is excluded modulo the tour length: without that rule, some of its few draws would be spent on moves that change nothing.
 
 \begin{icsorefs}
   \bibitem{lourenco2010} Louren\c{c}o, H.R.; Martin, O.C.; St\"utzle, T. Iterated local search: Framework and applications. In \textit{Handbook of Metaheuristics}; Springer: Boston, MA, USA, 2010; pp.~363--397.

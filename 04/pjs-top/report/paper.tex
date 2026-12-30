@@ -6,27 +6,24 @@
 \icsoheader
   {Activity 11 --- PJS for TOP (incl.\ Optional Activities)}
   {Parallel Juan Savings and GRASP-PJS Variants for the TOP}
-  {The Team Orienteering Problem (TOP) asks $m$ vehicles to maximize collected reward while keeping each route within a travel-time limit $T_{\max}$, a selective routing setting found in drone surveillance, inspection crews, and tourist itineraries. We implement deterministic Parallel Juan Savings (PJS) and Biased-Randomized PJS (BR-PJS) and analyze the sensitivity to $\alpha$ on 15 official Chao et al.\ benchmarks (\texttt{p1}--\texttt{p3}). We also develop two optional extensions: \textbf{GRASP-PJS}, which samples directed PJS savings from a value-based RCL before a composite TOP local search, and \textbf{BR-GRASP-PJS}, which replaces the uniform RCL with geometric biased randomization. The mean gap to the Best-Known Solutions (BKS) decreases monotonically from 14.94\% ($\text{PJS}(0.7)$) to 9.87\% (tuned $\alpha^*$), 7.04\% (BR-PJS), \textbf{2.47\% (GRASP-PJS)}, and \textbf{2.30\% (BR-GRASP-PJS)} in 108.3~ms on average. BR-GRASP-PJS matches the BKS (0.00\% gap) on 9 of 15 instances, including the largest, \texttt{p3.2.l} (590/590).}
+  {Drone surveillance, inspection crews, and tourist itineraries share the structure of the Team Orienteering Problem (TOP), in which $m$ vehicles must collect as much reward as possible and every route has to stay within a travel-time limit $T_{\max}$. We implement deterministic Parallel Juan Savings (PJS) and Biased-Randomized PJS (BR-PJS) and study how sensitive they are to $\alpha$ on 15 official benchmarks of Chao et al.\ (\texttt{p1}--\texttt{p3}). Two optional extensions follow: GRASP-PJS samples the directed PJS savings from a value-based RCL and then applies a composite TOP local search, and BR-GRASP-PJS replaces the uniform RCL with geometric biased randomization. The mean gap to the Best-Known Solutions (BKS) falls from 14.94\% for $\text{PJS}(0.7)$ to 2.30\% for BR-GRASP-PJS, which matches the BKS on 9 of the 15 instances. The two instances with the largest gaps, \texttt{p1.4.r} and \texttt{p2.4.k}, stay more than 11\% below the BKS reward.}
   {team orienteering problem; parallel Juan savings; GRASP-PJS; BR-GRASP-PJS; optional activity; Chao benchmarks}
 
 \section{Introduction and Problem Formulation}
 
-When limited battery life or shift length prevents visiting every customer, the planner must choose which ones to serve~\cite{panadero2020,panadero2021,li2022}. The Team Orienteering Problem (TOP) formulates this choice on a complete directed graph $G = (V, A)$ with origin depot~$0$ and destination depot~$n-1$. Customers $V_c = \{1, \dots, n-2\}$ have rewards $r_i \ge 0$, and travel times $d_{ij}$ are Euclidean. The objective is to find at most $m$ vertex-disjoint directed paths $R_k = (0, v_1, \dots, v_\ell, n-1)$, each satisfying $\text{cost}(R_k) \le T_{\max}$, that maximize $\sum_{k=1}^m \sum_{i \in R_k} r_i$.
+When battery life or shift length does not allow visiting every customer, the planner has to choose which ones to serve~\cite{panadero2020,panadero2021,li2022}. The Team Orienteering Problem (TOP) models this choice on a complete directed graph $G = (V, A)$ with an origin depot~$0$ and a destination depot~$n-1$. The customers $V_c = \{1, \dots, n-2\}$ have rewards $r_i \ge 0$, and the travel times $d_{ij}$ are Euclidean. We look for at most $m$ vertex-disjoint directed paths $R_k = (0, v_1, \dots, v_\ell, n-1)$, each satisfying $\text{cost}(R_k) \le T_{\max}$, that together maximize $\sum_{k=1}^m \sum_{i \in R_k} r_i$.
 
-Panadero et al.~\cite{panadero2020,panadero2021} proposed \emph{Parallel Juan Savings (PJS)}, which generalizes Clarke \& Wright savings to the TOP. After removing unreachable customers ($d_{0i} + d_{i,n-1} > T_{\max}$), each ordered pair $(i, j)$ with $i \neq j$ is scored by a convex combination of travel-time savings and rewards:
+Panadero et al.~\cite{panadero2020,panadero2021} proposed \emph{Parallel Juan Savings (PJS)}, which extends the Clarke \& Wright savings to the TOP. It first removes the customers that cannot be reached, those with $d_{0i} + d_{i,n-1} > T_{\max}$. Then it scores each ordered pair $(i, j)$ with $i \neq j$ by a convex combination of the travel-time saving and the rewards:
 \begin{equation}
   s_{ij}(\alpha) = \alpha \cdot \bigl(d_{i, n-1} + d_{0, j} - d_{ij}\bigr) + (1 - \alpha) \cdot (r_i + r_j), \qquad \alpha \in [0, 1].
 \end{equation}
-Merging route $R_i$, ending at $i$, with route $R_j$, starting at $j$, is feasible if $\text{cost}(R_i) + \text{cost}(R_j) - (d_{i,n-1} + d_{0,j} - d_{ij}) \le T_{\max}$. Once merging stops, PJS retains the $m$ routes with the highest reward.
+Merging route $R_i$, which ends at $i$, with route $R_j$, which starts at $j$, is feasible if $\text{cost}(R_i) + \text{cost}(R_j) - (d_{i,n-1} + d_{0,j} - d_{ij}) \le T_{\max}$, and when no more merges are possible PJS keeps the $m$ routes with the highest reward.
 
 \section{Optional Activities: GRASP-PJS and BR-GRASP-PJS}
 
-Algorithm~1 unifies deterministic PJS with the two optional extensions, \textbf{GRASP-PJS} (Optional Activity~1) and \textbf{BR-GRASP-PJS} (Optional Activity~2):
-\begin{itemize}
-  \item \textbf{Optional Activity 1: GRASP-PJS.} Each merge is sampled uniformly from the value-based Restricted Candidate List $\text{RCL} = \{e \in S' : s(e) \ge s_{\max} - \alpha_{\text{RCL}}(s_{\max} - s_{\min})\}$ ($\alpha_{\text{RCL}} = 0.20$), followed by composite TOP local search.
-  \item \textbf{Optional Activity 2: BR-GRASP-PJS.} The truncated RCL is replaced by the $O(1)$ geometric sampler ($\beta = 0.20$) over the full sorted savings list, preserving the heuristic ranking of all candidates before local search.
-  \item \textbf{Composite TOP Local Search (VND).} The search alternates \emph{(a)} open-path intra-route 2-opt to recover slack under $T_{\max}$, \emph{(b)} greedy insertion of the unvisited node maximizing $r_c / \max(\Delta d, 10^{-4})$, and \emph{(c)} 1-for-1 swaps that replace a visited node with a strictly higher-reward unvisited customer at its best feasible position.
-\end{itemize}
+Algorithm~1 puts deterministic PJS and the two optional extensions in one framework. In Optional Activity~1, GRASP-PJS, each merge is sampled uniformly from the value-based Restricted Candidate List $\text{RCL} = \{e \in S' : s(e) \ge s_{\max} - \alpha_{\text{RCL}}(s_{\max} - s_{\min})\}$, with $\alpha_{\text{RCL}} = 0.20$, and a composite TOP local search follows. In Optional Activity~2, BR-GRASP-PJS, the truncated RCL gives way to the $O(1)$ geometric sampler ($\beta = 0.20$) over the full sorted savings list. All candidates keep their place in the heuristic ranking before the local search starts.
+
+The composite local search is a variable neighborhood descent. It cycles through an open-path intra-route 2-opt, which recovers slack under $T_{\max}$, a greedy insertion of the unvisited node that maximizes $r_c / \max(\Delta d, 10^{-4})$, and a 1-for-1 swap. The swap replaces a visited node by an unvisited customer of strictly higher reward at its best feasible position.
 
 \begin{icsoalg}{Algorithm 1. Unified PJS / GRASP-PJS / BR-GRASP-PJS Framework for the TOP.}
   \item \algkw{procedure} \algfn{UnifiedPJS-TOP}($\text{instance}, \alpha, \text{Selector}, \text{UseLS}, N_{\text{iter}}$)
@@ -45,7 +42,7 @@ Algorithm~1 unifies deterministic PJS with the two optional extensions, \textbf{
 
 \section{Our Implementation}
 
-\texttt{GRASPPJSSolver} takes a \texttt{SavingsEdgeSelector}, either \texttt{ValueRCLSelector} or \texttt{BiasedSavingsSelector}, together with a reusable \texttt{TOPLocalSearch}. Because the directed savings list stays sorted in descending order, \texttt{ValueRCLSelector} finds the RCL boundary with a short linear scan and no copying. Merges are validated in $O(1)$ through \texttt{seq\_i[-1] == edge.i} and \texttt{seq\_j[0] == edge.j} and require no route reversal. Listing~1 shows both selectors and the merge step.
+\texttt{GRASPPJSSolver} takes a \texttt{SavingsEdgeSelector}, which is either \texttt{ValueRCLSelector} or \texttt{BiasedSavingsSelector}, and a reusable \texttt{TOPLocalSearch}. Since the directed savings list always stays sorted in descending order, \texttt{ValueRCLSelector} finds the RCL boundary with a short linear scan and does not copy anything. A merge is validated in $O(1)$ through \texttt{seq\_i[-1] == edge.i} and \texttt{seq\_j[0] == edge.j}, so no route has to be reversed. Listing~1 contains both selectors and the merge step.
 
 \begin{icsocode}[caption={Injectable savings selectors (\texttt{ValueRCLSelector}, \texttt{BiasedSavingsSelector}) and directed PJS merge step.}]
 class ValueRCLSelector:
@@ -70,7 +67,7 @@ if ri != rj and routes[ri][-1] == edge.i and routes[rj][0] == edge.j:
 
 \section{Computational Experiments and Data Analysis}
 
-We used 15 official Chao et al.~\cite{chao1996} benchmarks from \texttt{p1}--\texttt{p3} with $m \in \{2, 3, 4\}$ and $T_{\max} \in [10.0, 42.5]$. Deterministic PJS was run with $\alpha = 0.7$ and with the best $\alpha^* \in \{0.0, 0.1, \dots, 1.0\}$, BR-PJS for 300 iterations with $\beta = 0.30$, and both optional extensions for 80 iterations with seed~42. Table~\ref{tab:pjs_results} and Figures~\ref{fig:pjs_analysis}--\ref{fig:pjs_routes} summarize the results.
+Deterministic PJS ran with $\alpha = 0.7$ and again with the best $\alpha^* \in \{0.0, 0.1, \dots, 1.0\}$, and BR-PJS ran for 300 iterations with $\beta = 0.30$. Both optional extensions ran for 80 iterations with seed~42. All of the methods used the 15 official benchmarks of Chao et al.~\cite{chao1996} from \texttt{p1}--\texttt{p3}, with $m \in \{2, 3, 4\}$ and $T_{\max} \in [10.0, 42.5]$.
 
 \begin{table}[H]
 \centering
@@ -110,24 +107,24 @@ We used 15 official Chao et al.~\cite{chao1996} benchmarks from \texttt{p1}--\te
   \includegraphics[width=0.41\linewidth]{../figures/pjs_alpha_sensitivity.png}
   \hfill
   \includegraphics[width=0.52\linewidth]{../figures/pjs_vs_brpjs.png}
-  \caption{Mean share of BKS against $\alpha$ on 15 TOP instances (left) and rewards of PJS, BR-PJS, Optional GRASP-PJS, and Optional BR-GRASP-PJS against BKS (right).}
+  \caption{Mean share of the BKS reached for each $\alpha$ on the 15 TOP instances, and the rewards of PJS, BR-PJS, Optional GRASP-PJS, and Optional BR-GRASP-PJS compared with the BKS.}
   \label{fig:pjs_analysis}
 \end{figure}
 
-Tuning $\alpha$ reduces the PJS gap from 14.94\% to 9.87\%, and 300 iterations of BR-PJS reach 7.04\% with 5 exact BKS matches. GRASP with composite local search (Optional Activity~1) nearly triples precision, lowering the gap to \textbf{2.47\%} (9/15 exact BKS), because 2-opt frees slack under $T_{\max}$ that is then used to insert high-reward unvisited customers; \texttt{p3.2.h}, for example, rises from 320 to 400. \textbf{BR-GRASP-PJS} (Optional Activity~2) brings the gap to \textbf{2.30\%} in 108.3~ms on average, reaches the \textbf{exact 590/590 BKS on \texttt{p3.2.l}}, and improves \texttt{p1.2.r} to 280/285 (Figure~\ref{fig:pjs_routes}).
+Table~\ref{tab:pjs_results} and Figure~\ref{fig:pjs_analysis} show a mean gap of 14.94\% for PJS with $\alpha = 0.7$ and 9.87\% with the tuned $\alpha$, and BR-PJS with 300 iterations reaches 7.04\% and matches the BKS exactly on 5 instances. The large step appears to come from the local search. Adding the composite local search to GRASP brings the gap to 2.47\%, with 9 of 15 exact BKS matches, almost three times better than BR-PJS. The likely mechanism is that 2-opt frees slack under $T_{\max}$, which the insertion step then uses for unvisited customers with a high reward, as on \texttt{p3.2.h}, where the reward rises from 320 for the tuned PJS to 400. Geometric sampling adds less on average (2.30\% in 108.3~ms), but it changes single instances. BR-GRASP-PJS matches the exact BKS of 590 on \texttt{p3.2.l}, where GRASP-PJS stopped at 570, and it improves \texttt{p1.2.r} to 280 out of 285 (Figure~\ref{fig:pjs_routes}), but it loses \texttt{p1.2.l} (190 against 195). Both versions stall on \texttt{p1.4.r} and \texttt{p2.4.k}, with gaps of 11.63\% and 12.20\%.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.44\linewidth]{../figures/top_routes_p1.2.r.png}
   \hfill
   \includegraphics[width=0.44\linewidth]{../figures/top_routes_p3.2.l.png}
-  \caption{Optional BR-GRASP-PJS routes on \texttt{p1.2.r} (left, reward 280 vs.\ BKS 285, 1.75\% gap) and \texttt{p3.2.l} (right, exact BKS 590/590, 0.00\% gap).}
+  \caption{Optional BR-GRASP-PJS routes on \texttt{p1.2.r} (left, reward 280 against a BKS of 285, 1.75\% gap) and \texttt{p3.2.l} (right, exact BKS of 590, 0.00\% gap).}
   \label{fig:pjs_routes}
 \end{figure}
 
 \section{Conclusions}
 
-Biased-randomized PJS followed by 2-opt, reward-per-detour insertion, and 1-for-1 swaps reduces the mean gap on 15 Chao benchmarks from 14.94\% to 2.30\% in 0.11~s per instance and matches the BKS on 9 of them.
+Most of the improvement over biased-randomized PJS appears after the savings merge. Intra-route 2-opt, reward-per-detour insertion, and 1-for-1 swaps bring the mean gap on the 15 Chao benchmarks to 2.30\%, from 14.94\% for deterministic PJS, in 0.11~s per instance. Geometric sampling of the savings list adds a smaller gain that depends on the instance, and on the two hardest instances neither variant gets close to the BKS. The method is therefore best used as a fast construction followed by a polish step, without any guarantee of near-optimal rewards.
 
 \begin{icsorefs}
   \bibitem{chao1996} Chao, I.M.; Golden, B.L.; Wasil, E.A. The team orienteering problem. \textit{Eur.\ J.\ Oper.\ Res.} \textbf{1996}, \textit{88}(3), 464--474.
