@@ -21,18 +21,16 @@ Let $G = (V, E)$ be a complete undirected graph with depot~$0$ and customers $V_
 
 Parallel CWS starts with one route $(0 \to i \to 0)$ for each of the $n$ customers. For every unordered pair $1 \le i < j \le n$, the saving from merging is $s_{ij} = c_{0i} + c_{0j} - c_{ij} > 0$, and the pairs are processed in descending order of saving. Two distinct routes $R_i \neq R_j$ are merged along $(i, j)$ only if both $i$ and $j$ are adjacent to the depot and $L(R_i) + L(R_j) \le Q$ (Algorithm~1).
 
-\begin{icsoalg}{Algorithm 1. Parallel Clarke \& Wright Savings (CWS) Heuristic for the CVRP.}
-  \item \algkw{procedure} \algfn{ParallelCWS}($V_c, D, d, Q$)
-  \item \quad initialize singleton routes $\mathcal{R} \leftarrow \{[i] : i \in V_c\}$ with loads $L_i \leftarrow d_i$
-  \item \quad $S \leftarrow \{(i, j, D[0,i] + D[0,j] - D[i,j]) > 0 : 1 \le i < j \le n\}$ sorted descending by saving
-  \item \quad \algkw{while} $S \neq \emptyset$ \algkw{do}
-  \item \quad\quad pop top candidate $(i, j)$ from $S$ \algcmt{Index 0 for deterministic CWS; injectable sampler enables BR-CWS}
-  \item \quad\quad \algkw{if} $R_i \neq R_j$ \algkw{and} $i, j$ are route endpoints \algkw{and} $L(R_i) + L(R_j) \le Q$ \algkw{then}
-  \item \quad\quad\quad orient $R_i$ so $i$ is last and $R_j$ so $j$ is first; \; replace $R_i, R_j$ with $R_i \oplus R_j$
-  \item \quad\quad \algkw{end if}
-  \item \quad \algkw{end while}
-  \item \quad \algkw{return} validated feasible solution $\mathcal{R}$
-  \item \algkw{end procedure}
+\begin{icsoalg}{Algorithm 1. Parallel Clarke \& Wright savings heuristic (CWS) for the CVRP.}
+  \item start with one route per customer: depot $\to i \to$ depot
+  \item compute the saving of joining each pair of customers $(i,j)$ \algcmt{$s_{ij}=c_{0i}+c_{0j}-c_{ij}$}
+  \item keep the positive savings and sort them from largest to smallest
+  \item \algkw{while} the savings list is not empty \algkw{do}
+  \item \quad take the first pair $(i,j)$ out of the list \algcmt{BR-CWS takes a random one, usually near the top}
+  \item \quad \algkw{if} $i$ and $j$ are in different routes \algkw{and} both are next to the depot
+  \item \quad \quad \algkw{and} the load of the two routes fits in one vehicle \algkw{then}
+  \item \quad\quad join the two routes with the edge $(i,j)$ \algcmt{one route is reversed if needed}
+  \item \algkw{return} the routes
 \end{icsoalg}
 
 \section{Our Implementation}

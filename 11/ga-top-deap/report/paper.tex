@@ -23,15 +23,17 @@ The baseline \texttt{DEAPTOPSolver} evolves $P$ uniformly random permutations fo
 \subsection{Our Proposed Enhancement: BR-PJS Population Seeding and Elite Local Search}
 We add two techniques from the course, Biased-Randomized PJS~\cite{panadero2021} and a TOP local search with 2-opt, insertion of unvisited nodes, and 1-for-1 swaps, while DEAP's operators stay unchanged (Algorithm~1 and Listing~1). Geometric BR-PJS ($\beta = 0.30$, cycling through $\alpha \in \{0.3, 0.5, 0.7, 0.9\}$) generates $\lfloor 0.15 P \rfloor$ diverse chromosomes that seed 15\% of generation~0. The customers visited by its routes are interleaved at the start of the permutation, so the decoder rebuilds geographically clustered routes from the outset. After evolution, \texttt{TOPLocalSearch} polishes the Hall-of-Fame elites, refining the top~5 in under 10~ms.
 
-\begin{icsoalg}{Algorithm 1. Baseline and BR-PJS-Seeded Elitist DEAP Genetic Algorithm for the TOP.}
-  \item \algkw{procedure} \algfn{DEAP-GA-TOP}($\text{instance}, P, G, p_c, p_m, k, H, f_{\text{seed}}, \text{UseLS}$)
-  \item \quad $V_{\text{reach}} \leftarrow \{i \in V_c : d_{0,i} + d_{i,n-1} \le T_{\max}\}$; \; initialize $P$ random permutations over $\{0,\dots,|V_{\text{reach}}|-1\}$
-  \item \quad \algkw{if} $f_{\text{seed}} > 0$ \algkw{then} replace first $\lfloor f_{\text{seed}} P \rfloor$ individuals with interleaved BR-PJS($\beta{=}0.30$) permutations \algkw{end if}
-  \item \quad evolve $G$ generations via \texttt{ea\_simple\_with\_elitism} (\texttt{selTournament}($k$), \texttt{cxOrdered}($p_c$), \texttt{mutShuffleIndexes}($p_m$), HOF $H$)
-  \item \quad decode best elite $\mathcal{S}^* \leftarrow \algfn{Decode}(\text{HOF}[0])$
-  \item \quad \algkw{if} $\text{UseLS}$ \algkw{then} $\mathcal{S}^* \leftarrow \arg\max_{e \in \text{HOF}[0..4]} \algfn{TOPLocalSearch}(\algfn{Decode}(e))$ \algkw{end if}
-  \item \quad \algkw{return} validated feasible TOP solution $\mathcal{S}^*$
-  \item \algkw{end procedure}
+\begin{icsoalg}{Algorithm 1. Elitist genetic algorithm for the TOP, with optional BR-PJS seeding.}
+  \item discard the customers that cannot be visited within $T_{\max}$
+  \item create $P$ random orders of the remaining customers
+  \item {[seeding]} replace 15\% of them with orders taken from BR-PJS solutions
+  \item \algkw{for each} generation \algkw{do}
+  \item \quad choose parents by tournament, cross them and shuffle some positions \algcmt{DEAP operators}
+  \item \quad turn each order into routes with the decoder; its fitness is the reward collected
+  \item \quad pass the best orders found so far unchanged to the next generation \algcmt{elitism}
+  \item turn the best order into routes
+  \item {[local search]} improve the 5 best orders instead and keep the one with the highest reward
+  \item \algkw{return} the best solution
 \end{icsoalg}
 
 \begin{icsocode}[caption={Proposed BR-PJS population seeding converting geometric PJS routes into valid DEAP chromosomes.}]

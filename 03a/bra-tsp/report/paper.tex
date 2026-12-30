@@ -23,20 +23,16 @@ Let $D \in \mathbb{R}^{n \times n}$ be the symmetric distance matrix. At each st
 \end{equation}
 Algorithm~1 combines this $O(1)$ draw with a cyclic rotation of the starting city, $s = (\text{it} - 1) \bmod n$.
 
-\begin{icsoalg}{Algorithm 1. Enhanced Multi-Start BRA for the TSP with Cyclic Origin Rotation and $O(1)$ Sampling.}
-  \item \algkw{procedure} \algfn{EnhancedBRA-TSP}($D, n, \beta, N_{\text{iter}}$)
-  \item \quad $\pi^* \leftarrow \emptyset$; \; $Z^* \leftarrow +\infty$
-  \item \quad \algkw{for} $\text{it} = 1$ \algkw{to} $N_{\text{iter}}$ \algkw{do}
-  \item \quad\quad $s \leftarrow (\text{it} - 1) \bmod n$; \; $\pi \leftarrow [s]$; \; $U \leftarrow V \setminus \{s\}$; \; $u \leftarrow s$ \algcmt{Rotate start city}
-  \item \quad\quad \algkw{while} $U \neq \emptyset$ \algkw{do}
-  \item \quad\quad\quad sort $U$ by ascending $D[u, \cdot]$
-  \item \quad\quad\quad $idx \leftarrow \lfloor \ln(\text{rand}()) / \ln(1 - \beta) \rfloor \bmod |U|$ \algcmt{Analytical $O(1)$ geometric draw}
-  \item \quad\quad\quad $v \leftarrow U.\text{pop}(idx)$; \; append $v$ to $\pi$; \; $u \leftarrow v$
-  \item \quad\quad \algkw{end while}
-  \item \quad\quad \algkw{if} $Z(\pi) < Z^*$ \algkw{then} $\pi^* \leftarrow \pi$; \; $Z^* \leftarrow Z(\pi)$ \algkw{end if}
-  \item \quad \algkw{end for}
-  \item \quad \algkw{return} $(\pi^*, Z^*)$
-  \item \algkw{end procedure}
+\begin{icsoalg}{Algorithm 1. Multi-start BRA for the TSP with a rotating start city.}
+  \item \algkw{repeat} $N_{\text{iter}}$ times
+  \item \quad start the tour in the next city of the instance \algcmt{run 1 in city 0, run 2 in city 1, \dots}
+  \item \quad \algkw{while} there are unvisited cities \algkw{do}
+  \item \quad\quad sort the unvisited cities from closest to farthest
+  \item \quad\quad draw a position of that list with the geometric formula above \algcmt{usually one of the first}
+  \item \quad\quad go to the city in that position and add it to the tour
+  \item \quad close the tour and compute its length
+  \item \quad \algkw{if} it is shorter than the best tour so far \algkw{then} keep it as the best tour
+  \item \algkw{return} the best tour
 \end{icsoalg}
 
 \section{Our Implementation}

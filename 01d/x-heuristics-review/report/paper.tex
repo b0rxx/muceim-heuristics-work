@@ -44,15 +44,15 @@ When decisions depend on when resources become available, as with vehicles that 
 
 Simheuristics assume that good deterministic solutions are also good stochastic ones under moderate uncertainty, so the metaheuristic searches the deterministic version and short simulations check the promising solutions. A long simulation then picks the best one from an elite list and tells us about its risk and reliability~\cite{juan2015}. Fuzzy simheuristics add a fuzzy inference system for inputs that experts can only describe in linguistic terms. Learnheuristics add a predictive model when the inputs depend on the solution being built, for instance a reward that decreases with the arrival time, or when they change dynamically~\cite{arnau2018}. Sim-learnheuristics, the new methodology of the thesis, combine both. The learning component captures how random inputs depend on the context and feeds the simulation with the right distributions. Algorithm~1 gives the common skeleton, in which each family switches on one of its optional lines.
 
-\begin{icsoalg}{Algorithm 1. Common skeleton of an x-heuristic (optional components in brackets).}
-  \item $s^*\leftarrow$ deterministic heuristic; $E\leftarrow\{s^*\}$ \algcmt{elite list}
-  \item \algkw{while} time remains \algkw{do} \algcmt{independent runs in parallel threads: agile optimization}
-  \item \quad {[learn]} predict the inputs that depend on the context or on the partial solution \algcmt{learnheuristic}
-  \item \quad $s\leftarrow$ BR construction, position $k$ with probability $\beta(1-\beta)^{k-1}$ {[driven by an event list: DEH]}
-  \item \quad {[improve]} local search and perturbation of $s$ \algcmt{metaheuristic}
-  \item \quad {[simulate]} \algkw{if} $s$ is promising \algkw{then} estimate $\mathbb{E}[f(s)]$ with a short simulation \algcmt{simheuristic}
-  \item \quad update $s^*$ and $E$
-  \item \algkw{return} the best of $E$ {[after a long simulation]}
+\begin{icsoalg}{Algorithm 1. Common skeleton of an x-heuristic (optional steps in brackets).}
+  \item build a first solution with a greedy heuristic; it is the best solution so far
+  \item \algkw{while} time remains \algkw{do} \algcmt{agile optimization: many runs in parallel}
+  \item \quad {[learn]} predict the inputs that depend on the context or on the solution being built \algcmt{learnheuristic}
+  \item \quad build a new solution with biased randomization \algcmt{DEH: the construction follows a list of events}
+  \item \quad {[improve]} apply local search to the solution and perturb it \algcmt{metaheuristic}
+  \item \quad {[simulate]} \algkw{if} the solution is promising \algkw{then} estimate its average cost with a short simulation \algcmt{simheuristic}
+  \item \quad update the best solution and the list of elite solutions
+  \item \algkw{return} the best elite solution {[after a long simulation of each one]}
 \end{icsoalg}
 
 \section{Applications by Sector}

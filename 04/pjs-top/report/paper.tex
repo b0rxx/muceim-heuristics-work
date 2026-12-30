@@ -25,19 +25,19 @@ Algorithm~1 puts deterministic PJS and the two optional extensions in one framew
 
 The composite local search is a variable neighborhood descent. It cycles through an open-path intra-route 2-opt, which recovers slack under $T_{\max}$, a greedy insertion of the unvisited node that maximizes $r_c / \max(\Delta d, 10^{-4})$, and a 1-for-1 swap. The swap replaces a visited node by an unvisited customer of strictly higher reward at its best feasible position.
 
-\begin{icsoalg}{Algorithm 1. Unified PJS / GRASP-PJS / BR-GRASP-PJS Framework for the TOP.}
-  \item \algkw{procedure} \algfn{UnifiedPJS-TOP}($\text{instance}, \alpha, \text{Selector}, \text{UseLS}, N_{\text{iter}}$)
-  \item \quad $V_{\text{reach}} \leftarrow \{i \in V_c : d_{0,i} + d_{i,n-1} \le T_{\max}\}$; \; build directed savings list $S(\alpha)$ sorted descending
-  \item \quad \algkw{for} $\text{it} = 1$ \algkw{to} $N_{\text{iter}}$ \algkw{do}
-  \item \quad\quad initialize singleton routes $R_i \leftarrow [i]$ for $i \in V_{\text{reach}}$; \; $S' \leftarrow \text{copy}(S)$
-  \item \quad\quad \algkw{while} $S' \neq \emptyset$ \algkw{do}
-  \item \quad\quad\quad pop $(i, j)$ via $\text{Selector}(S')$ \algcmt{Det.\ index 0, Value RCL($\alpha_{\text{RCL}}$), or Geometric BR($\beta$)}
-  \item \quad\quad\quad \algkw{if} $R_i \neq R_j \land i = \text{tail}(R_i) \land j = \text{head}(R_j) \land \text{cost}(R_i \oplus R_j) \le T_{\max}$ \algkw{then} merge $R_i, R_j$ \algkw{end if}
-  \item \quad\quad \algkw{end while}
-  \item \quad\quad retain top $m$ routes by reward $\rightarrow \mathcal{S}$; \; \algkw{if} $\text{UseLS}$ \algkw{then} $\mathcal{S} \leftarrow \algfn{TOPLocalSearch}(\mathcal{S})$ \algkw{end if}; \; update incumbent
-  \item \quad \algkw{end for}
-  \item \quad \algkw{return} validated best TOP solution
-  \item \algkw{end procedure}
+\begin{icsoalg}{Algorithm 1. PJS, GRASP-PJS and BR-GRASP-PJS for the TOP.}
+  \item discard the customers that a vehicle cannot visit within $T_{\max}$, even going only to them
+  \item compute the saving of each pair $(i,j)$ and sort the list from largest to smallest \algcmt{mixes distance and reward}
+  \item \algkw{repeat} $N_{\text{iter}}$ times
+  \item \quad start with one route per customer: origin $\to i \to$ destination
+  \item \quad \algkw{while} the savings list is not empty \algkw{do}
+  \item \quad\quad take one pair $(i,j)$ out of the list \algcmt{PJS: the first; GRASP: one of the RCL; BR: geometric}
+  \item \quad\quad \algkw{if} $i$ is the last customer of one route \algkw{and} $j$ is the first one of another
+  \item \quad\quad \quad \algkw{and} the joined route respects $T_{\max}$ \algkw{then} join the two routes
+  \item \quad keep only the $m$ routes with the highest reward, one per vehicle
+  \item \quad {[optional]} improve these routes with the local search
+  \item \quad \algkw{if} the reward is higher than the best one so far \algkw{then} keep the solution
+  \item \algkw{return} the best solution
 \end{icsoalg}
 
 \section{Our Implementation}

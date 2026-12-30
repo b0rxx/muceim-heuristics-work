@@ -27,15 +27,15 @@ Each processing time $P_{ij}$ is an independent log-normal variable with $E[P_{i
 
 \emph{BR-ILS} is the ILS-ESP of Activity~14 (RandNEH start, insertion local search, enhanced swap, Demon acceptance), run on the mean times. \emph{Sim-ILS} (Algorithm~1) runs the same search but also simulates, with 100 runs, every accepted solution whose deterministic makespan is within 1\% of the best one found. The three best by simulated mean form the elite list, which is re-evaluated with 1{,}000 runs at the end. All short simulations share the same seed (common random numbers), so the comparison of candidates is not blurred by sampling noise. The simulation kernel, compiled with Numba, draws all $mn$ times of each run in a fixed order and applies the makespan recursion.
 
-\begin{icsoalg}{Algorithm 1. Sim-ILS: the ILS-ESP search guided by short simulations of promising solutions.}
-  \item \algkw{procedure} \textsc{Sim-ILS}($p$, $k$, $t_{\max}=0.01\,nm$)
-  \item \quad $\pi\leftarrow$ \textsc{LocalSearch}(\textsc{RandNEH}($p$)); $\pi^{d}\leftarrow\pi$; Elite $\leftarrow\{\pi\}$ \algcmt{$\pi^d$: best deterministic}
-  \item \quad \algkw{while} elapsed $<t_{\max}$ \algkw{do}
-  \item \quad\quad $\pi'\leftarrow$ \textsc{LocalSearch}(\textsc{EnhancedSwap}($\pi$)); \algkw{if} \textsc{Demon}($\pi,\pi'$) \algkw{then} $\pi\leftarrow\pi'$
-  \item \quad\quad\quad \algkw{if} $C_{\max}(\pi')<C_{\max}(\pi^{d})$ \algkw{then} $\pi^{d}\leftarrow\pi'$
-  \item \quad\quad\quad \algkw{if} $C_{\max}(\pi')\le1.01\,C_{\max}(\pi^{d})$ \algkw{then} add $(\pi',\overline{C}_{100}(\pi'))$ to Elite, keep the 3 best \algcmt{short MCS, CRN}
-  \item \quad \algkw{return} $\arg\min_{\pi\in\text{Elite}}\overline{C}_{1000}(\pi)$ \algcmt{long MCS}
-  \item \algkw{end procedure}
+\begin{icsoalg}{Algorithm 1. Sim-ILS: ILS-ESP guided by short simulations.}
+  \item build a first order of the jobs with RandNEH and local search; simulate it and add it to the elite list
+  \item \algkw{while} the time limit is not reached \algkw{do}
+  \item \quad perturb the current order and improve it with local search \algcmt{as in ILS-ESP}
+  \item \quad \algkw{if} the Demon rule accepts the new order \algkw{then} move to it, \algkw{and}
+  \item \quad\quad \algkw{if} its deterministic makespan is at most 1\% above the best one found \algkw{then} \algcmt{promising}
+  \item \quad\quad\quad simulate it 100 times and keep in the elite list the 3 orders with the lowest mean \algcmt{same random numbers}
+  \item simulate each elite order 1000 times
+  \item \algkw{return} the one with the lowest mean makespan
 \end{icsoalg}
 
 \section{Our Implementation}

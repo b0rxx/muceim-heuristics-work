@@ -27,12 +27,15 @@ The GA runs 1000 generations with a restart interval of 10, a population of 300,
 
 \textbf{Fixes.} The mutation operator is registered with \texttt{indpb=gene\_mutation\_rate}, which copies the value. The gene rate drawn at each restart never reaches the operator and stays at 0.2. We register the operator again at each restart, keep a switch for the slide behavior and run both versions. We also seed the global generators. The exact optimum comes from a \texttt{MarkowitzFrontierSolver} with OSQP, cross-checked with HiGHS.
 
-\begin{icsoalg}{Algorithm 1. GA with restart and Hall of Fame of the course; $f(x)=x^{\top}\Sigma x+100\,v(x)$, $v$ = number of violated constraints.}
-  \item \algkw{procedure} \textsc{PopGA}($G=1000, N=300, K=10, E=2$):\ $P\leftarrow N$ random vectors in $[0,1]^n$;\ $\mathrm{HoF}\leftarrow\emptyset$
-  \item \quad \algkw{for} $g=1$ \algkw{to} $G$ \algkw{do}
-  \item \quad\quad \algkw{if} $g \bmod K=0$ \algkw{then} $P\leftarrow(N-E)$ new random vectors $+$ HoF;\ update HoF with the old $P$;\ draw $p_c,p_m,p_g$ again
-  \item \quad\quad $P\leftarrow$ one \texttt{eaSimple} generation (tournament, two-point crossover $p_c$, Gaussian mutation $p_m,p_g$);\ evaluate $f$;\ update HoF;\ record $\min f$
-  \item \quad \algkw{return} $\mathrm{HoF}[0]$ \algcmt{validated: fitness recomputed, constraints checked}
+\begin{icsoalg}{Algorithm 1. GA of the course with restarts and Hall of Fame (HoF).}
+  \item create 300 random portfolios; the fitness is the risk plus 100 for each violated constraint
+  \item \algkw{for each} of the 1000 generations \algkw{do}
+  \item \quad \algkw{if} the generation is a multiple of 10 \algkw{then} \algcmt{restart}
+  \item \quad\quad replace the population with 298 new random portfolios and the 2 of the HoF
+  \item \quad\quad draw new crossover and mutation rates
+  \item \quad apply tournament, two-point crossover and Gaussian mutation; evaluate the children \algcmt{\texttt{eaSimple}}
+  \item \quad update the HoF with the 2 best portfolios found so far
+  \item \algkw{return} the best portfolio of the HoF
 \end{icsoalg}
 
 \section{Our Implementation}

@@ -26,18 +26,16 @@ The excluded values would waste an iteration. When $c_2 = c_1$ there is nothing 
 
 The complete ILS is given in Algorithm~1. Its double-bridge kick rearranges the four segments of the tour as $(A,B,C,D) \mapsto (A,D,C,B)$, and the optional SA rule accepts a worse tour with probability $P(\text{accept}) = \exp(-\Delta / T_k)$ under a temperature that cools linearly.
 
-\begin{icsoalg}{Algorithm 1. Modular Iterated Local Search (ILS) for the Symmetric TSP.}
-  \item \algkw{procedure} \algfn{ILS-TSP}($D, N_{\text{iter}}, \text{LocalSearchOp}, \text{PerturbOp}, T_0$)
-  \item \quad $\pi_0 \leftarrow \algfn{RandomPermutation}(n)$; \; $\pi \leftarrow \text{LocalSearchOp}(D, \pi_0)$; \; $\pi^* \leftarrow \pi$
-  \item \quad \algkw{for} $\text{it} = 1$ \algkw{to} $N_{\text{iter}}$ \algkw{do}
-  \item \quad\quad $\pi_{\text{pert}} \leftarrow \text{PerturbOp}(\pi)$ \algcmt{Double-bridge 4-opt kick: $(A,B,C,D) \mapsto (A,D,C,B)$}
-  \item \quad\quad $\pi' \leftarrow \text{LocalSearchOp}(D, \pi_{\text{pert}})$ \algcmt{Stochastic 2-opt or full $O(1)$-delta 2-opt}
-  \item \quad\quad $T \leftarrow T_0 \cdot \max(1 - \text{it}/N_{\text{iter}},\, 10^{-4})$
-  \item \quad\quad \algkw{if} $Z(\pi') \le Z(\pi)$ \algkw{or} ($T_0 > 0$ \algkw{and} $\text{rand}() < \exp(-(Z(\pi') - Z(\pi))/T)$) \algkw{then} $\pi \leftarrow \pi'$ \algkw{end if}
-  \item \quad\quad \algkw{if} $Z(\pi') < Z(\pi^*)$ \algkw{then} $\pi^* \leftarrow \pi'$ \algkw{end if}
-  \item \quad \algkw{end for}
-  \item \quad \algkw{return} $(\pi^*, Z(\pi^*))$
-  \item \algkw{end procedure}
+\begin{icsoalg}{Algorithm 1. Iterated local search (ILS) for the symmetric TSP.}
+  \item start from a random tour and improve it with 2-opt; it is the current tour and the best tour
+  \item \algkw{repeat} $N_{\text{iter}}$ times
+  \item \quad cut the current tour into four parts $A,B,C,D$ and join them as $A,D,C,B$ \algcmt{double bridge}
+  \item \quad improve the new tour with 2-opt \algcmt{stochastic or full}
+  \item \quad \algkw{if} the new tour is not longer than the current one \algkw{then} move to it
+  \item \quad \algkw{else} move to it with probability $\exp(-\Delta/T)$ \algcmt{only with SA; $\Delta$ is the extra length}
+  \item \quad \algkw{if} the new tour is shorter than the best one \algkw{then} keep it as the best tour
+  \item \quad lower the temperature $T$ \algcmt{worse tours are accepted less and less}
+  \item \algkw{return} the best tour
 \end{icsoalg}
 
 \section{Our Implementation}

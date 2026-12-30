@@ -66,19 +66,18 @@ Path Relinking (minutes 55:50--65:16) targets flat objective landscapes, for exa
 
 Algorithm~1 puts Laguna's four pillars into one procedure and shows where frequency penalties, randomized tenures, and path relinking between elite solutions extend a basic short-term TS.
 
-\begin{icsoalg}{Algorithm 1. Unified Four-Pillar Adaptive Memory Tabu Search Blueprint (Laguna's Tutorial).}
-  \item \algkw{procedure} \algfn{AdaptiveTabuSearch}($x_0, N_{\text{iter}}, [\theta_{\min}, \theta_{\max}], \lambda$)
-  \item \quad $x \leftarrow x_0$; \; $x^* \leftarrow x_0$; \; $\tau \leftarrow \mathbf{0}$; \; $\text{freq} \leftarrow \mathbf{0}$; \; $\mathcal{E} \leftarrow \{x_0\}$ \algcmt{STM recency, LTM frequency, elite pool}
-  \item \quad \algkw{for} $t = 1$ \algkw{to} $N_{\text{iter}}$ \algkw{do}
-  \item \quad\quad evaluate moves $m \in N(x)$ incrementally: $v(m) \leftarrow \Delta(x, m)$ \algcmt{Include boundary-crossing moves if oscillating}
-  \item \quad\quad for non-improving moves ($v(m) \ge 0$), penalize $v'(m) \leftarrow v(m) + \lambda \cdot \text{freq}(m)$ \algcmt{Pillar 2: LTM rule}
-  \item \quad\quad pick best move $m^*$ with ($\neg \text{isTabu}(m^*, \tau, t) \lor f(x \oplus m^*) < f(x^*)$) \algcmt{Pillar 1: STM + aspiration}
-  \item \quad\quad $x \leftarrow x \oplus m^*$; \; $\tau[\text{attr}(m^*)] \leftarrow t + \text{randint}(\theta_{\min}, \theta_{\max})$; \; increment $\text{freq}[\text{attr}(m^*)]$
-  \item \quad\quad \algkw{if} $f(x) < f(x^*)$ \algkw{then} $x^* \leftarrow x$; \; update elite set $\mathcal{E}$ \algkw{end if}
-  \item \quad \algkw{end for}
-  \item \quad \algkw{for each} pair $(x_{\text{init}}, x_{\text{guide}}) \in \mathcal{E}$ \algkw{do} $x^* \leftarrow \arg\min\{x^*, \algfn{PathRelink}(x_{\text{init}}, x_{\text{guide}})\}$ \algkw{end for} \algcmt{Pillar 4}
-  \item \quad \algkw{return} $x^*$
-  \item \algkw{end procedure}
+\begin{icsoalg}{Algorithm 1. Tabu Search with the four pillars of Laguna's tutorial.}
+  \item start from an initial solution, which is also the best one so far
+  \item \algkw{repeat} $N_{\text{iter}}$ times
+  \item \quad compute how much each possible move changes the cost \algcmt{Pillar 3: also moves that cross a constraint}
+  \item \quad add a penalty to the moves that do not improve and have been used often \algcmt{Pillar 2: long-term memory}
+  \item \quad choose the best move that is not tabu, or a tabu one if it gives a new best solution \algcmt{Pillar 1}
+  \item \quad apply the move and make it tabu for a random number of iterations \algcmt{Pillar 1: short-term memory}
+  \item \quad count one more use of this move \algcmt{Pillar 2}
+  \item \quad \algkw{if} the solution is the best so far \algkw{then} keep it and add it to the elite list
+  \item \algkw{for each} pair of elite solutions \algkw{do} \algcmt{Pillar 4: path relinking}
+  \item \quad go step by step from one to the other and keep the best solution found on the way
+  \item \algkw{return} the best solution
 \end{icsoalg}
 
 \subsection{Our Implementation: Direct Mapping to Our Activity 13 TSP Solver}

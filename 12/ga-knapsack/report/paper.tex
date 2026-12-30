@@ -21,16 +21,15 @@ Given $n$ items with value $v_i$, weight $w_i$ and a capacity $C$, the 0-1 KP is
 
 \textbf{Fixes.} We changed only what fails or cannot be reproduced. Roulette selection with all-zero fitness now makes a uniform choice, an odd number of parents is rounded up, the tournament size is clamped to $N$, and a seeded generator replaces the global one. A \texttt{KnapsackGASolver} adapter runs the same operators on the shared instances of Activity~4, including the real-valued \texttt{f5}, and validates each solution, while an exact \texttt{DynamicProgrammingSolver} reproduces the known optimum of all ten Pisinger instances.
 
-\begin{icsoalg}{Algorithm 1. GA of the course script (elitism $E=2$, population $N=50$, $G=200$ generations).}
-  \item \algkw{procedure} \textsc{KnapsackGA}($N, G, p_m, k, E$)
-  \item \quad $P\leftarrow N$ random bit vectors;\ $f(x)\leftarrow\sum v_ix_i$ if $\sum w_ix_i\le C$, else $0$;\ $x^{*}\leftarrow\emptyset$
-  \item \quad \algkw{for} $g=1$ \algkw{to} $G$ \algkw{do}
-  \item \quad\quad $P'\leftarrow$ the $E$ best of $P$;\ $\mathrm{Par}\leftarrow P'\,+\,(N-E)$ parents by tournament (size $k$) or roulette
-  \item \quad\quad \algkw{for} each pair of $\mathrm{Par}$ \algkw{do} crossover, then mutate both children (prob.\ $p_m$ per gene) into $P'$
-  \item \quad\quad $P\leftarrow P'$;\ evaluate $P$;\ \algkw{if} $\max f>f(x^{*})$ \algkw{then} $x^{*}\leftarrow\arg\max f$;\ record $\bar f$ and $f(x^{*})$
-  \item \quad \algkw{end for}
-  \item \quad \algkw{return} $x^{*}$ \algcmt{validated: binary, weight $\le C$, value consistent}
-  \item \algkw{end procedure}
+\begin{icsoalg}{Algorithm 1. GA of the course script.}
+  \item create 50 random solutions; the fitness is the total value, or 0 if they weigh too much
+  \item \algkw{for each} of the 200 generations \algkw{do}
+  \item \quad copy the 2 best solutions unchanged to the new population \algcmt{elitism}
+  \item \quad choose the other parents by tournament or roulette; the 2 best are parents too
+  \item \quad \algkw{for each} pair of parents \algkw{do} cross them, flip some bits of the children and add them
+  \item \quad the new population replaces the old one; evaluate it
+  \item \quad \algkw{if} its best solution is the best so far \algkw{then} keep it
+  \item \algkw{return} the best solution
 \end{icsoalg}
 
 \section{Our Implementation}

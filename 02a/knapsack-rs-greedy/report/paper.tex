@@ -28,16 +28,14 @@ where $x_i=1$ if item $i$ is packed. The search space has $2^n$ points, from $2^
 
 \textbf{Random search.} RS draws $x\in\{0,1\}^n$ uniformly, repairs it if $\sum_i w_ix_i>C$, evaluates it, and keeps the best-so-far (Algorithm~1). Uniform samples are often infeasible and discarding them would waste most of the budget, so the repair is an injected strategy (\texttt{RepairStrategy}). Our default, \emph{drop-random}, removes randomly chosen packed items until the weight fits and adds no problem knowledge. RS thus remains a pure baseline. The alternative, \emph{drop-worst-ratio}, removes the least efficient packed items first, and we evaluate it as an ablation.
 
-\begin{icsoalg}{Algorithm 1. Random search with feasibility repair.}
-  \item \algkw{procedure} \textsc{RandomSearch}($v, w, C, N$, \texttt{repair}, \texttt{rng})
-  \item \quad $x^{*}\leftarrow \mathbf{0}$;\ $f^{*}\leftarrow 0$ \algcmt{empty knapsack is feasible}
-  \item \quad \algkw{for} $k=1$ \algkw{to} $N$ \algkw{do}
-  \item \quad\quad $x\leftarrow$ \texttt{rng.integers}$(0,2,n)$ \algcmt{each item packed with probability 1/2}
-  \item \quad\quad \algkw{if} $w^{\top}x>C$ \algkw{then} $x\leftarrow$ \texttt{repair}$(x)$ \algcmt{drop items until feasible}
-  \item \quad\quad \algkw{if} $v^{\top}x>f^{*}$ \algkw{then} $(x^{*},f^{*})\leftarrow(x,v^{\top}x)$ \algcmt{record improvement}
-  \item \quad \algkw{end for}
-  \item \quad \algkw{return} $x^{*}$ \algcmt{validated: $w^{\top}x^{*}\le C$}
-  \item \algkw{end procedure}
+\begin{icsoalg}{Algorithm 1. Random search with repair.}
+  \item start with the empty knapsack as the best solution
+  \item \algkw{repeat} $N$ times
+  \item \quad put each item in the knapsack with probability $1/2$
+  \item \quad \algkw{while} the knapsack weighs more than its capacity \algkw{do}
+  \item \quad\quad take one packed item out \algcmt{drop-random: any item; drop-worst-ratio: the least efficient one}
+  \item \quad \algkw{if} its value is higher than the best value so far \algkw{then} keep it as the best solution
+  \item \algkw{return} the best solution \algcmt{after checking that it fits}
 \end{icsoalg}
 
 \noindent Both solvers check that their solution is binary, has a consistent value and weight, and respects the capacity before returning it. RS costs $O(Nn)$ and uses an explicit \texttt{numpy} generator per seed, so every run is reproducible.

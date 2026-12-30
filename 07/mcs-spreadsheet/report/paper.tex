@@ -39,11 +39,12 @@ The inputs are yellow and the decision is red. \texttt{B2:B4} hold $c$, $p$, and
 A script writes these formulas through Excel's COM interface, calculates once, and saves the workbook in manual calculation mode, so that stored values and screenshots coincide. Pressing F9 draws 1{,}000 new replicas. A second sheet, \emph{Compare} (Figure~\ref{fig:values}, right), copies the 1{,}000 demands and evaluates $Q=100,150,\dots,300$ on them, with the same summary measures and the exact expected profit as a \texttt{SUMPRODUCT}.
 
 \begin{icsoalg}{Algorithm 1. Spreadsheet Monte Carlo simulation of the bookstore.}
-  \item \algkw{for} $i = 1$ \algkw{to} 1000 \algkw{do}
-  \item \quad $U_i \leftarrow \text{RAND}()$; \; $D_i \leftarrow$ value whose interval $[\text{cum}_{k}, \text{cum}_{k+1})$ contains $U_i$ \algcmt{VLOOKUP, inverse transform}
-  \item \quad $\Pi_i \leftarrow p\min(D_i,Q) + r\max(Q-D_i,0) - cQ$
-  \item \algkw{end for}; \; $\bar\Pi, s \leftarrow$ mean and standard deviation of $\Pi_i$; \; interval $\bar\Pi \pm 1.96\,s/\sqrt{1000}$
-  \item \algkw{for} each $Q \in \{100,150,\dots,300\}$ \algkw{do} repeat the profit and summary steps on the same $D_i$ (common random numbers) \algkw{end for}
+  \item \algkw{for each} of the 1000 replicas \algkw{do}
+  \item \quad draw a random number between 0 and 1 and look up the demand it corresponds to \algcmt{\texttt{RAND}, \texttt{VLOOKUP}}
+  \item \quad copies sold $\leftarrow$ the smaller of the demand and the order $Q$; copies returned $\leftarrow$ the rest of the order
+  \item \quad profit $\leftarrow p\,\cdot$ sold $+\ r\,\cdot$ returned $-\ c\,\cdot$ ordered
+  \item compute the mean profit, its standard deviation and the 95\% confidence interval
+  \item repeat lines 3--5 for $Q=100,150,\dots,300$ with the same demands \algcmt{common random numbers}
 \end{icsoalg}
 
 \begin{figure}[H]

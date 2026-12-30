@@ -26,12 +26,13 @@ The construction kernel uses a time-indexed resource profile to give each eligib
 For the self-learning, $\beta'\sim\mathrm{Tri}(0,\beta,1)$ starts from $\beta=0.5$. As in the paper, the policy is the best one so far with probability 0.2 and a random one otherwise. We use ten static rules of Table~1 of the paper: SAD, MIS, MTS, HRPW, HRPW*, EFT, LST, LFT, STFS, and HRD. We did not implement the extended FBI variants or the final path relinking. The run stops early when it finds the optimum (j30) or the critical-path bound.
 
 \begin{icsoalg}{Algorithm 1. Self-learning BR-DEH.}
-  \item $\beta\leftarrow0.5$; $p^*\leftarrow$ random policy; $s^*\leftarrow$ \textsc{FBI}(\textsc{DEH}($\beta$, $p^*$))
-  \item \algkw{for} it $=1$ \algkw{to} maxIter \algkw{do}
-  \item \quad $\beta'\sim\mathrm{Tri}(0,\beta,1)$; $p\leftarrow p^*$ with probability 0.2, else a random policy
-  \item \quad $s\leftarrow$ \textsc{FBI}(\textsc{DEH}($\beta'$, $p$)) \algcmt{construction by earliest feasible start, BR choice}
-  \item \quad \algkw{if} $C_{\max}(s)<C_{\max}(s^*)$ \algkw{then} $s^*\leftarrow s$; $\beta\leftarrow\beta'$; $p^*\leftarrow p$ \algcmt{learn $\beta$ and the policy}
-  \item \algkw{return} $s^*$ \algcmt{validated: precedences and capacities at every time unit}
+  \item $\beta\leftarrow0.5$; choose a random priority rule; build a first schedule with them, the best one so far
+  \item \algkw{repeat} until the iteration limit
+  \item \quad draw a new value $\beta'$, more likely near $\beta$ \algcmt{triangular distribution}
+  \item \quad choose the priority rule: the best one so far with probability 0.2, otherwise a random one
+  \item \quad build a schedule event by event with $\beta'$ and that rule; improve it with one FBI pass
+  \item \quad \algkw{if} it is shorter than the best schedule \algkw{then} keep the schedule, its $\beta'$ (as $\beta$) and its rule \algcmt{learning}
+  \item \algkw{return} the best schedule
 \end{icsoalg}
 
 \section{Our Implementation}

@@ -63,10 +63,11 @@ def anderson_darling(sample, cdf) -> float:
 We typed in the data published in both papers (Table 1 and Table 2 of~\cite{raychaudhuri2008}, Table 8 of~\cite{white2015}) and recomputed every figure with \texttt{numpy} and \texttt{scipy}. AD and KS come from their definitions in our statistics module (Listing~1), which later activities reuse. The bootstrap and our own dice replications use a seeded generator (seed 2026).
 
 \begin{icsoalg}{Algorithm 1. Reproduction of the worked examples.}
-  \item fit normal and lognormal to the 30 weights with the sample mean and standard deviation; compute $A^2$ of each fit
-  \item \algkw{for} $b = 1$ \algkw{to} 1000 \algkw{do} draw 20 values with replacement from the bimodal data \algkw{end for}; compute mean, median and standard deviation
-  \item from the 30 published dice averages compute $\bar{x}$, $s$ and the interval $\bar{x} \pm q\,s/\sqrt{30}$ with $q = z_{0.975}$ and $q = t_{29,0.975}$
-  \item \algkw{for} $r = 2$ \algkw{to} 200 \algkw{do} interval of the first $r$ simulated averages of 100 rolls of two dice \algkw{end for}
+  \item Weights: fit a normal and a lognormal distribution to the 30 weights and compare their AD statistics
+  \item Bootstrap: draw 1000 values with replacement from the 20 bimodal ones; compute their mean, median and deviation
+  \item Dice: compute the mean of the 30 published averages and its 95\% interval, with the normal and with Student's $t$
+  \item Replications: simulate 200 averages of 100 rolls of two dice
+  \item \quad \algkw{for} $r=2$ \algkw{to} 200 \algkw{do} compute the interval with the first $r$ averages \algcmt{it gets narrower}
 \end{icsoalg}
 
 \begin{table}[H]

@@ -26,13 +26,15 @@ Let $S$ be the set of sources, each with $m_s$ vehicles, $N$ the customers with 
 Following Algorithm~1, Heur computes the marginal distances $t_{si}/\min_{s'\ne s}t_{s'i}$, interpreting ``the best alternative'' as the closest other source, and applies a deterministic round robin. Then, for each source, it runs the parallel Juan savings heuristic of Activity~11 with $\alpha=0.7$, already implemented by Borja Albert Gramaje, which merges routes by the weighted saving and keeps the $m_s$ routes with the highest reward. RTMeta is a multi-start of 5~s in which each source picks its next customer with a geometric distribution ($\beta=0.3$) over its preference list, and IntMeta solves the 5 best assignments of RTMeta again, with 50 biased-randomized savings constructions each. SepHeur and SepMeta solve the TOPs on their own, with the deterministic and the biased-randomized savings (300 starts), and each is run with the original and with the merged $T_{\max}$.
 
 \begin{icsoalg}{Algorithm 1. Agile algorithm for the MS-TOP (Heur, RTMeta and IntMeta).}
-  \item compute $d_{si}=t_{si}/\min_{s'\neq s}t_{s'i}$ and sort the customers of each source $s$ by ascending $d_{si}$
-  \item $A\leftarrow$ \textsc{RoundRobin}(greedy choice); $x^*\leftarrow$ \textsc{Savings}($A$); $E\leftarrow\{A\}$ \algcmt{Heur: one TOP per source}
+  \item each source sorts the customers by how close they are to it compared with the other sources
+  \item the sources take turns to choose the first free customers of their lists; solve one TOP per source with savings \algcmt{Heur}
   \item \algkw{while} time $<5$~s \algkw{do} \algcmt{RTMeta}
-  \item \quad $A\leftarrow$ \textsc{RoundRobin}(geometric choice, $\beta=0.3$); $x\leftarrow$ \textsc{Savings}($A$)
-  \item \quad update $x^*$ with $x$; keep in $E$ the 5 assignments with the highest reward
-  \item \algkw{for each} $A\in E$ \algkw{do} improve $x^*$ with 50 runs of \textsc{BR-Savings}($A$) \algcmt{IntMeta}
-  \item \algkw{return} $x^*$ \algcmt{validated: fleet, $T_{\max}$, single visits}
+  \item \quad the sources take turns again, but each choice is random, usually among the first ones \algcmt{geometric, $\beta=0.3$}
+  \item \quad solve one TOP per source with savings; keep the solution if it is the best so far
+  \item \quad remember the 5 assignments of customers to sources with the highest reward
+  \item \algkw{for each} of these 5 assignments \algkw{do} \algcmt{IntMeta}
+  \item \quad solve each TOP again with 50 randomized savings runs; keep the solution if it is the best so far
+  \item \algkw{return} the best solution
 \end{icsoalg}
 
 \section{Our Implementation}

@@ -25,17 +25,15 @@ whose unique optimum is the all-ones string, with $f^{*}=L$. The search space ha
 
 A solution is a list of $L$ bits whose fitness is its number of ones. The hand-written script selects parents by roulette wheel and applies one-point crossover to every pair, while the DEAP script uses tournament selection of size $k$, keeps roulette as an alternative, and applies two-point crossover (\texttt{cxTwoPoint}) to a pair only with probability $p_c$. Mutation differs too. In the hand-written script every bit of an offspring is flipped independently with probability $\mathrm{indpb}$, whereas in DEAP an individual is first chosen for mutation with probability $p_m$ and only then has each of its bits flipped with probability $\mathrm{indpb}$ (\texttt{mutFlipBit}). Finally, the \texttt{HallOfFame} keeps the best individuals ever seen; in \texttt{eaSimple} it only \emph{records} them, because the offspring replace the whole population.
 
-\begin{icsoalg}{Algorithm 1. DEAP \texttt{eaSimple} for One-Max with statistics and hall of fame.}
-  \item \algkw{procedure} \textsc{EaSimple}($N, G, p_c, p_m,\mathrm{indpb},k$)
-  \item \quad $P\leftarrow N$ random bit strings of length $L$;\ evaluate $P$;\ \texttt{hof}$\leftarrow$ best 5 of $P$
-  \item \quad \algkw{for} $g=1$ \algkw{to} $G$ \algkw{do}
-  \item \quad\quad $O\leftarrow N$ individuals chosen by tournaments of size $k$ \algcmt{selection with replacement}
-  \item \quad\quad \algkw{for} each consecutive pair in $O$ \algkw{do} two-point crossover with prob.\ $p_c$
-  \item \quad\quad \algkw{for} each individual in $O$ \algkw{do} with prob.\ $p_m$ flip each bit with prob.\ $\mathrm{indpb}$
-  \item \quad\quad evaluate only the modified individuals;\ $P\leftarrow O$;\ update \texttt{hof} and the logbook
-  \item \quad \algkw{end for}
-  \item \quad \algkw{return} $P$, \texttt{hof}[0], logbook \algcmt{validated: length $L$, binary}
-  \item \algkw{end procedure}
+\begin{icsoalg}{Algorithm 1. DEAP \texttt{eaSimple} for One-Max.}
+  \item create $N$ random strings of $L$ bits; the fitness is the number of ones
+  \item \algkw{for each} of the $G$ generations \algkw{do}
+  \item \quad choose $N$ parents, each one the best of $k$ random strings \algcmt{a string can be chosen several times}
+  \item \quad cross each pair of consecutive parents with probability $p_c$ \algcmt{two-point crossover}
+  \item \quad choose each child with probability $p_m$; if chosen, flip each of its bits with probability $\mathrm{indpb}$
+  \item \quad evaluate only the strings that have changed
+  \item \quad the children replace the whole population; update the hall of fame \algcmt{5 best strings ever seen}
+  \item \algkw{return} the best string of the hall of fame
 \end{icsoalg}
 
 \textbf{Fine-tuning protocol.} The baseline is the course DEAP script ($N=100$, $p_c=0.9$, $p_m=0.1$, $\mathrm{indpb}=0.1$, $k=3$, hall of fame of 5, tournament selection), applied to $L=100$ with $G=100$ generations. Since larger populations or tournaments are stronger but costlier, we rank a configuration first by its success rate, the fraction of runs that get to $f=L$, then by the mean number of fitness evaluations needed to find the optimum, and last by the mean best fitness. Tuning has two stages, both on seeds $0,\dots,29$. The first is a one-factor-at-a-time (OFAT) sweep of each parameter around the baseline, and the second is one pass of coordinate descent that re-sweeps each parameter around the combination of the OFAT winners, because parameters interact. The final comparison uses 30 \emph{different} seeds ($100,\dots,129$), so the tuned values are not judged on the data used to choose them.

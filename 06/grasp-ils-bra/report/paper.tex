@@ -21,20 +21,19 @@ Multi-start BR-CWS generates many solutions, but it never transfers customers be
 \subsection{Our Proposed Enhancement: Zero-Parameter Demon/Credit Acceptance and Route Cache}
 SA needs $T_0$ to be calibrated to the cost scale of each instance, so we use the credit-based ILS acceptance rule~\cite{juan2015,estrada2019} and the route cache~\cite{juan2011} instead. Acceptance sits behind an \texttt{AcceptanceCriterion} interface, and both changes plug into it (Algorithm~1 and Listing~1). The Demon/Credit rule has no parameters: an improving candidate ($\Delta < 0$) is accepted and its gain is stored as $\text{credit} \leftarrow -\Delta$, and a worsening candidate is accepted only if $0 < \Delta \le \text{credit}$, after which the credit goes back to zero. The tolerance follows the scale of the instance, so there is no temperature to tune. The cross-perturbation \texttt{ILSRouteCache} stores 2-opt-improved routes under \texttt{frozenset(customers)} and keeps them across destroy-and-repair iterations, so a customer subset that shows up again immediately gets its best known ordering.
 
-\begin{icsoalg}{Algorithm 1. Enhanced BR-ILS with Parameter-Free Demon/Credit Acceptance and Route Cache.}
-  \item \algkw{procedure} \algfn{BR-ILS-DemonCache}($\text{instance}, \beta, p, N_{\text{iter}}$)
-  \item \quad $\mathcal{C} \leftarrow \emptyset$; \; $s \leftarrow \algfn{CachePolish}(\algfn{VND}(\arg\min_{k=1..15} \algfn{BR-CWS}(\beta)), \mathcal{C})$; \; $s^* \leftarrow s$; \; $\text{credit} \leftarrow 0$
-  \item \quad \algkw{for} $\text{it} = 1$ \algkw{to} $N_{\text{iter}}$ \algkw{do}
-  \item \quad\quad $s_{\text{pert}} \leftarrow \algfn{DestroyAndRepairBR}(s, p, \beta, \mathcal{C})$ \algcmt{Destroy $p$-fraction of routes; repair + cache lookup}
-  \item \quad\quad $s' \leftarrow \algfn{CachePolish}(\algfn{VND}(s_{\text{pert}}), \mathcal{C})$ \algcmt{Intra-route 2-opt $\to$ Relocate $\to$ Swap}
-  \item \quad\quad $\Delta \leftarrow \text{cost}(s') - \text{cost}(s)$
-  \item \quad\quad \algkw{if} $\Delta < 0$ \algkw{then} $\text{credit} \leftarrow -\Delta$; \; $s \leftarrow s'$ \algcmt{Store improvement magnitude as credit}
-  \item \quad\quad \algkw{else if} $0 \le \Delta \le \text{credit}$ \algkw{and} $\text{credit} > 0$ \algkw{then} $\text{credit} \leftarrow 0$; \; $s \leftarrow s'$ \algcmt{Spend credit}
-  \item \quad\quad \algkw{end if}
-  \item \quad\quad \algkw{if} $\text{cost}(s') < \text{cost}(s^*)$ \algkw{then} $s^* \leftarrow s'$ \algkw{end if}
-  \item \quad \algkw{end for}
-  \item \quad \algkw{return} validated incumbent $s^*$
-  \item \algkw{end procedure}
+\begin{icsoalg}{Algorithm 1. BR-ILS with credit acceptance and route cache.}
+  \item build 15 solutions with BR-CWS and improve the cheapest one with local search
+  \item it is the current solution and the best one; credit $\leftarrow 0$
+  \item \algkw{repeat} $N_{\text{iter}}$ times
+  \item \quad remove some routes at random and build new ones for their customers with BR-CWS \algcmt{destroy and repair}
+  \item \quad improve the new solution with local search \algcmt{2-opt, moving and swapping customers}
+  \item \quad \algkw{for each} route: \algkw{if} the cache has a better order for the same customers \algkw{then} use it \algcmt{route cache}
+  \item \quad \algkw{if} the new solution is cheaper than the current one \algkw{then}
+  \item \quad\quad accept it; credit $\leftarrow$ the amount saved
+  \item \quad \algkw{else if} there is credit \algkw{and} the extra cost is not larger than the credit \algkw{then}
+  \item \quad\quad accept it; credit $\leftarrow 0$ \algcmt{the credit is spent}
+  \item \quad \algkw{if} the new solution is cheaper than the best one \algkw{then} keep it as the best solution
+  \item \algkw{return} the best solution
 \end{icsoalg}
 
 \begin{icsocode}[caption={Parameter-free \texttt{DemonCreditAcceptance} and \texttt{ILSRouteCache} injected into \texttt{BRILSCVRPSolver}.}]

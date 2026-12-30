@@ -28,16 +28,15 @@ Taillard's acceleration makes the insertion step cheap: with heads $e$, tails $q
 ILS-ESP starts with \emph{RandNEH}, which sorts the jobs by decreasing total processing time, as NEH does, and then draws the whole insertion order from that list with a decreasing triangular distribution, $k=\lfloor n(1-\sqrt{U})\rfloor$, which has no parameter (\texttt{TriangularSampler}). The \emph{local search} removes each job in a random order and reinserts it at its best position, repeating until a full pass brings no improvement. The \emph{enhanced swap} exchanges two random jobs and then moves each of them, from left to right, to its best position within the prefix that ends at it, a ``shift to the left''. The \emph{Demon} acceptance takes every improvement and remembers its size as a credit. A worse solution is accepted only if the deterioration does not exceed the credit and the previous move was not also a deterioration, and ties are accepted too. Algorithm~1 puts these pieces together. IG-D4T04 changes three of them: the start is NEH, the perturbation destroys and rebuilds $d=4$ jobs, and the acceptance is a simulated-annealing-like rule with constant temperature $T\sum p_{ij}/(10nm)$, $T=0.4$. RandIG uses the RandNEH start instead. All of them run in the same \texttt{Iterated\-Local\-Search\-Solver} with injected strategies.
 
 \begin{icsoalg}{Algorithm 1. ILS-ESP (Juan et al., 2014).}
-  \item \algkw{procedure} \textsc{ILS-ESP}($p$, $t_{\max}=0.01\,nm$, \texttt{rng})
-  \item \quad $\pi\leftarrow$ \textsc{LocalSearch}(\textsc{RandNEH}($p$, triangular)); $\pi^*\leftarrow\pi$; credit $\leftarrow 0$
-  \item \quad \algkw{while} elapsed $<t_{\max}$ \algkw{do}
-  \item \quad\quad $\pi'\leftarrow$ \textsc{LocalSearch}(\textsc{EnhancedSwap}($\pi$)) \algcmt{swap two jobs, shift both to the left}
-  \item \quad\quad $\Delta\leftarrow C_{\max}(\pi')-C_{\max}(\pi)$
-  \item \quad\quad \algkw{if} $\Delta<0$ \algkw{then} credit $\leftarrow-\Delta$; $\pi\leftarrow\pi'$ \algcmt{improvement}
-  \item \quad\quad \algkw{else if} $\Delta=0$ \algkw{or} $0<\Delta\le$ credit \algkw{then} $\pi\leftarrow\pi'$; \algkw{if} $\Delta>0$ \algkw{then} credit $\leftarrow 0$
-  \item \quad\quad \algkw{if} $C_{\max}(\pi)<C_{\max}(\pi^*)$ \algkw{then} $\pi^*\leftarrow\pi$
-  \item \quad \algkw{return} $\pi^*$ \algcmt{validated permutation}
-  \item \algkw{end procedure}
+  \item build a first order of the jobs with RandNEH and improve it with local search
+  \item the best order is this one; credit $\leftarrow 0$
+  \item \algkw{while} the time limit is not reached \algkw{do} \algcmt{$0.01\,nm$ seconds}
+  \item \quad swap two random jobs and shift both to the left; improve the new order with local search
+  \item \quad \algkw{if} the new order is better than the current one \algkw{then} accept it; credit $\leftarrow$ size of the improvement
+  \item \quad \algkw{else if} it is equal \algkw{then} accept it
+  \item \quad \algkw{else if} it is worse, but by no more than the credit \algkw{then} accept it; credit $\leftarrow 0$ \algcmt{never two in a row}
+  \item \quad \algkw{if} the current order is better than the best one \algkw{then} keep it as the best order
+  \item \algkw{return} the best order
 \end{icsoalg}
 
 \section{Our Implementation}

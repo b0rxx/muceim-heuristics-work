@@ -15,20 +15,17 @@ Offspring of a generic crossover are rarely valid depot-delimited CVRP chromosom
 
 On top of this dependency-free architecture we add an explicit crossover probability $p_{cx}$, tournament selection ($k = 3$), elitism, swap and inversion mutation, and three crossover operators that can be exchanged freely (Algorithm~1). The baseline, \texttt{TwoPoint+Repair}, lets the parents exchange a random slice $[p_1, p_2)$, removes duplicate customers and consecutive zeros, appends the missing customers, and splits the routes again according to capacity $Q$. \texttt{OrderCrossover(OX)} removes the zeros so that it can recombine the customer permutations while preserving their order, and the resulting giant tour is greedily split into capacity-feasible routes. \texttt{RouteExchange(BCRC)} works on whole routes instead: it selects one route from a donor parent, removes its customers from the receiving parent, and reinserts each of them at the least-cost position that respects capacity~\cite{ombuki2006}.
 
-\begin{icsoalg}{Algorithm 1. Custom Pure-Python CVRP Genetic Algorithm with Pluggable Crossover.}
-  \item \algkw{procedure} \algfn{CustomGA-CVRP}($\text{instance}, P, G, p_{cx}, p_m, \text{CrossoverOp}$)
-  \item \quad initialize $P$ random customer permutations split into capacity-feasible $0$-delimited chromosomes
-  \item \quad \algkw{for} $g = 1$ \algkw{to} $G$ \algkw{do}
-  \item \quad\quad copy top $E$ elites directly into $\mathcal{P}_{\text{next}}$
-  \item \quad\quad \algkw{while} $|\mathcal{P}_{\text{next}}| < P$ \algkw{do}
-  \item \quad\quad\quad select parents $p_1, p_2$ via tournament selection ($k = 3$)
-  \item \quad\quad\quad \algkw{if} $\text{rand}() < p_{cx}$ \algkw{then} $(c_1, c_2) \leftarrow \text{CrossoverOp}(p_1, p_2, \text{instance})$ \algkw{else} $(c_1, c_2) \leftarrow (p_1, p_2)$ \algkw{end if}
-  \item \quad\quad\quad mutate $c_1, c_2$ with probability $p_m$ (swap or sub-segment reversal); repair and clean zeros
-  \item \quad\quad\quad append feasible offspring $c_1, c_2$ to $\mathcal{P}_{\text{next}}$
-  \item \quad\quad \algkw{end while}
-  \item \quad \algkw{end for}
-  \item \quad \algkw{return} validated best CVRP solution
-  \item \algkw{end procedure}
+\begin{icsoalg}{Algorithm 1. Custom genetic algorithm for the CVRP.}
+  \item create $P$ random orders of the customers and cut each one into routes that respect the capacity
+  \item \algkw{for each} generation \algkw{do}
+  \item \quad copy the best solutions unchanged to the new population \algcmt{elitism}
+  \item \quad \algkw{while} the new population has fewer than $P$ solutions \algkw{do}
+  \item \quad\quad choose two parents, each one the best of 3 random solutions \algcmt{tournament}
+  \item \quad\quad with probability $p_{cx}$ cross them; otherwise copy them \algcmt{one of the three operators}
+  \item \quad\quad with probability $p_m$ mutate each child: swap two customers or reverse a segment
+  \item \quad\quad repair the children so that they are feasible and add them to the new population
+  \item \quad \algkw{if} the best of the new population is cheaper than the best one so far \algkw{then} keep it
+  \item \algkw{return} the best solution
 \end{icsoalg}
 
 \section{Our Implementation}

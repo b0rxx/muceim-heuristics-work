@@ -28,19 +28,15 @@ The benchmarks use three TSPLIB95 edge-weight types~\cite{tsplib95}. \texttt{EUC
 
 Both variants are deterministic and have no tunable parameter. \emph{Single-Start NN} always begins at city~$0$ and runs in $O(n^2)$, whereas \emph{Multi-Start NN} (Algorithm~1) starts once from each $s \in V$ and returns the shortest of the $n$ tours. This reduces the dependence on the starting city but costs $O(n^3)$ time.
 
-\begin{icsoalg}{Algorithm 1. Exhaustive Multi-Start Nearest-Neighbor Heuristic for the Symmetric TSP.}
-  \item \algkw{procedure} \algfn{MultiStartNN}($D, n$) \algcmt{Precomputed symmetric distance matrix $D \in \mathbb{R}^{n \times n}$}
-  \item \quad $\pi^* \leftarrow \emptyset$; \; $Z^* \leftarrow +\infty$
-  \item \quad \algkw{for} $s = 0$ \algkw{to} $n - 1$ \algkw{do} \algcmt{Evaluate every city as origin}
-  \item \quad\quad $\pi \leftarrow [s]$; \; $U \leftarrow V \setminus \{s\}$; \; $u \leftarrow s$
-  \item \quad\quad \algkw{while} $U \neq \emptyset$ \algkw{do}
-  \item \quad\quad\quad $v \leftarrow \arg\min_{w \in U} (D[u, w],\, w)$ \algcmt{Deterministic tie-breaking by city index}
-  \item \quad\quad\quad append $v$ to $\pi$; \; $U \leftarrow U \setminus \{v\}$; \; $u \leftarrow v$
-  \item \quad\quad \algkw{end while}
-  \item \quad\quad \algkw{if} $Z(\pi) < Z^*$ \algkw{then} $\pi^* \leftarrow \pi$; \; $Z^* \leftarrow Z(\pi)$ \algkw{end if}
-  \item \quad \algkw{end for}
-  \item \quad \algkw{return} $(\pi^*, Z^*)$
-  \item \algkw{end procedure}
+\begin{icsoalg}{Algorithm 1. Multi-start nearest-neighbor heuristic for the symmetric TSP.}
+  \item \algkw{for each} city $s$ \algkw{do} \algcmt{every city is tried as the start}
+  \item \quad start a tour at $s$ and mark all the other cities as unvisited
+  \item \quad \algkw{while} there are unvisited cities \algkw{do}
+  \item \quad\quad go to the unvisited city closest to the current one \algcmt{ties: lowest city index}
+  \item \quad\quad add it to the tour and mark it as visited
+  \item \quad close the tour by going back to $s$ and compute its length
+  \item \quad \algkw{if} it is shorter than the best tour so far \algkw{then} keep it as the best tour
+  \item \algkw{return} the best tour
 \end{icsoalg}
 
 \section{Our Implementation}

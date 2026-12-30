@@ -20,16 +20,14 @@ Constructive heuristics such as the Clarke--Wright savings (CWS) or NEH build go
 
 \textbf{Classification.} Each paper is assigned to the first area of an ordered list that has a keyword starting a word of its title or abstract. Two categories collect the hits where the words have another meaning: \emph{BRIO} (biased randomized insertion order), an incremental construction in computational geometry, and causal inference in statistics. We checked uncertain cases by hand, but a few remain imperfect, so the shares are approximate. OpenAlex also has no abstract for some records, so papers that use the term only in the full text are missed, and the counts for 2026 are incomplete as well.
 
-\begin{icsoalg}{Algorithm 1. Search and classification pipeline.}
-  \item \algkw{procedure} \algfn{Review}($Q, E, \mathcal{A}$) \algcmt{query $Q$, exact pattern $E$, ordered areas $\mathcal{A}$}
-  \item \quad $W \leftarrow$ OpenAlex works whose title or abstract match $Q$ (200 per page, pauses and back-off); store $W$ with the query date; \; $P \leftarrow \emptyset$
-  \item \quad \algkw{for each} $w \in W$ \algkw{do}
-  \item \quad\quad $\text{text} \leftarrow \text{title}(w)\ +$ abstract rebuilt from its inverted index
-  \item \quad\quad \algkw{if} $E$ matches text \algkw{and} the title is new \algkw{then}
-  \item \quad\quad\quad $a \leftarrow$ first area of $\mathcal{A}$ with a keyword that starts a word of text (else ``Other''); \; $P \leftarrow P \cup \{(w, a)\}$ \algkw{end if}
-  \item \quad \algkw{end for}
-  \item \quad \algkw{return} per area: papers, share, first year, most cited paper; papers per year
-  \item \algkw{end procedure}
+\begin{icsoalg}{Algorithm 1. Search and classification of the papers.}
+  \item download from OpenAlex every work whose title or abstract matches the search query
+  \item save the records together with the date of the search
+  \item \algkw{for each} work \algkw{do}
+  \item \quad join its title and its abstract in one text
+  \item \quad \algkw{if} the exact term appears in the text \algkw{and} the title is new \algkw{then} \algcmt{removes false matches and duplicates}
+  \item \quad\quad assign the work to the first area with a keyword in the text \algcmt{``Other'' if there is none}
+  \item \algkw{return} the papers per year and, for each area, its papers, share, first year and most cited paper
 \end{icsoalg}
 
 \section{Our Implementation}

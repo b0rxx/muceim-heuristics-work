@@ -13,18 +13,16 @@
 
 In the balanced multi-vehicle problem (min-max m-VRP), $m$ vehicles leave from the depot~$d$ and return to it, and we want to minimize the length of the longest route~\cite{wirsansky2020,caceres2014}. We work on \texttt{bayg29} ($n = 29, d = 12, m = 3$). To use DEAP's \texttt{cxOrdered} and \texttt{mutShuffleIndexes}~\cite{fortin2012} as they are, we insert $m - 1$ virtual separators with indices $\ge n$, so every chromosome is a permutation of length $L = n + m - 1$. Algorithm~1 decodes such a permutation into routes, and its fitness is the longest route plus 0.01 times the total distance, $F(\pi) = \max_k \text{dist}(R_k) + 0.01\sum_k \text{dist}(R_k)$.
 
-\begin{icsoalg}{Algorithm 1. Separator-Encoded Elitist DEAP Decoder for Balanced m-VRP and Lagrange CVRP.}
-  \item \algkw{procedure} \algfn{DecodeAndEvaluate}($\pi, n, d, D, Q, \lambda$)
-  \item \quad $\mathcal{R} \leftarrow []$; \; $r_{\text{curr}} \leftarrow []$
-  \item \quad \algkw{for each} gene $g \in \pi$ \algkw{do}
-  \item \quad\quad \algkw{if} $g \ge n$ \algkw{then} append $r_{\text{curr}}$ to $\mathcal{R}$; \; $r_{\text{curr}} \leftarrow []$ \algcmt{Virtual separator delimits vehicle routes}
-  \item \quad\quad \algkw{else if} $g \neq d$ \algkw{then} append $g$ to $r_{\text{curr}}$ \algkw{end if}
-  \item \quad \algkw{end for}
-  \item \quad append $r_{\text{curr}}$ to $\mathcal{R}$
-  \item \quad \algkw{if} uncapacitated m-VRP \algkw{then return} $\max_k \text{dist}(R_k) + 0.01 \sum_k \text{dist}(R_k)$
-  \item \quad \algkw{else return} $\sum_k \text{dist}(R_k) + \lambda \sum_k \max(0,\, \text{load}(R_k) - Q)$ \algcmt{Lagrange soft-capacity penalty}
-  \item \quad \algkw{end if}
-  \item \algkw{end procedure}
+\begin{icsoalg}{Algorithm 1. From a chromosome to its routes and its fitness.}
+  \item start with an empty route
+  \item \algkw{for each} number of the chromosome, from left to right \algkw{do}
+  \item \quad \algkw{if} it is a separator \algkw{then} close the current route and open a new one \algcmt{next vehicle}
+  \item \quad \algkw{else if} it is not the depot \algkw{then} add this customer to the current route
+  \item close the last route and compute the length of each one
+  \item \algkw{if} the vehicles have no capacity limit \algkw{then} \algcmt{balanced m-VRP}
+  \item \quad \algkw{return} the longest route $+\ 0.01\,\cdot$ total distance
+  \item \algkw{else} \algcmt{CVRP}
+  \item \quad \algkw{return} total distance $+\ \lambda\,\cdot$ load above the capacity \algcmt{penalty for overloaded vehicles}
 \end{icsoalg}
 
 \section{Baseline Implementation and Fine-Tuning on Balanced m-VRP}

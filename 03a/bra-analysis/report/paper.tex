@@ -29,19 +29,16 @@ The weak point is that a standalone BRA is purely constructive, so its quality i
 
 To test the central claim of Grasas et al.~\cite{grasas2017} in isolation, \texttt{ClarkeWrightSolver} builds the savings list and hands the candidate selection to an injected \texttt{BiasedSampler}, so the merge code stays identical for every sampler. With it we run 250 independent constructions each for \texttt{DeterministicSampler} ($\beta = 1.0$), \texttt{GeometricSampler} ($\beta \in \{0.15, 0.30, 0.50\}$), and \texttt{UniformSampler}, using the loop of Algorithm~1 and the samplers of Listing~1.
 
-\begin{icsoalg}{Algorithm 1. Polymorphic Biased-Randomized Parallel CWS (BR-CWS) for the CVRP.}
-  \item \algkw{procedure} \algfn{BR-CWS}($\text{instance}, \text{Sampler}, N_{\text{iter}}$)
-  \item \quad $S \leftarrow \algfn{BuildSortedSavingsList}(\text{instance})$; \; $\mathcal{R}^* \leftarrow \text{None}$; \; $Z^* \leftarrow +\infty$
-  \item \quad \algkw{for} $\text{it} = 1$ \algkw{to} $N_{\text{iter}}$ \algkw{do}
-  \item \quad\quad initialize singleton routes $\mathcal{R}$ and copy $S' \leftarrow \text{copy}(S)$
-  \item \quad\quad \algkw{while} $S' \neq \emptyset$ \algkw{do}
-  \item \quad\quad\quad $idx \leftarrow \text{Sampler.sample\_index}(|S'|, \text{rng})$; \; $(i, j) \leftarrow S'.\text{pop}(idx)$ \algcmt{Det., Geo($\beta$), or Uniform}
-  \item \quad\quad\quad merge routes of $i$ and $j$ in $\mathcal{R}$ if distinct, exterior, and capacity-feasible
-  \item \quad\quad \algkw{end while}
-  \item \quad\quad \algkw{if} $\text{cost}(\mathcal{R}) < Z^*$ \algkw{then} $\mathcal{R}^* \leftarrow \mathcal{R}$; \; $Z^* \leftarrow \text{cost}(\mathcal{R})$ \algkw{end if}
-  \item \quad \algkw{end for}
-  \item \quad \algkw{return} $(\mathcal{R}^*, Z^*)$
-  \item \algkw{end procedure}
+\begin{icsoalg}{Algorithm 1. Biased-randomized savings heuristic (BR-CWS) for the CVRP.}
+  \item compute the savings list and sort it from largest to smallest \algcmt{only once}
+  \item \algkw{repeat} $N_{\text{iter}}$ times
+  \item \quad start with one route per customer and a new copy of the savings list
+  \item \quad \algkw{while} the list is not empty \algkw{do}
+  \item \quad\quad the sampler chooses a position of the list \algcmt{the first one, a geometric draw or a uniform draw}
+  \item \quad\quad take the pair $(i,j)$ in that position out of the list
+  \item \quad\quad \algkw{if} the routes of $i$ and $j$ can be joined \algkw{then} join them \algcmt{same conditions as in CWS}
+  \item \quad \algkw{if} the solution is cheaper than the best one so far \algkw{then} keep it as the best solution
+  \item \algkw{return} the best solution
 \end{icsoalg}
 
 \begin{icsocode}[caption={Polymorphic \texttt{BiasedSampler} implementations injected into \texttt{ClarkeWrightSolver}.}]

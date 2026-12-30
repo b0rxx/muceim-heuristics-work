@@ -23,16 +23,16 @@ On a symmetric TSP graph $G = (V, E)$ with distance matrix $D$, Algorithm~1 comb
   \Delta_{2\text{-opt}}(i, j) = D[\pi_{i-1}, \pi_j] + D[\pi_i, \pi_{j+1}] - D[\pi_{i-1}, \pi_i] - D[\pi_j, \pi_{j+1}].
 \end{equation}
 
-\begin{icsoalg}{Algorithm 1. Unified GRASP and BR-GRASP Framework for the Symmetric TSP.}
-  \item \algkw{procedure} \algfn{GRASP-TSP}($D, N_{\text{iter}}, \text{ConstructOp}, \text{LocalSearchOp}$)
-  \item \quad $\pi^* \leftarrow \emptyset$; \; $Z^* \leftarrow +\infty$
-  \item \quad \algkw{for} $\text{it} = 1$ \algkw{to} $N_{\text{iter}}$ \algkw{do}
-  \item \quad\quad $\pi \leftarrow \text{ConstructOp}(D)$ \algcmt{Value-based RCL($\alpha$) or Geometric BR($\beta$)}
-  \item \quad\quad $\pi' \leftarrow \text{LocalSearchOp}(D, \pi)$ \algcmt{Stochastic 2-opt or full $O(1)$-delta 2-opt}
-  \item \quad\quad \algkw{if} $Z(\pi') < Z^*$ \algkw{then} $\pi^* \leftarrow \pi'$; \; $Z^* \leftarrow Z(\pi')$ \algkw{end if}
-  \item \quad \algkw{end for}
-  \item \quad \algkw{return} $(\pi^*, Z^*)$
-  \item \algkw{end procedure}
+\begin{icsoalg}{Algorithm 1. GRASP and BR-GRASP for the symmetric TSP.}
+  \item \algkw{repeat} $N_{\text{iter}}$ times
+  \item \quad start a tour in a random city
+  \item \quad \algkw{while} there are unvisited cities \algkw{do}
+  \item \quad\quad GRASP: choose any of the cities that are close enough to the current one \algcmt{RCL, controlled by $\alpha$}
+  \item \quad\quad BR-GRASP: sort the cities by distance and choose one, usually among the first \algcmt{geometric, $\beta$}
+  \item \quad\quad go to the chosen city
+  \item \quad improve the complete tour with 2-opt \algcmt{stochastic or full}
+  \item \quad \algkw{if} it is shorter than the best tour so far \algkw{then} keep it as the best tour
+  \item \algkw{return} the best tour
 \end{icsoalg}
 
 \section{Our Implementation and Optional Activity 1: \texttt{stochasticTwoOpt()}}

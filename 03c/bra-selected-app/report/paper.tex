@@ -21,19 +21,18 @@ We implement the three ingredients in Python and switch them on one after anothe
 
 Algorithm~1 gives the full procedure of Juan et al.~\cite{juan2011}. Most iterations run cached BR-CWS on the whole instance, but every fourth one splits the instance into $k \in \{2, 4\}$ sectors after a random rotation $\phi \sim \mathcal{U}[0, 2\pi)$. A sector holds about $n / k$ customers, so its savings list is $k^2$ times shorter. This makes the search faster and keeps edges between distant sectors out of the way. The compact routes from each sector are added to the shared \texttt{RouteCache}.
 
-\begin{icsoalg}{Algorithm 1. Complete SR-GCWS-CS Algorithm (Juan et al., 2010, 2011).}
-  \item \algkw{procedure} \algfn{SR-GCWS-CS}($\text{instance}, \beta, N_{\text{iter}}$)
-  \item \quad $S \leftarrow \algfn{BuildSavingsList}(\text{instance})$; \; $\mathcal{C} \leftarrow \emptyset$; \; $\mathcal{R}^* \leftarrow \text{None}$; \; $Z^* \leftarrow +\infty$
-  \item \quad \algkw{for} $\text{it} = 1$ \algkw{to} $N_{\text{iter}}$ \algkw{do}
-  \item \quad\quad \algkw{if} $\text{it} \bmod 4 = 0$ \algkw{then} \algcmt{Pillar 3: Geometric Splitting around depot 0}
-  \item \quad\quad\quad pick $k \in \{2, 4\}$ and angle $\phi \sim \mathcal{U}[0, 2\pi)$; \; partition $V_c$ into polar sectors $\{V_1, \dots, V_k\}$
-  \item \quad\quad\quad $\mathcal{R}_{\text{raw}} \leftarrow \bigcup_{s=1}^k \algfn{ConstructSectorBRCWS}(V_s, \text{Geo}(\beta))$
-  \item \quad\quad \algkw{else} $\mathcal{R}_{\text{raw}} \leftarrow \algfn{ConstructGlobalBRCWS}(S, \text{Geo}(\beta))$ \algkw{end if} \algcmt{Pillar 1: Global BR-CWS}
-  \item \quad\quad $\mathcal{R}_{\text{ref}} \leftarrow \{\algfn{CacheLookupOr2Opt}(r, \mathcal{C}) : r \in \mathcal{R}_{\text{raw}}\}$ \algcmt{Pillar 2: Shared \texttt{RouteCache} + 2-opt}
-  \item \quad\quad \algkw{if} $\text{cost}(\mathcal{R}_{\text{ref}}) < Z^*$ \algkw{then} $\mathcal{R}^* \leftarrow \mathcal{R}_{\text{ref}}$; \; $Z^* \leftarrow \text{cost}(\mathcal{R}_{\text{ref}})$ \algkw{end if}
-  \item \quad \algkw{end for}
-  \item \quad \algkw{return} $(\mathcal{R}^*, Z^*)$
-  \item \algkw{end procedure}
+\begin{icsoalg}{Algorithm 1. SR-GCWS-CS (Juan et al., 2010, 2011).}
+  \item compute the sorted savings list; start with an empty route cache
+  \item \algkw{for each} iteration \algkw{do}
+  \item \quad \algkw{if} it is the fourth, eighth, twelfth, \dots\ iteration \algkw{then} \algcmt{splitting}
+  \item \quad\quad divide the customers into 2 or 4 sectors around the depot, starting at a random angle
+  \item \quad\quad build the routes of each sector separately with BR-CWS
+  \item \quad \algkw{else} build the routes of all the customers together with BR-CWS
+  \item \quad \algkw{for each} route \algkw{do} \algcmt{cache and 2-opt}
+  \item \quad\quad \algkw{if} the cache has a better order for the same customers \algkw{then} use that order
+  \item \quad\quad \algkw{else} improve the route with 2-opt and save it in the cache
+  \item \quad \algkw{if} the solution is cheaper than the best one so far \algkw{then} keep it as the best solution
+  \item \algkw{return} the best solution
 \end{icsoalg}
 
 In our implementation, \texttt{geometric\_split\_sectors} computes the polar angle $\theta_c = \operatorname{atan2}(y_c - y_0, x_c - x_0)$ of every customer in $O(n)$ time, and \texttt{RouteCache} maps canonical \texttt{frozenset[int]} keys to \texttt{Route} objects that 2-opt has already improved, with $O(1)$ lookup. A flag called \texttt{use\_splitting} chooses between SR-GCWS-C, which uses the cache only, and the full SR-GCWS-CS, and both versions run on the same random stream. The polar split and the cache lookup, the two routines at the core of the method, are in Listing~1.

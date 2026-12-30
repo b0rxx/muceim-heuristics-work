@@ -19,13 +19,13 @@ $n$ jobs enter machine $M_1$ in the order of a permutation and visit a route of 
 
 In SimPy each machine is a \texttt{FilterStore} that holds one token per server, and each job is a process (Algorithm~1). On a first visit the job requests any token, while on a re-visit it requests the token of its previous server with a filter. The store serves pending requests in FIFO order and gives a returned token to the first request whose filter accepts it, which gives us the FIFO queue and the same-server rule without any explicit event handling. SimPy's calendar already holds the end-of-processing events (\texttt{timeout}) and the token releases.
 
-\begin{icsoalg}{Algorithm 1. SimPy process of one job (\texttt{FlowShopModel.job}).}
-  \item \algkw{for} each machine $j$ of the route \algkw{do}
-  \item \quad \algkw{if} $j$ was visited before \algkw{then} server $\leftarrow$ \algkw{yield} store[$j$].get(filter $s=$ first\_server[$j$]) \algcmt{same server on re-entry}
-  \item \quad \algkw{else} server $\leftarrow$ \algkw{yield} store[$j$].get(); first\_server[$j$] $\leftarrow$ server \algcmt{any free server, FIFO}
-  \item \quad record (now, start, job, $j$, server); \algkw{yield} env.timeout($p_{j,\text{job}}$) \algcmt{schedule the end event}
-  \item \quad record (now, end, job, $j$, server); \algkw{yield} store[$j$].put(server) \algcmt{release: next request in FIFO order}
-  \item \algkw{end for}; completion[job] $\leftarrow$ now
+\begin{icsoalg}{Algorithm 1. SimPy process of one job.}
+  \item \algkw{for each} machine of the route of the job \algkw{do}
+  \item \quad \algkw{if} it is the first visit \algkw{then} wait for any free server and remember which one it was \algcmt{FIFO queue}
+  \item \quad \algkw{else} wait for that same server \algcmt{same-server rule on re-entry}
+  \item \quad record the start and stay on the server for the processing time \algcmt{\texttt{timeout} event}
+  \item \quad record the end and release the server \algcmt{the next job in the queue can take it}
+  \item save the completion time of the job
 \end{icsoalg}
 
 Figure~\ref{fig:toy} shows a four-job shop in which $M_2$ has two servers, and every job visits $M_1$, $M_2$, $M_3$, $M_2$ and $M_3$, in that order. At $t=3$ job~1 leaves $M_1$ and takes server $M_2$-1, and at $t=5$ job~2 takes $M_2$-2. At $t=11$ job~1 finishes its first pass on $M_3$ and wants to re-enter $M_2$, but its server $M_2$-1 is busy with job~3 until $t=12$. Job~2 returns at $t=15$ and waits until $t=17$ for $M_2$-2, which job~4 has held since $t=10$, so jobs overtake each other in the parallel stage. The makespan is 31, and the utilizations are 0.32 for $M_1$, 0.68 for $M_2$ (two servers) and 0.71 for $M_3$, the bottleneck.

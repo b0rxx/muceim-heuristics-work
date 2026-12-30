@@ -23,20 +23,20 @@ The baseline \texttt{TabuSearchTSPSolver} uses only recency-based short-term mem
 \subsection{Our Proposed Enhancement: Adaptive-TS with LTM Frequencies and Path Relinking}
 To escape these plateaus, \texttt{AdaptiveTabuSearchTSPSolver} adds the long-term memory and path relinking pillars of Tabu Search~\cite{glover1997,gendreau2010} (Algorithm~1 and Listing~1). Instead of a fixed tenure, after each accepted move we draw a new $\theta \sim \mathcal{U}[\theta_{\min}, \theta_{\max}]$, to break deterministic cycles. Frequencies are the second ingredient: an $n \times n$ matrix $\text{freq}[u, v]$ counts how often each transition has been used, and the count enters the score of a move only when the move is non-improving ($\Delta \ge 0$), with $v' = \Delta + \lambda \cdot \bar{d} \cdot (\text{freq}[a,c] + \text{freq}[b,d])/t$. Improving moves ($\Delta < 0$) are never penalized. After 35 iterations without improvement, a double-bridge kick followed by a 2-opt descent moves the search to another basin, and each distinct local optimum goes into an elite pool $\mathcal{E}$. Path Relinking then works on pairs $(x_{\text{init}}, x_{\text{guide}}) \in \mathcal{E}$, aligning the vertices greedily with the cheapest swaps or reversals, and 2-opt refines the best tour found along the path.
 
-\begin{icsoalg}{Algorithm 1. Enhanced Adaptive Tabu Search (STM + LTM Frequencies + Path Relinking) for TSP.}
-  \item \algkw{procedure} \algfn{AdaptiveTS-TSP}($D, N_{\text{iter}}, [\theta_{\min}, \theta_{\max}], \lambda$)
-  \item \quad $\pi \leftarrow \algfn{NearestNeighbor}(D, 0)$; \; $\pi^* \leftarrow \pi$; \; $\tau \leftarrow \mathbf{0}_{n \times n}$; \; $\text{freq} \leftarrow \mathbf{0}_{n \times n}$; \; $\mathcal{E} \leftarrow \{\pi\}$
-  \item \quad \algkw{for} $t = 1$ \algkw{to} $N_{\text{iter}}$ \algkw{do}
-  \item \quad\quad \algkw{for all} valid 2-opt moves $(i, j)$ \algkw{do}
-  \item \quad\quad\quad $\Delta \leftarrow \algfn{TwoOptDelta}(D, \pi, i, j)$; \; $v' \leftarrow \Delta$ \algkw{if} $\Delta < 0$ \algkw{else} $\Delta + \lambda \bar{d}(\text{freq}[a,c]{+}\text{freq}[b,d])/t$
-  \item \quad\quad\quad select best admissible $(i^*, j^*)$ minimizing $v'$ subject to $\neg\text{isTabu} \lor (Z(\pi) + \Delta < Z(\pi^*))$
-  \item \quad\quad \algkw{end for}
-  \item \quad\quad apply $(i^*, j^*)$; \; set $\tau[a,b],\tau[c,d] \leftarrow t + \text{randint}(\theta_{\min},\theta_{\max})$; \; increment $\text{freq}[a,c],\text{freq}[b,d]$
-  \item \quad\quad update $\pi^*, \mathcal{E}$; \; \algkw{if} stagnant for $L$ iters \algkw{then} $\pi \leftarrow \algfn{TwoOpt}(\algfn{DoubleBridge}(\pi^*))$; \; reset $\tau$ \algkw{end if}
-  \item \quad \algkw{end for}
-  \item \quad \algkw{for each} elite pair $(x_{\text{init}}, x_{\text{guide}}) \in \mathcal{E}$ \algkw{do} $\pi^* \leftarrow \arg\min\{\pi^*, \algfn{PathRelink}(x_{\text{init}}, x_{\text{guide}})\}$ \algkw{end for}
-  \item \quad \algkw{return} $(\pi^*, Z(\pi^*))$
-  \item \algkw{end procedure}
+\begin{icsoalg}{Algorithm 1. Adaptive Tabu Search for the TSP.}
+  \item start from the nearest-neighbor tour, which is also the best tour so far
+  \item \algkw{repeat} $N_{\text{iter}}$ times
+  \item \quad \algkw{for each} possible 2-opt move \algkw{do}
+  \item \quad\quad compute how much it changes the length of the tour
+  \item \quad\quad \algkw{if} it does not improve the tour \algkw{then} add a penalty if its new edges have been used often \algcmt{long-term memory}
+  \item \quad\quad discard the move if it is tabu, unless it gives a new best tour \algcmt{short-term memory and aspiration}
+  \item \quad apply the best move left; the two edges it removes are tabu for a random number of iterations
+  \item \quad \algkw{if} the tour is shorter than the best one \algkw{then} keep it and add it to the elite pool
+  \item \quad \algkw{if} there have been 35 iterations without improvement \algkw{then} \algcmt{restart}
+  \item \quad\quad apply a double-bridge kick and 2-opt to the best tour, continue from there and empty the tabu list
+  \item \algkw{for each} pair of elite tours \algkw{do} \algcmt{path relinking}
+  \item \quad go step by step from one to the other and keep the best tour found on the way
+  \item \algkw{return} the best tour
 \end{icsoalg}
 
 \begin{icsocode}[caption={Our proposed LTM frequency scoring (non-improving moves only) and elite Path Relinking kernel.}]

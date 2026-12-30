@@ -25,17 +25,15 @@ For a context $c$, the true travel time of arc $(i,j)$ is log-normal with mean $
 
 MH and SH plan on the mean historical times $t_{ij}\bar M$ with $\bar M=1.322$, while SLH plans on $t_{ij}\hat M(c)$ (Algorithm 1). The paper clusters full historical matrices, and we avoided this because it caused memory problems there. Instead, each of the 10{,}000 historical contexts contributes 20 observed arc ratios, and a \texttt{HistGradientBoostingRegressor} maps the one-hot context to the ratio. Its hyperparameters are those that irace selected in the paper (depth 7, learning rate 0.168, 264 iterations, and $L_2$ penalty 0.9441). Every final solution is evaluated on 1{,}000 scenarios of the true context with a common seed.
 
-\begin{icsoalg}{Algorithm 1. Learnheuristic for the stochastic TOP (MH, SH and SLH variants).}
-  \item \algkw{procedure} \algfn{ContextTOP}($\text{instance}, c, \text{approach}, N_{\text{iter}}, \alpha$)
-  \item \quad \algkw{if} approach = SLH \algkw{then} $\hat M \leftarrow f(c)$ \algcmt{gradient boosting $f$ trained on the history of (context, time ratio)} \algkw{else} $\hat M \leftarrow \bar M$ \algkw{end if}
-  \item \quad $\bar t \leftarrow t \cdot \hat M$; \; $\text{best} \leftarrow \emptyset$
-  \item \quad \algkw{for} $\text{it} = 1$ \algkw{to} $N_{\text{iter}}$ \algkw{do}
-  \item \quad\quad $\mathcal{R} \leftarrow \algfn{GRASP}(\bar t, \alpha)$; \; $\mathcal{R} \leftarrow \algfn{LocalSearch}_{N_1 \to N_2}(\mathcal{R})$
-  \item \quad\quad \algkw{if} approach = MH \algkw{then} $v \leftarrow$ deterministic reward of $\mathcal{R}$ at $\bar t$ \algkw{else} $v \leftarrow$ mean reward of $\mathcal{R}$ over 100 log-normal scenarios around $\bar t$, with truncation \algkw{end if}
-  \item \quad\quad \algkw{if} $v > v_{\text{best}}$ \algkw{then} $\text{best} \leftarrow \mathcal{R}$ \algkw{end if}
-  \item \quad \algkw{end for}
-  \item \quad \algkw{return} best, scored on 1{,}000 scenarios of the true context
-  \item \algkw{end procedure}
+\begin{icsoalg}{Algorithm 1. Learnheuristic for the stochastic TOP (MH, SH and SLH).}
+  \item MH and SH: multiply the travel times by the historical average ratio $\bar M$
+  \item SLH: multiply them by the ratio $\hat M(c)$ predicted for the current context $c$ \algcmt{learned with gradient boosting}
+  \item \algkw{repeat} $N_{\text{iter}}$ times
+  \item \quad build the routes with GRASP using these times and improve them with local search
+  \item \quad MH: value $\leftarrow$ reward of the routes if the times were exact
+  \item \quad SH and SLH: value $\leftarrow$ mean reward in 100 simulated scenarios \algcmt{late routes lose their last customers}
+  \item \quad \algkw{if} the value is the highest so far \algkw{then} keep the routes
+  \item \algkw{return} the best routes, evaluated in 1{,}000 scenarios of the real context
 \end{icsoalg}
 
 \section{Our Implementation}

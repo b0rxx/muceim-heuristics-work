@@ -60,12 +60,12 @@ A script drove Excel through its COM interface to generate the data (Figure~\ref
 
 We fitted six families by maximum likelihood with \texttt{scipy}: normal, lognormal, exponential, gamma, Weibull, and uniform, with location 0 for the positive ones. Each fit gets its log-likelihood, AIC $=2k-2\ln L$, and the KS and AD statistics. The $p$-values come from a parametric bootstrap with 1{,}000 samples, in each of which we simulate data from the fitted model and refit it, so that the estimation of the parameters is taken into account. Table~\ref{tab:fits} lists the three best candidates per sample, and Figure~\ref{fig:fits} plots their densities.
 
-\begin{icsoalg}{Algorithm 1. Ranking of candidate distributions with bootstrap goodness of fit.}
-  \item \algkw{for} each sample $x$ of $n=50$ observations and each candidate family $F$ that supports $x$ \algkw{do}
-  \item \quad $\hat\theta \leftarrow$ maximum-likelihood estimate; $\text{AIC} \leftarrow 2k - 2\ln L(\hat\theta)$; $D \leftarrow \text{KS}(x, F_{\hat\theta})$; $A^2 \leftarrow \text{AD}(x, F_{\hat\theta})$
-  \item \quad \algkw{for} $b = 1$ \algkw{to} 1000 \algkw{do} draw $n$ values from $F_{\hat\theta}$, refit $F$, store $D_b$ and $A^2_b$ \algkw{end for}
-  \item \quad $p_{\text{KS}} \leftarrow \text{mean}(D_b \ge D)$; $p_{\text{AD}} \leftarrow \text{mean}(A^2_b \ge A^2)$
-  \item \algkw{end for}; sort the candidates of each sample by AIC (lower is better)
+\begin{icsoalg}{Algorithm 1. Ranking of the candidate distributions.}
+  \item \algkw{for each} sample \algkw{and each} distribution that can produce its values \algkw{do}
+  \item \quad fit the parameters by maximum likelihood; compute AIC, KS and AD
+  \item \quad \algkw{repeat} 1000 times: draw 50 values from the fitted distribution, fit it again and compute its KS and AD \algcmt{bootstrap}
+  \item \quad $p$-value $\leftarrow$ share of the 1000 repetitions whose KS (or AD) is at least as large as the one of the real sample
+  \item sort the candidates of each sample by AIC \algcmt{lower is better}
 \end{icsoalg}
 
 \begin{table}[H]

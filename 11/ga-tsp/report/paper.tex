@@ -19,17 +19,17 @@ We implement an elitist GA for the TSP in DEAP to measure the effect of elitism,
 
 An individual is a permutation $\pi \in S_n$ of the cities $\{0, \dots, n-1\}$, and we minimize the length $Z(\pi)$ of the closed tour. Let $P$ be the population size and $H$ the capacity of the Hall of Fame. In each generation, tournament selection (\texttt{selTournament}) of size $k \in \{2, 3\}$ picks $P - H$ parents, and Ordered Crossover (\texttt{cxOrdered}, $p_c \in [0.85, 0.95]$) recombines them while keeping the relative order of the sub-tours, so the children are always valid permutations. Mutation then shuffles some positions (\texttt{mutShuffleIndexes}, $p_m \in [0.10, 0.25]$), swapping each gene with a rate $\text{indpb} \in [0.04, 0.05]$, and the $H$ elites enter the new generation unchanged (Algorithm~1).
 
-\begin{icsoalg}{Algorithm 1. Elitist Genetic Algorithm (\texttt{ea\_simple\_with\_elitism}) for the TSP.}
-  \item \algkw{procedure} \algfn{ElitistGA-TSP}($\text{instance}, P, G, p_c, p_m, k, H$)
-  \item \quad initialize population $\mathcal{P}_0$ of $P$ random permutations; evaluate $Z(\pi)$ for all $\pi \in \mathcal{P}_0$
-  \item \quad update Hall-of-Fame $\mathcal{H}$ with the best $H$ tours in $\mathcal{P}_0$
-  \item \quad \algkw{for} $g = 1$ \algkw{to} $G$ \algkw{do}
-  \item \quad\quad $\mathcal{O} \leftarrow \algfn{SelectTournament}(\mathcal{P}_{g-1}, P - H, k)$ \algcmt{Reserve $H$ slots for Hall-of-Fame elites}
-  \item \quad\quad apply \texttt{cxOrdered}($p_c$) and \texttt{mutShuffleIndexes}($p_m, \text{indpb}$) to $\mathcal{O}$; evaluate modified offspring
-  \item \quad\quad $\mathcal{P}_g \leftarrow \mathcal{O} \cup \text{clone}(\mathcal{H})$; \; update $\mathcal{H}$ with $\mathcal{P}_g$ \algcmt{Monotonic incumbent fitness}
-  \item \quad \algkw{end for}
-  \item \quad \algkw{return} best tour $\mathcal{H}[0]$
-  \item \algkw{end procedure}
+\begin{icsoalg}{Algorithm 1. Elitist genetic algorithm for the TSP.}
+  \item create $P$ random tours and compute their lengths
+  \item save the $H$ shortest ones in the Hall of Fame
+  \item \algkw{for each} generation \algkw{do}
+  \item \quad choose $P-H$ parents, each one the shortest of $k$ random tours \algcmt{tournament}
+  \item \quad cross pairs of parents with probability $p_c$ \algcmt{ordered crossover}
+  \item \quad shuffle some cities of each child with probability $p_m$ \algcmt{mutation}
+  \item \quad compute the length of the tours that have changed
+  \item \quad new population $\leftarrow$ the children and the $H$ tours of the Hall of Fame \algcmt{the best tour is never lost}
+  \item \quad update the Hall of Fame
+  \item \algkw{return} the best tour of the Hall of Fame
 \end{icsoalg}
 
 \section{Our Implementation}

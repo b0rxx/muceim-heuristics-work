@@ -30,16 +30,14 @@ Gurobi and CPLEX require a commercial or academic license, so we work with two o
 
 The instance data cannot be used as they come: with raw covariances of order $10^{-3}$, HiGHS had not converged after 60~s on \texttt{port1} and ADMM was slow. Dividing the objective by the mean variance fixed both, and in OSQP we also center and scale the return row. A second problem appeared with OSQP near $\max_i\mu_i$, where the feasible set shrinks to a single vertex and the solver did not converge in 100{,}000 iterations if the return was imposed as an equality. We therefore sweep the frontier with the weighted form $\min x^{\top}\Sigma x-w\,\mu^{\top}x$. This form has no return row, and OSQP solves it in a few hundred iterations. The sweep stops at the weight $w^{*}$ above which the best single asset $i^{*}$ is already optimal. The KKT conditions at the vertex $e_{i^{*}}$ give $w^{*}=\max_{j:\mu_j<\mu_{i^{*}}}2(\Sigma_{i^{*}i^{*}}-\Sigma_{i^{*}j})/(\mu_{i^{*}}-\mu_j)$.
 
-\begin{icsoalg}{Algorithm 1. Efficient-frontier sweep with an injected QP back-end.}
-  \item \algkw{procedure} \textsc{Frontier}($\mu, \Sigma, m$, \texttt{backend})
-  \item \quad $(e_{i^*}, w^*) \leftarrow$ max-return vertex and its threshold weight \algcmt{KKT, closed form}
-  \item \quad $W \leftarrow \{0\} \cup \{w^*\, r_k : r_k$ geometric in $[10^{-3}, 0.95],\ k=1..m{-}2\}$
-  \item \quad \algkw{for each} $w \in W$ \algkw{do}
-  \item \quad\quad $x_w \leftarrow$ \texttt{backend.solve\_tradeoff}$(w)$ \algcmt{OSQP: warm-started update; HiGHS: cost update}
-  \item \quad\quad validate $\mathbf{1}^\top x_w = 1,\ x_w \ge 0$
-  \item \quad \algkw{end for}
-  \item \quad \algkw{return} $\{x_w\} \cup \{e_{i^*}\}$ with points $(\mu^\top x, x^\top\Sigma x)$
-  \item \algkw{end procedure}
+\begin{icsoalg}{Algorithm 1. Efficient-frontier sweep.}
+  \item find the asset $i^*$ with the highest expected return; investing everything in it is the last point of the frontier
+  \item compute $w^*$, the return weight from which that last point is already the best portfolio \algcmt{formula above}
+  \item choose the return weights $w$ to test: zero, and $m-2$ values between almost zero and $0.95\,w^*$
+  \item \algkw{for each} return weight $w$ \algkw{do}
+  \item \quad solve the QP: minimize risk $-\ w\,\cdot$ expected return \algcmt{the solver reuses the previous problem}
+  \item \quad check that the shares of the portfolio are not negative and add up to one
+  \item \algkw{return} the risk and return of every portfolio, including the one of $i^*$
 \end{icsoalg}
 
 With $w=0$ the sweep returns the global minimum-variance portfolio and the vertex of the best asset closes the frontier at $\max_i\mu_i$. Together they cover the whole range (Algorithm~1). Every solution is clipped, renormalized, and checked to have non-negative weights that sum to one. A user who only wants the best portfolio for one return $R$ can call \texttt{solve\_target}, which solves \eqref{eq:obj}--\eqref{eq:cons} directly.
