@@ -52,3 +52,12 @@ def save_figure(fig: plt.Figure, path: Path) -> Path:
     fig.savefig(path, dpi=300, bbox_inches="tight")
     plt.close(fig)
     return path
+
+
+def render_console(text: str, path: Path, title: str) -> Path:
+    """Render captured stdout as a monospace terminal screenshot at 300 DPI."""
+    lines = text.expandtabs(8).rstrip("\n").splitlines()
+    fig = plt.figure(figsize=(8.6, max(2.0, 0.165 * len(lines) + 0.5)), facecolor="#1e1e1e")
+    fig.text(0.01, 0.99, title, color="#9cdcfe", family="monospace", fontsize=7.5, va="top")
+    fig.text(0.01, 0.955, "\n".join(lines), color="#d4d4d4", family="monospace", fontsize=7.2, va="top", linespacing=1.25)
+    return save_figure(fig, path)

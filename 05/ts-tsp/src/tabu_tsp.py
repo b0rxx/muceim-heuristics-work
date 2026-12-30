@@ -206,6 +206,54 @@ class AdaptiveTabuSearchTSPSolver:
     def name(self) -> str:
         return f"Adaptive-TS(LTM+PR, iters={self.iterations})"
 
+    def _select_move(
+        self,
+        dm: np.ndarray,
+        tour: list[int],
+        current_cost: float,
+        best_cost: float,
+        tabu_until: np.ndarray,
+        edge_freq: np.ndarray,
+        it: int,
+        scale: float,
+    ) -> tuple[tuple[int, int] | None, float]:
+        """Choose the best admissible 2-opt move using STM recency, aspiration, and LTM penalty."""
+        n = len(tour)
+        best_move: tuple[int, int] | None = None
+        best_score = float("inf")
+        best_true_delta = float("inf")
+        for i in range(n - 1):
+            u_prev = tour[i - 1]
+            u_curr = tour[i]
+            j_limit = n - 1 if i == 0 else n
+            for j in range(i + 1, j_limit):
+                delta = two_opt_delta(dm, tour, i, j)
+                v_curr = tour[j]
+                v_next = tour[(j + 1) % n]
+                # Pillar 2 rule: never penalize improving moves (delta < 0)
+                if delta < 0.0:
+                    score = delta
+                else:
+                    freq_pen = float(edge_freq[u_prev, v_curr] + edge_freq[u_curr, v_next])
+                    score = delta + scale * freq_pen
+                if score >= best_score:
+                    continue
+                is_tabu = (tabu_until[u_prev, v_curr] >= it) and (tabu_until[u_curr, v_next] >= it)
+                aspiration = (current_cost + delta) < best_cost - 1e-9
+                if (not is_tabu) or aspiration:
+                    best_score = score
+                    best_true_delta = delta
+                    best_move = (i, j)
+        return best_move, best_true_delta
+
+    def _record_elite(self, elites: list[tuple[float, list[int]]], cost: float, tour: list[int]) -> list[tuple[float, list[int]]]:
+        """Insert a distinct tour into the bounded elite pool sorted by cost."""
+        if all(abs(cost - c_e) > 1e-6 for c_e, _ in elites):
+            elites.append((cost, list(tour)))
+            elites.sort(key=lambda item: item[0])
+            return elites[: self.elite_pool_size]
+        return elites
+
     def solve(
         self,
         instance: TSPInstance,
@@ -233,48 +281,18 @@ class AdaptiveTabuSearchTSPSolver:
         since_improve = 0
 
         for it in range(1, self.iterations + 1):
-            best_move: tuple[int, int] | None = None
-            best_score = float("inf")
-            best_true_delta = float("inf")
             scale = self.ltm_weight * avg_edge / max(it, 1)
-
-            for i in range(n - 1):
-                u_prev = current_tour[i - 1]
-                u_curr = current_tour[i]
-                j_limit = n - 1 if i == 0 else n
-                for j in range(i + 1, j_limit):
-                    delta = two_opt_delta(dm, current_tour, i, j)
-                    v_curr = current_tour[j]
-                    v_next = current_tour[(j + 1) % n]
-
-                    # Pillar 2 rule: never penalize improving moves (delta < 0)
-                    if delta < 0.0:
-                        score = delta
-                    else:
-                        freq_pen = float(edge_freq[u_prev, v_curr] + edge_freq[u_curr, v_next])
-                        score = delta + scale * freq_pen
-
-                    if score >= best_score:
-                        continue
-
-                    is_tabu = (tabu_until[u_prev, v_curr] >= it) and (tabu_until[u_curr, v_next] >= it)
-                    aspiration = (current_cost + delta) < best_cost - 1e-9
-                    if (not is_tabu) or aspiration:
-                        best_score = score
-                        best_true_delta = delta
-                        best_move = (i, j)
-
+            best_move, best_true_delta = self._select_move(
+                dm, current_tour, current_cost, best_cost, tabu_until, edge_freq, it, scale
+            )
             if best_move is None:
                 break
 
             bi, bj = best_move
-            a = current_tour[bi - 1]
-            b = current_tour[bi]
-            c = current_tour[bj]
-            d = current_tour[(bj + 1) % n]
+            a, b = current_tour[bi - 1], current_tour[bi]
+            c, d = current_tour[bj], current_tour[(bj + 1) % n]
 
-            tenure = int(generator.integers(self.tenure_min, self.tenure_max + 1))
-            expire = it + tenure
+            expire = it + int(generator.integers(self.tenure_min, self.tenure_max + 1))
             tabu_until[a, b] = tabu_until[b, a] = expire
             tabu_until[c, d] = tabu_until[d, c] = expire
             edge_freq[a, c] += 1
@@ -287,38 +305,23 @@ class AdaptiveTabuSearchTSPSolver:
             current_history.append((it, current_cost))
 
             if current_cost < best_cost - 1e-9:
-                best_cost = current_cost
-                best_tour = list(current_tour)
+                best_cost, best_tour, since_improve = current_cost, list(current_tour), 0
                 best_history.append((it, best_cost))
-                since_improve = 0
-                if all(abs(best_cost - c_e) > 1e-6 for c_e, _ in elites):
-                    elites.append((best_cost, list(best_tour)))
-                    elites.sort(key=lambda item: item[0])
-                    elites = elites[: self.elite_pool_size]
+                elites = self._record_elite(elites, best_cost, best_tour)
             else:
                 since_improve += 1
 
             # Pillar 2 diversified restart on stagnation (double-bridge kick from best)
             if since_improve >= self.stagnation_limit:
-                # Save current basin if distinct enough before kicking
-                if all(abs(current_cost - c_e) > 1e-6 for c_e, _ in elites):
-                    elites.append((current_cost, list(current_tour)))
-                    elites.sort(key=lambda item: item[0])
-                    elites = elites[: self.elite_pool_size]
+                elites = self._record_elite(elites, current_cost, current_tour)
                 kicked = perturber.perturb(instance, TSPSolution.from_tour(instance, best_tour), generator)
                 restarted = two_opt.improve(instance, kicked)
-                current_tour = list(restarted.tour)
-                current_cost = restarted.cost
+                current_tour, current_cost, since_improve = list(restarted.tour), restarted.cost, 0
                 tabu_until.fill(0)
-                since_improve = 0
                 if current_cost < best_cost - 1e-9:
-                    best_cost = current_cost
-                    best_tour = list(current_tour)
+                    best_cost, best_tour = current_cost, list(current_tour)
                     best_history.append((it, best_cost))
-                if all(abs(current_cost - c_e) > 1e-6 for c_e, _ in elites):
-                    elites.append((current_cost, list(current_tour)))
-                    elites.sort(key=lambda item: item[0])
-                    elites = elites[: self.elite_pool_size]
+                elites = self._record_elite(elites, current_cost, current_tour)
 
         # Pillar 4: Path Relinking across elite pairs
         for idx_a in range(len(elites)):
@@ -326,8 +329,7 @@ class AdaptiveTabuSearchTSPSolver:
                 relinked = path_relink_tsp(instance, elites[idx_b][1], elites[idx_a][1])
                 rel_cost = instance.tour_cost(relinked)
                 if rel_cost < best_cost - 1e-9:
-                    best_cost = rel_cost
-                    best_tour = relinked
+                    best_cost, best_tour = rel_cost, relinked
                     best_history.append((self.iterations, best_cost))
 
         if best_history[-1][0] != self.iterations:

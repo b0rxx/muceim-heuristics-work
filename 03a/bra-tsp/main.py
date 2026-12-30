@@ -183,7 +183,7 @@ def main() -> None:
         br_res = BRAKnapsackSolver(sampler=GeometricSampler(beta=0.35), iterations=300).solve(
             kp, rng=np.random.default_rng(42)
         )
-        opt = kp.optimal_value or 1
+        opt = int(round(kp.optimum)) if kp.optimum is not None else 1
         det_gap = 100.0 * (opt - det_res.objective) / opt
         br_gap = 100.0 * (opt - br_res.objective) / opt
         kp_rows.append(

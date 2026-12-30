@@ -1,76 +1,24 @@
 """Optional Activity 7 extension: Biased-Randomized Greedy for the 0-1 Knapsack Problem.
 
-Demonstrates the Open/Closed and Dependency Inversion principles by reusing the exact
-same ``BiasedSampler`` abstractions from ``shared.core.randomization`` on a completely
-different combinatorial optimization problem (0-1 Knapsack).
+Reuses the shared ``KnapsackInstance`` / ``KnapsackSolution`` models, exact DP solver
+(``shared.algorithms.knapsack``), and ``BiasedSampler`` strategies (``shared.core.randomization``).
 """
 
 from __future__ import annotations
 
 import time
-from dataclasses import dataclass
 
 import numpy as np
 
+from shared.algorithms.knapsack.exact import DynamicProgrammingSolver
+from shared.algorithms.knapsack.models import KnapsackInstance, KnapsackItem, KnapsackSolution
 from shared.core.interfaces import BiasedSampler
 from shared.core.results import SolveResult
 
 
-@dataclass(frozen=True, slots=True)
-class KnapsackItem:
-    """Single item in a 0-1 Knapsack instance."""
-
-    index: int
-    value: int
-    weight: int
-
-    @property
-    def ratio(self) -> float:
-        return self.value / self.weight if self.weight > 0 else float("inf")
-
-
-@dataclass(frozen=True, slots=True)
-class KnapsackInstance:
-    """Immutable 0-1 Knapsack problem instance."""
-
-    name: str
-    capacity: int
-    items: tuple[KnapsackItem, ...]
-    optimal_value: int | None = None
-
-    @property
-    def n_items(self) -> int:
-        return len(self.items)
-
-
-@dataclass(frozen=True, slots=True)
-class KnapsackSolution:
-    """Feasible selection of items for a 0-1 Knapsack instance."""
-
-    selected_indices: tuple[int, ...]
-    total_value: int
-    total_weight: int
-
-    def validate(self, instance: KnapsackInstance) -> None:
-        if len(set(self.selected_indices)) != len(self.selected_indices):
-            raise ValueError("Duplicate item in knapsack solution.")
-        by_idx = {item.index: item for item in instance.items}
-        weight = sum(by_idx[idx].weight for idx in self.selected_indices)
-        value = sum(by_idx[idx].value for idx in self.selected_indices)
-        if weight > instance.capacity:
-            raise ValueError(f"Knapsack capacity exceeded: {weight} > {instance.capacity}.")
-        if weight != self.total_weight or value != self.total_value:
-            raise ValueError("Inconsistent total weight/value in knapsack solution.")
-
-
 def solve_knapsack_exact_dp(instance: KnapsackInstance) -> int:
-    """Compute exact 0-1 Knapsack optimum via 1D dynamic programming."""
-    dp = np.zeros(instance.capacity + 1, dtype=np.int64)
-    for item in instance.items:
-        w = item.weight
-        if w <= instance.capacity:
-            dp[w:] = np.maximum(dp[w:], dp[: instance.capacity + 1 - w] + item.value)
-    return int(dp[instance.capacity])
+    """Compute exact 0-1 Knapsack optimum via the shared Pareto DP solver."""
+    return int(round(DynamicProgrammingSolver().solve(instance).objective))
 
 
 def build_knapsack_benchmark_suite() -> list[KnapsackInstance]:
@@ -99,14 +47,11 @@ def build_knapsack_benchmark_suite() -> list[KnapsackInstance]:
         else:  # subset_sum: value == weight (pure ratio ties / packing hardness)
             values = weights.copy()
 
-        capacity = int(round(float(np.sum(weights)) * cap_frac))
-        items = tuple(
-            KnapsackItem(index=i, value=int(values[i]), weight=int(weights[i]))
-            for i in range(n)
-        )
+        capacity = float(int(round(float(np.sum(weights)) * cap_frac)))
+        items = tuple(KnapsackItem(value=float(values[i]), weight=float(weights[i])) for i in range(n))
         raw = KnapsackInstance(name=name, capacity=capacity, items=items)
-        opt = solve_knapsack_exact_dp(raw)
-        instances.append(KnapsackInstance(name=name, capacity=capacity, items=items, optimal_value=opt))
+        opt = float(solve_knapsack_exact_dp(raw))
+        instances.append(KnapsackInstance(name=name, capacity=capacity, items=items, optimum=opt))
 
     return instances
 
@@ -132,33 +77,25 @@ class BRAKnapsackSolver:
 
     def _construct_once(
         self,
-        sorted_items: list[KnapsackItem],
-        capacity: int,
+        instance: KnapsackInstance,
+        sorted_items: list[tuple[int, KnapsackItem]],
         rng: np.random.Generator,
     ) -> KnapsackSolution:
-        remaining_cap = capacity
+        remaining_cap = instance.capacity
         candidates = list(sorted_items)
-        chosen: list[int] = []
-        total_val = 0
-        total_w = 0
+        bits = np.zeros(instance.n_items, dtype=int)
 
         while candidates:
-            feasible = [it for it in candidates if it.weight <= remaining_cap]
+            feasible = [pair for pair in candidates if pair[1].weight <= remaining_cap + 1e-9]
             if not feasible:
                 break
             idx = self._sampler.sample_index(len(feasible), rng)
-            pick = feasible[idx]
-            chosen.append(pick.index)
-            total_val += pick.value
-            total_w += pick.weight
+            item_idx, pick = feasible[idx]
+            bits[item_idx] = 1
             remaining_cap -= pick.weight
-            candidates.remove(pick)
+            candidates.remove((item_idx, pick))
 
-        return KnapsackSolution(
-            selected_indices=tuple(chosen),
-            total_value=total_val,
-            total_weight=total_w,
-        )
+        return KnapsackSolution.from_selection(instance, bits)
 
     def solve(
         self,
@@ -168,15 +105,19 @@ class BRAKnapsackSolver:
         rng = rng if rng is not None else np.random.default_rng()
         t0 = time.perf_counter()
 
-        sorted_items = sorted(instance.items, key=lambda it: (it.ratio, it.value), reverse=True)
+        sorted_items = sorted(
+            enumerate(instance.items),
+            key=lambda pair: (pair[1].value / pair[1].weight if pair[1].weight > 0 else float("inf"), pair[1].value),
+            reverse=True,
+        )
         best_sol: KnapsackSolution | None = None
         history: list[tuple[int, float]] = []
 
         for it in range(1, self._iterations + 1):
-            sol = self._construct_once(sorted_items, instance.capacity, rng)
-            if best_sol is None or sol.total_value > best_sol.total_value:
+            sol = self._construct_once(instance, sorted_items, rng)
+            if best_sol is None or sol.value > best_sol.value:
                 best_sol = sol
-            history.append((it, float(best_sol.total_value)))
+            history.append((it, float(best_sol.value)))
 
         assert best_sol is not None
         best_sol.validate(instance)
@@ -185,8 +126,8 @@ class BRAKnapsackSolver:
             algorithm=self.name,
             instance_name=instance.name,
             solution=best_sol,
-            objective=float(best_sol.total_value),
+            objective=float(best_sol.value),
             elapsed_ms=elapsed_ms,
-            history=history,
+            history=tuple(history),
             metadata={"iterations": self._iterations},
         )

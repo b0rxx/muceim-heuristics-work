@@ -21,7 +21,7 @@ from onemax_ga import SimpleGAConfig, run_simple_ga
 from onemax_tuning import SWEEPS, CellSummary, combine_best, refine, summarize_runs, sweep_parameter
 
 from shared.core.io import save_rows_csv
-from shared.core.plotting import PALETTE, configure_plot_style, save_figure
+from shared.core.plotting import PALETTE, configure_plot_style, render_console, save_figure
 
 STRING_LENGTH = 100  # tuning slides 30-34 use 100-bit strings (max fitness 100)
 NUM_GENERATIONS = 100
@@ -100,16 +100,6 @@ def plot_baseline_vs_tuned(curves: dict[str, tuple[np.ndarray, np.ndarray]], pat
     ax.set_ylabel(f"Fitness ({STRING_LENGTH} bits)")
     ax.set_xlim(0, NUM_GENERATIONS)
     ax.legend(fontsize=7.5, loc="lower right")
-    return save_figure(fig, path)
-
-
-def render_console(text: str, path: Path, title: str) -> Path:
-    """Render captured stdout as a monospace 'terminal screenshot'."""
-    lines = text.expandtabs(8).rstrip("\n").splitlines()
-    fig_height = max(2.0, 0.165 * len(lines) + 0.5)
-    fig = plt.figure(figsize=(8.6, fig_height), facecolor="#1e1e1e")
-    fig.text(0.01, 0.99, title, color="#9cdcfe", family="monospace", fontsize=7.5, va="top")
-    fig.text(0.01, 0.955, "\n".join(lines), color="#d4d4d4", family="monospace", fontsize=7.2, va="top", linespacing=1.25)
     return save_figure(fig, path)
 
 

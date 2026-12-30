@@ -14,8 +14,9 @@ from dataclasses import dataclass, field
 from typing import Protocol
 
 import numpy as np
-from src.local_search import CVRPLocalSearch, intra_route_two_opt
+from src.local_search import CVRPLocalSearch
 
+from shared.algorithms.vrp.local_search import RouteCache
 from shared.algorithms.vrp.models import CVRPInstance, CVRPSolution, Route
 from shared.algorithms.vrp.savings import ClarkeWrightSolver, _try_merge_routes, build_savings_list
 from shared.core.interfaces import BiasedSampler, LocalSearchOperator
@@ -109,27 +110,7 @@ class DemonCreditAcceptance:
         return False
 
 
-@dataclass
-class ILSRouteCache:
-    """Hash-table Route Cache (slides 03b) remembering the best 2-opt order per subset."""
-
-    _best_by_set: dict[frozenset[int], Route] = field(default_factory=dict)
-    hits: int = 0
-
-    def lookup_or_polish(self, instance: CVRPInstance, route: Route) -> Route:
-        key = frozenset(route.customers)
-        cached = self._best_by_set.get(key)
-        if cached is not None:
-            self.hits += 1
-            if route.cost < cached.cost - 1e-9:
-                polished = intra_route_two_opt(instance, route.customers)
-                if polished.cost < cached.cost - 1e-9:
-                    self._best_by_set[key] = polished
-                    return polished
-            return cached
-        polished = intra_route_two_opt(instance, route.customers)
-        self._best_by_set[key] = polished
-        return polished
+ILSRouteCache = RouteCache
 
 
 @dataclass(frozen=True)

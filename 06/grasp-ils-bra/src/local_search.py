@@ -6,30 +6,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from shared.algorithms.vrp.local_search import intra_route_two_opt
 from shared.algorithms.vrp.models import CVRPInstance, CVRPSolution, Route
-
-
-def intra_route_two_opt(instance: CVRPInstance, customers: tuple[int, ...]) -> Route:
-    """First-improvement 2-opt inside a single open route (0 -> ... -> 0)."""
-    seq = list(customers)
-    k = len(seq)
-    if k < 3:
-        return Route.from_customers(instance, seq)
-    dm = instance.dist_matrix
-    improved = True
-    while improved:
-        improved = False
-        for i in range(k - 1):
-            prev_n = 0 if i == 0 else seq[i - 1]
-            for j in range(i + 1, k):
-                next_n = 0 if j == k - 1 else seq[j + 1]
-                if dm[prev_n, seq[j]] + dm[seq[i], next_n] < dm[prev_n, seq[i]] + dm[seq[j], next_n] - 1e-9:
-                    seq[i : j + 1] = reversed(seq[i : j + 1])
-                    improved = True
-                    break
-            if improved:
-                break
-    return Route.from_customers(instance, seq)
 
 
 def inter_route_relocate(instance: CVRPInstance, routes: list[Route]) -> tuple[list[Route], bool]:

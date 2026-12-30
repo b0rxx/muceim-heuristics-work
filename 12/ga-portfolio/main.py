@@ -24,7 +24,7 @@ from pop_ga_deap import PopGAConfig, PopRun, run_pop_ga
 from shared.algorithms.portfolio.parser import RpopProblem, load_rpop_problem
 from shared.algorithms.portfolio.qp import HiGHSBackend, MarkowitzFrontierSolver, OSQPBackend, QPResult
 from shared.core.io import save_rows_csv
-from shared.core.plotting import PALETTE, configure_plot_style, save_figure
+from shared.core.plotting import PALETTE, configure_plot_style, render_console, save_figure
 
 DATASETS = ("rpop_data_1", "rpop_data_2")
 SEEDS = tuple(range(30))
@@ -115,16 +115,6 @@ def plot_weights(weights: dict[str, dict[str, np.ndarray]], path: Path) -> Path:
         ax.set_title(name)
         ax.legend(fontsize=7.5)
     fig.tight_layout()
-    return save_figure(fig, path)
-
-
-def render_console(text: str, path: Path, title: str) -> Path:
-    """Render captured stdout as a monospace 'terminal screenshot'."""
-    lines = text.expandtabs(8).rstrip("\n").splitlines()
-    fig_height = max(2.0, 0.165 * len(lines) + 0.5)
-    fig = plt.figure(figsize=(8.6, fig_height), facecolor="#1e1e1e")
-    fig.text(0.01, 0.99, title, color="#9cdcfe", family="monospace", fontsize=7.5, va="top")
-    fig.text(0.01, 0.955, "\n".join(lines), color="#d4d4d4", family="monospace", fontsize=7.2, va="top", linespacing=1.25)
     return save_figure(fig, path)
 
 

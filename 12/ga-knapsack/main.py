@@ -36,7 +36,7 @@ from shared.algorithms.knapsack.parser import load_standard_knapsack_suite
 from shared.algorithms.knapsack.plotting import plot_gap_bars
 from shared.algorithms.knapsack.random_search import DropWorstRatioRepair, RandomSearchSolver
 from shared.core.io import save_rows_csv
-from shared.core.plotting import PALETTE, configure_plot_style, save_figure
+from shared.core.plotting import PALETTE, configure_plot_style, render_console, save_figure
 
 SEEDS = tuple(range(30))  # same seeds as Activity 4 (02a)
 RS_BUDGET = 10_000  # equals the GA budget: 50 individuals x 200 generations
@@ -102,16 +102,6 @@ def plot_toggle_convergence(curves: dict[str, np.ndarray], optimum: float, path:
     ax.set_ylim(900, optimum + 10)
     ax.set_title("Operator toggles on the tourist instance")
     ax.legend(loc="lower right", fontsize=7)
-    return save_figure(fig, path)
-
-
-def render_console(text: str, path: Path, title: str) -> Path:
-    """Render captured stdout as a monospace 'terminal screenshot'."""
-    lines = text.expandtabs(8).rstrip("\n").splitlines()
-    fig_height = max(2.0, 0.165 * len(lines) + 0.5)
-    fig = plt.figure(figsize=(8.6, fig_height), facecolor="#1e1e1e")
-    fig.text(0.01, 0.99, title, color="#9cdcfe", family="monospace", fontsize=7.5, va="top")
-    fig.text(0.01, 0.955, "\n".join(lines), color="#d4d4d4", family="monospace", fontsize=7.2, va="top", linespacing=1.25)
     return save_figure(fig, path)
 
 

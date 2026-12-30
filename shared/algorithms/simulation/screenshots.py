@@ -5,10 +5,11 @@ from __future__ import annotations
 import subprocess
 from pathlib import Path
 
-import matplotlib.pyplot as plt
 from PIL import Image, ImageChops
 
-from shared.core.plotting import save_figure
+from shared.core.plotting import render_console
+
+__all__ = ["crop_margins", "pdf_page_to_png", "render_console"]
 
 
 def crop_margins(src: Path, dst: Path, pad: int = 12) -> Path:
@@ -29,12 +30,3 @@ def pdf_page_to_png(pdf: Path, png: Path, dpi: int = 220) -> Path:
     crop_margins(raw.with_suffix(".png"), png)
     raw.with_suffix(".png").unlink()
     return png
-
-
-def render_console(text: str, path: Path, title: str) -> Path:
-    """Render captured stdout as a monospace 'terminal screenshot' (same style as the Block B1 papers)."""
-    lines = text.expandtabs(8).rstrip("\n").splitlines()
-    fig = plt.figure(figsize=(8.6, max(2.0, 0.165 * len(lines) + 0.5)), facecolor="#1e1e1e")
-    fig.text(0.01, 0.99, title, color="#9cdcfe", family="monospace", fontsize=7.5, va="top")
-    fig.text(0.01, 0.955, "\n".join(lines), color="#d4d4d4", family="monospace", fontsize=7.2, va="top", linespacing=1.25)
-    return save_figure(fig, path)
