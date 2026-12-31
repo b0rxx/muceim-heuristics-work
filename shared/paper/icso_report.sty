@@ -41,10 +41,12 @@
   \renewcommand{\icsoactivity}{#1}\seticsoauthor{#2}}
 \newcommand{\paper}[4]{\begingroup\startpaper{#1}{#2}\subimport{#3/}{#4}\clearpage\endgroup}
 
+% Who did the work, after the title in the contents (empty by default)
+\newcommand{\icsotocauthor}{}
 \let\icso@header\icsoheader
 \renewcommand{\icsoheader}[4]{%
   \phantomsection
-  \addcontentsline{toc}{paper}{\texorpdfstring{\makebox[4.3em][l]{\icsoactivity}#2}{\icsoactivity\space - #2}}%
+  \addcontentsline{toc}{paper}{\texorpdfstring{\makebox[4.3em][l]{\icsoactivity}#2\icsotocauthor}{\icsoactivity\space - #2}}%
   \icso@header{#1}{#2}{#3}{#4}}
 
 % Several papers cite the same work with the same key, so keys are made unique per paper

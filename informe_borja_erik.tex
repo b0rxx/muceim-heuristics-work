@@ -1,11 +1,17 @@
 % Joint report: every course paper by topic plus the class presentations.
 % Build from this folder with: tectonic informe_borja_erik.tex
-% informe_borja.tex defines \soloborja and loads this same file, which adds his individual presentation and his course feedback.
 \documentclass{article}
 \usepackage{shared/paper/icso_report}
 \newcommand{\borja}{Borja Albert Gramaje}
 \newcommand{\erik}{Erik Chao}
 \newcommand{\autores}{Borja Albert Gramaje and Erik Chao}
+
+% Optional hooks: a file that loads this one can define them first
+\providecommand{\coverauthors}{{\Large\bfseries\borja\par\vspace{0.2cm}\erik\par}}
+\providecommand{\covernote}{The last item is the class presentation we gave together.}
+\providecommand{\openingparts}{}
+\providecommand{\closingparts}{}
+\openingparts
 
 \begin{document}
 \begin{titlepage}
@@ -23,20 +29,13 @@
   \vspace{0.7cm}
   {\color{icsoblack}\rule{\linewidth}{0.9pt}\par}
   \vspace{1.4cm}
-  \ifdefined\soloborja
-    {\Large\bfseries\borja\par}
-    \vspace{0.35cm}
-    {\normalsize Team: \borja\ \& \erik\par}
-  \else
-    {\Large\bfseries\borja\par\vspace{0.2cm}\erik\par}
-  \fi
+  \coverauthors
   \vspace{1.4cm}
   {\normalsize Prof.\ Dr.\ Angel A.\ Juan\par\vspace{0.15cm}Academic year 2026--27 --- December 2026\par}
   \vfill
   \begin{minipage}{0.84\linewidth}\small\centering\color{icsogray}
     The papers follow the order of the course topics and are authored jointly by \autores.
-    \ifdefined\soloborja The last items are the class presentations, one by the team and one by \borja\ alone, and his course feedback.\else
-    The last item is the class presentation we gave together.\fi
+    \covernote
   \end{minipage}
   \vspace*{1cm}
 \end{titlepage}
@@ -108,14 +107,5 @@
 \topic{Class Presentations}{Paper Replications}
 \paper{Team}{\autores}{presentations/learnh-vrp-dyn/report}{paper}
 
-\ifdefined\soloborja
-  \begingroup
-  \renewcommand{\icsoteam}{\borja\ (individual work)}
-  \paper{Indiv.}{\borja}{presentations/ao-uflp-iov/report}{paper}
-  \endgroup
-  \topic{Course Feedback}{\borja}
-  \startpaper{Act.~25}{\borja}
-  \phantomsection\addcontentsline{toc}{paper}{\texorpdfstring{\makebox[4.3em][l]{\icsoactivity}}{}Feedback on the Course and Self-Assessment of Class Participation}
-  \input{feedbacks/borja}
-\fi
+\closingparts
 \end{document}

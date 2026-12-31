@@ -68,8 +68,11 @@ Thumbs.db
 
 # Entrega individual de Borja (solo en local)
 /informe_borja.tex
+/informe_borja_inicio.tex
+/informe_borja_final.tex
 /informe_borja.pdf
 /presentations/ao-uflp-iov/
+/presentations/maintenance-mptop/
 /feedbacks/borja.tex
 /make_zip_borja.sh
-/entrega_*.zip
+/entrega_*
